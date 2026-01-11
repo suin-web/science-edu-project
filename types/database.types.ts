@@ -454,7 +454,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_class_average_progress: {
+        Args: { target_class_id: string }
+        Returns: {
+          avg_progress: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
