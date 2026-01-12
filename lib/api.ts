@@ -83,3 +83,41 @@ export const getClassAverageProgress = async (classId: string) => {
   if (error) throw error;
   return data;
 };
+
+/** 현재 로그인한 유저의 프로필 정보 가져오기 */
+export const getUserProfile = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+/** 유저 역할에 따른 학급 목록 조회 */
+export const getMyClassrooms = async (userId: string, role: 'teacher' | 'student') => {
+  if (role === 'teacher') {
+    // 선생님: 내가 방장인 반 조회
+    return await supabase.from('classrooms').select('*').eq('teacher_id', userId);
+  } else {
+    // 학생: 내가 멤버로 속한 반 조회 (조인 쿼리)
+    return await supabase
+      .from('classroom_members')
+      .select('classrooms(*)')
+      .eq('student_id', userId);
+  }
+};
+
+/** 특정 학급의 공지사항 목록 가져오기 */
+export const getClassNotices = async (classId: string) => {
+  const { data, error } = await supabase
+    .from('class_notices')
+    .select('*')
+    .eq('classroom_id', classId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data;
+};
