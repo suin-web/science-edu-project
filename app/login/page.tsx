@@ -3,12 +3,12 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabaseClient';
-import { getUserProfile } from '@/lib/api';
+import { supabase } from '@/lib/supabaseClient'; 
+import { getUserProfile } from '@/lib/api'; 
 
 export default function LoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState(''); // 아이디 상태
+  const [email, setEmail] = useState(''); 
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,11 +19,9 @@ export default function LoginPage() {
     setErrorMsg('');
 
     try {
-      // 만약 DB 설정이 이메일 기반이라면 username 뒤에 @test.com 등을 붙여 처리할 수도 있습니다.
-      // 여기서는 입력받은 username을 그대로 사용하여 로그인 시도합니다.
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: username.includes('@') ? username : `${username}@test.com`, // 아이디 형식 지원을 위한 처리
-        password,
+        email: email,
+        password: password,
       });
 
       if (error) throw error;
@@ -31,14 +29,20 @@ export default function LoginPage() {
       if (data.user) {
         const profile = await getUserProfile(data.user.id);
         
-        if (profile.role === 'teacher') {
+        if (profile?.role === 'teacher') {
           router.push('/dashboard/teacher');
         } else {
           router.push('/dashboard/student');
         }
       }
     } catch (error: any) {
-      setErrorMsg('로그인에 실패했습니다. 아이디와 비밀번호를 확인해주세요.');
+      if (error.message.includes('Email not confirmed')) {
+        setErrorMsg('이메일 인증이 완료되지 않았습니다. 가입하신 메일함을 확인해주세요.');
+      } else if (error.message.includes('Invalid login credentials')) {
+        setErrorMsg('이메일 주소 또는 비밀번호가 일치하지 않습니다.');
+      } else {
+        setErrorMsg('로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+      }
       console.error('Login Error:', error.message);
     } finally {
       setLoading(false);
@@ -57,13 +61,13 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase mb-2 ml-1">아이디</label>
+            <label className="block text-xs font-bold text-gray-400 uppercase mb-2 ml-1">이메일 주소</label>
             <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 focus:outline-none focus:border-sci-blue transition-all"
-              placeholder="아이디를 입력하세요"
+              placeholder="example@email.com"
               required
             />
           </div>
@@ -87,15 +91,25 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#111827] hover:bg-black text-white py-4 rounded-2xl font-bold transition-all shadow-lg shadow-gray-200 disabled:opacity-50"
+            className="w-full bg-[#111827] hover:bg-black text-white py-4 rounded-2xl font-bold transition-all shadow-lg shadow-gray-200 disabled:opacity-50 active:scale-[0.98]"
           >
             {loading ? '로그인 중...' : '로그인하기'}
           </button>
         </form>
 
-        <div className="mt-8 text-center text-sm">
-          <span className="text-gray-400">계정이 없으신가요?</span>
-          <button className="ml-2 text-sci-blue font-bold hover:underline">회원가입</button>
+        {/* 하단 링크 영역 수정: 아이디 찾기 | 비밀번호 찾기 | 회원가입 */}
+        <div className="mt-8 flex justify-center items-center gap-3 text-[11px] font-bold text-gray-400">
+          <Link href="/find-id" className="hover:text-gray-600 transition-colors">
+            아이디 찾기
+          </Link>
+          <span className="text-gray-200 font-normal">|</span>
+          <Link href="/forgot-password" className="hover:text-gray-600 transition-colors">
+            비밀번호 찾기
+          </Link>
+          <span className="text-gray-200 font-normal">|</span>
+          <Link href="/signup" className="text-sci-blue hover:underline">
+            회원가입
+          </Link>
         </div>
       </div>
     </div>
