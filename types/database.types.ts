@@ -306,25 +306,40 @@ export type Database = {
       }
       profiles: {
         Row: {
+          class_room: number | null
           created_at: string | null
           email: string | null
           full_name: string | null
+          grade: number | null
           id: string
+          number: number | null
           role: string | null
+          school_code: string | null
+          school_name: string | null
         }
         Insert: {
+          class_room?: number | null
           created_at?: string | null
           email?: string | null
           full_name?: string | null
+          grade?: number | null
           id: string
+          number?: number | null
           role?: string | null
+          school_code?: string | null
+          school_name?: string | null
         }
         Update: {
+          class_room?: number | null
           created_at?: string | null
           email?: string | null
           full_name?: string | null
+          grade?: number | null
           id?: string
+          number?: number | null
           role?: string | null
+          school_code?: string | null
+          school_name?: string | null
         }
         Relationships: []
       }

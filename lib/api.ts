@@ -121,3 +121,27 @@ export const getClassNotices = async (classId: string) => {
   if (error) throw error;
   return data;
 };
+
+/** 학교 정보와 반 번호로 학생 계정 찾기 */
+export const findStudentEmail = async (params: {
+  schoolCode: string;
+  grade: number;
+  classRoom: number;
+  number: number;
+  name: string;
+}) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('email')
+    .match({
+      school_code: params.schoolCode,
+      grade: params.grade,
+      class_room: params.classRoom,
+      number: params.number,
+      name: params.name
+    })
+    .single();
+
+  if (error) throw new Error('일치하는 학생 정보를 찾을 수 없습니다.');
+  return data.email;
+};
