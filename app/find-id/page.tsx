@@ -6,7 +6,9 @@ import { supabase } from '@/lib/supabaseClient';
 
 export default function FindIdPage() {
   const [fullName, setFullName] = useState('');
-  const [studentId, setStudentId] = useState('');
+  const [grade, setGrade] = useState('');
+  const [classRoom, setClassRoom] = useState('');
+  const [number, setNumber] = useState('');
   const [schoolName, setSchoolName] = useState('');
   const [schoolCode, setSchoolCode] = useState('');
   const [foundEmail, setFoundEmail] = useState<string | null>(null);
@@ -19,7 +21,7 @@ export default function FindIdPage() {
 
   const searchSchool = async () => {
     if (!schoolSearchKeyword.trim()) return alert('학교 이름을 입력하세요.');
-    const API_KEY = "발급받은_키_입력";
+    const API_KEY = "51b47f6a75cccfa0fc8a128a820d0ac0";
     const url = `https://www.career.go.kr/cnet/openapi/getOpenApi?apiKey=${API_KEY}&svcType=api&svcCode=SCHOOL&contentType=json&gubun=high_list&searchSchulNm=${schoolSearchKeyword}`;
     try {
       const res = await fetch(url);
@@ -40,35 +42,20 @@ export default function FindIdPage() {
     if (!schoolCode) return alert('학교를 검색하여 선택해주세요.');
     setLoading(true);
     setErrorMsg('');
-
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('email')
-        .eq('full_name', fullName)
-        .eq('student_id', studentId)
-        .eq('school_code', schoolCode)
-        .single();
-
-      if (error || !data) throw new Error('정보가 일치하지 않습니다. 관리자에게 문의하세요.');
-
+      const { data, error } = await supabase.from('profiles').select('email').eq('school_code', schoolCode).eq('grade', grade).eq('class_room', classRoom).eq('number', number).eq('full_name', fullName).single();
+      if (error || !data) throw new Error('정보가 일치하지 않습니다.');
       const [local, domain] = data.email.split('@');
       setFoundEmail(`${local.slice(0, 3)}***@${domain}`);
-    } catch (error: any) {
-      setErrorMsg(error.message);
-    } finally {
-      setLoading(false);
-    }
+    } catch (error: any) { setErrorMsg(error.message); }
+    finally { setLoading(false); }
   };
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
       <div className="max-w-md w-full bg-white rounded-[30px] shadow-xl p-10 border border-gray-100">
-        {/* 상단 로고 섹션 추가 */}
         <div className="text-center mb-10">
-          <Link href="/" className="inline-block border-2 border-black text-black font-black p-1 text-xs leading-none mb-6">
-            SCIENCE<br/>LAB
-          </Link>
+          <Link href="/" className="inline-block border-2 border-black text-black font-black p-1 text-xs leading-none mb-6">SCIENCE<br/>LAB</Link>
           <h1 className="text-2xl font-bold text-gray-900">아이디 찾기</h1>
         </div>
         
@@ -93,25 +80,24 @@ export default function FindIdPage() {
             </div>
 
             <input type="text" placeholder="가입자 실명" value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 outline-none focus:border-sci-blue transition-all" required />
-            <input type="text" placeholder="학번 또는 교번" value={studentId} onChange={(e) => setStudentId(e.target.value)} className="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 outline-none focus:border-sci-blue transition-all" required />
+            
+            {/* 레이아웃 수정: 너비 비율 고정 */}
+            <div className="flex gap-2 w-full">
+              <input type="text" placeholder="학년" value={grade} onChange={(e) => setGrade(e.target.value)} className="w-1/3 p-4 rounded-2xl bg-gray-50 border border-gray-100 outline-none focus:border-sci-blue transition-all" required />
+              <input type="text" placeholder="반" value={classRoom} onChange={(e) => setClassRoom(e.target.value)} className="w-1/3 p-4 rounded-2xl bg-gray-50 border border-gray-100 outline-none focus:border-sci-blue transition-all" required />
+              <input type="text" placeholder="번호" value={number} onChange={(e) => setNumber(e.target.value)} className="w-1/3 p-4 rounded-2xl bg-gray-50 border border-gray-100 outline-none focus:border-sci-blue transition-all" required />
+            </div>
             
             {errorMsg && <p className="text-red-500 text-xs font-bold text-center">{errorMsg}</p>}
-            <button type="submit" disabled={loading} className="w-full bg-[#111827] text-white py-4 rounded-2xl font-bold hover:bg-black transition-all">
-              {loading ? '조회 중...' : '아이디 확인'}
-            </button>
+            <button type="submit" disabled={loading} className="w-full bg-[#111827] text-white py-4 rounded-2xl font-bold hover:bg-black transition-all">아이디 찾기</button>
           </form>
         ) : (
           <div className="text-center space-y-6">
-            <div className="p-6 bg-blue-50 rounded-2xl border border-blue-100 font-bold text-sci-blue">{foundEmail}</div>
+            <div className="p-6 bg-blue-50 rounded-2xl border border-blue-100 font-bold text-sci-blue text-center">{foundEmail}</div>
             <Link href="/login" className="block w-full bg-[#111827] text-white py-4 rounded-2xl font-bold">로그인하기</Link>
           </div>
         )}
-        
-        <div className="mt-10 text-center">
-          <Link href="/login" className="text-sm text-gray-400 font-bold hover:underline">
-            로그인 페이지로 돌아가기
-          </Link>
-        </div>
+        <div className="mt-10 text-center"><Link href="/login" className="text-sm text-gray-400 font-bold hover:underline">로그인 페이지로 돌아가기</Link></div>
       </div>
     </div>
   );

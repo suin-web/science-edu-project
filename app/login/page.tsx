@@ -27,9 +27,13 @@ export default function LoginPage() {
       if (error) throw error;
 
       if (data.user) {
+        // profiles 테이블에서 유저 권한 정보 조회
         const profile = await getUserProfile(data.user.id);
         
-        if (profile?.role === 'teacher') {
+        // 권한(role)에 따른 페이지 리다이렉트 처리
+        if (profile?.role === 'admin') {
+          router.push('/admin/dashboard');
+        } else if (profile?.role === 'teacher') {
           router.push('/dashboard/teacher');
         } else {
           router.push('/dashboard/student');
@@ -37,13 +41,12 @@ export default function LoginPage() {
       }
     } catch (error: any) {
       if (error.message.includes('Email not confirmed')) {
-        setErrorMsg('이메일 인증이 완료되지 않았습니다. 가입하신 메일함을 확인해주세요.');
+        setErrorMsg('이메일 인증이 완료되지 않았습니다. 메일함을 확인해주세요.');
       } else if (error.message.includes('Invalid login credentials')) {
         setErrorMsg('이메일 주소 또는 비밀번호가 일치하지 않습니다.');
       } else {
         setErrorMsg('로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
-      console.error('Login Error:', error.message);
     } finally {
       setLoading(false);
     }
@@ -66,7 +69,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 focus:outline-none focus:border-sci-blue transition-all"
+              className="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 outline-none focus:border-sci-blue transition-all font-bold text-sm"
               placeholder="example@email.com"
               required
             />
@@ -78,38 +81,33 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 focus:outline-none focus:border-sci-blue transition-all"
+              className="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 outline-none focus:border-sci-blue transition-all font-bold text-sm"
               placeholder="••••••••"
               required
             />
           </div>
 
           {errorMsg && (
-            <p className="text-red-500 text-xs font-bold text-center">{errorMsg}</p>
+            <p className="text-red-500 text-xs font-bold text-center">
+              {errorMsg}
+            </p>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#111827] hover:bg-black text-white py-4 rounded-2xl font-bold transition-all shadow-lg shadow-gray-200 disabled:opacity-50 active:scale-[0.98]"
+            className="w-full bg-[#111827] hover:bg-black text-white py-4 rounded-2xl font-bold transition-all shadow-lg disabled:opacity-50 active:scale-[0.98]"
           >
             {loading ? '로그인 중...' : '로그인하기'}
           </button>
         </form>
 
-        {/* 하단 링크 영역 수정: 아이디 찾기 | 비밀번호 찾기 | 회원가입 */}
-        <div className="mt-8 flex justify-center items-center gap-3 text-[11px] font-bold text-gray-400">
-          <Link href="/find-id" className="hover:text-gray-600 transition-colors">
-            아이디 찾기
-          </Link>
+        <div className="mt-10 flex justify-center items-center gap-3 text-sm font-bold text-gray-400">
+          <Link href="/find-id" className="hover:text-black transition-colors">아이디 찾기</Link>
           <span className="text-gray-200 font-normal">|</span>
-          <Link href="/forgot-password" className="hover:text-gray-600 transition-colors">
-            비밀번호 찾기
-          </Link>
+          <Link href="/forgot-password" className="hover:text-black transition-colors">비밀번호 재설정</Link>
           <span className="text-gray-200 font-normal">|</span>
-          <Link href="/signup" className="text-sci-blue hover:underline">
-            회원가입
-          </Link>
+          <Link href="/signup" className="text-sci-blue hover:underline font-bold">회원가입</Link>
         </div>
       </div>
     </div>

@@ -21,4 +21,11 @@ body {
   margin: 0;
   padding: 0;
   background-color: white;
+  /* 사이드바가 열렸을 때 본문 스크롤 방지를 위해 */
+  overflow-x: hidden;
+}
+
+/* 사이드바 메뉴 애니메이션을 위한 추가 스타일 */
+aside {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
