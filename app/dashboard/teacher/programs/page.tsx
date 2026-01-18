@@ -1,20 +1,26 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
-import { RotateCcw, Search, Check, Users, BookOpen } from 'lucide-react';
-import { getPrograms, getUnitHierarchy } from '@/lib/api'; 
+import { RotateCcw, Search, Check, Users, BookOpen, X } from 'lucide-react';
+import { getPrograms, getUnitHierarchy, getMyClassrooms } from '@/lib/api'; 
+import { supabase } from '@/lib/supabaseClient';
 import { Database } from '@/types/database.types';
 
 type Program = Database['public']['Tables']['programs']['Row'];
 type Unit = Database['public']['Tables']['units']['Row'];
 
 export default function TeacherProgramSearchPage() {
+  const router = useRouter();
   const [allPrograms, setAllPrograms] = useState<Program[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
+  const [myClasses, setMyClasses] = useState<any[]>([]); 
   const [loading, setLoading] = useState(true);
 
-  // 필터 상태 관리
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
+
   const [searchKeyword, setSearchKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
   const [selectedSchool, setSelectedSchool] = useState('전체');
@@ -28,12 +34,15 @@ export default function TeacherProgramSearchPage() {
     const fetchInitialData = async () => {
       try {
         setLoading(true);
-        const [progData, unitData] = await Promise.all([
+        const { data: { session } } = await supabase.auth.getSession();
+        const [progData, unitData, classData] = await Promise.all([
           getPrograms(),
-          getUnitHierarchy('통합과학1')
+          getUnitHierarchy('통합과학1'),
+          session ? getMyClassrooms(session.user.id, 'teacher') : [] 
         ]);
         setAllPrograms(progData);
         setUnits(unitData);
+        setMyClasses(classData);
       } catch (error) {
         console.error('데이터 로딩 실패:', error);
       } finally {
@@ -43,27 +52,46 @@ export default function TeacherProgramSearchPage() {
     fetchInitialData();
   }, []);
 
-  // 학교급/교과 옵션 계산
+const handleAssign = async (classId: string) => {
+    if (!selectedProgram) return;
+    
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      const { error } = await supabase
+        .from('class_programs') // 테이블명 수정
+        .insert([{
+          classroom_id: classId,
+          program_id: selectedProgram.id,
+          // assigned_at은 DB에서 now()로 자동 입력되게 설정하면 됨
+        }]);
+
+      if (error) throw error;
+      
+      alert(`[${selectedProgram.title}]이 학급에 배정되었습니다.`);
+      setIsModalOpen(false);
+    } catch (error: any) {
+      alert('이미 배정된 프로그램이거나 오류가 발생했습니다.');
+    }
+  };
+
   const schoolOptions = useMemo(() => ['전체', ...Array.from(new Set(allPrograms.map(p => p.school_level).filter(Boolean)))], [allPrograms]);
   const subjectOptions = useMemo(() => {
     if (selectedSchool === '전체') return ['전체'];
     return ['전체', ...Array.from(new Set(allPrograms.filter(p => p.school_level === selectedSchool).map(p => p.subject).filter(Boolean)))];
   }, [allPrograms, selectedSchool]);
 
-  // 교과 선택 후 대단원 활성화
   const mainUnitOptions = useMemo(() => {
     if (selectedSubject === '전체') return ['전체'];
     return ['전체', ...units.filter(u => u.subject === selectedSubject && !u.parent_id).map(u => u.title)];
   }, [units, selectedSubject]);
 
-  // 대단원 선택 후 중단원 활성화
   const subUnitOptions = useMemo(() => {
     if (selectedMainUnit === '전체') return ['전체'];
     const mainUnitObj = units.find(u => u.title === selectedMainUnit);
     return ['전체', ...units.filter(u => u.parent_id === mainUnitObj?.id).map(u => u.title)];
   }, [units, selectedMainUnit]);
 
-  // 통합 필터링 로직
   const filteredPrograms = useMemo(() => {
     return allPrograms.filter(p => {
       const matchSchool = selectedSchool === '전체' || p.school_level === selectedSchool;
@@ -71,11 +99,9 @@ export default function TeacherProgramSearchPage() {
       const matchKeyword = p.title.toLowerCase().includes(appliedKeyword.toLowerCase()) || (p.description?.toLowerCase().includes(appliedKeyword.toLowerCase()) ?? false);
       const matchCategory = selectedCategories.length === 0 || (p.category && selectedCategories.includes(p.category));
       const matchType = selectedTypes.length === 0 || (p.type && selectedTypes.includes(p.type));
-      
       const matchUnit = selectedSubUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedSubUnit)?.id 
                         : selectedMainUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedMainUnit)?.id || units.filter(u => u.parent_id === units.find(mu => mu.title === selectedMainUnit)?.id).some(su => su.id === p.unit_id)
                         : true;
-
       return matchSchool && matchSubject && matchKeyword && matchCategory && matchType && matchUnit;
     });
   }, [allPrograms, selectedSchool, selectedSubject, appliedKeyword, selectedCategories, selectedTypes, selectedMainUnit, selectedSubUnit, units]);
@@ -88,17 +114,17 @@ export default function TeacherProgramSearchPage() {
   const types = ['시뮬레이션', '가상 실험', '학습용 게임'];
 
   return (
-    <div className="min-h-screen bg-white font-sans">
+    <div className="min-h-screen bg-white font-sans text-black">
       <Header />
       
       <section style={{ backgroundColor: '#111827' }} className="pt-32 pb-16 px-6 flex justify-center w-full">
         <div className="max-w-6xl w-full">
           <div className="flex justify-between items-end mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-white mb-2">학습 프로그램 관리</h1>
-              <p className="text-gray-400 text-sm">수업에 활용할 프로그램을 검색하고 학급에 배정할 수 있습니다.</p>
+              <h1 className="text-3xl font-black text-white mb-2 tracking-tighter">학습 프로그램 관리</h1>
+              <p className="text-gray-400 font-bold text-sm">학습 프로그램을 검색하고 학급에 배정하세요.</p>
             </div>
-            <button onClick={() => window.location.reload()} className="flex items-center gap-2 text-gray-400 hover:text-white transition-all text-sm group">
+            <button onClick={() => window.location.reload()} className="flex items-center gap-2 text-gray-400 hover:text-white transition-all text-sm group font-black tracking-widest">
               <RotateCcw size={14} className="group-hover:rotate-[-45deg] transition-transform" />
               필터 초기화
             </button>
@@ -113,10 +139,10 @@ export default function TeacherProgramSearchPage() {
                   onChange={(e) => setSearchKeyword(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && setAppliedKeyword(searchKeyword)}
                   placeholder="프로그램명 또는 키워드 검색" 
-                  className="w-full pl-14 pr-6 py-5 rounded-2xl bg-white/5 border border-white/10 text-white text-lg focus:outline-none focus:border-sci-blue transition-all"
+                  className="w-full pl-14 pr-6 py-5 rounded-2xl bg-white/5 border border-white/10 text-white text-lg focus:outline-none focus:border-sci-blue transition-all font-black"
                 />
               </div>
-              <button onClick={() => setAppliedKeyword(searchKeyword)} className="bg-sci-blue hover:bg-[#7AB0D4] text-white px-10 rounded-2xl font-bold text-lg transition-all shadow-lg shadow-sci-blue/20">검색</button>
+              <button onClick={() => setAppliedKeyword(searchKeyword)} className="bg-sci-blue hover:bg-[#7AB0D4] text-white px-10 rounded-2xl font-black text-lg transition-all shadow-lg">검색</button>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -129,10 +155,10 @@ export default function TeacherProgramSearchPage() {
                     { label: '중단원', val: selectedSubUnit, set: setSelectedSubUnit, opt: subUnitOptions, dis: selectedMainUnit === '전체' }
                   ].map((f) => (
                     <div key={f.label} className="flex flex-col gap-2">
-                      <label className="text-gray-400 text-[10px] font-bold ml-1 uppercase">{f.label}</label>
+                      <label className="text-gray-400 text-[10px] font-black ml-1 uppercase">{f.label}</label>
                       <select 
                         value={f.val} onChange={(e) => f.set(e.target.value)} disabled={f.dis}
-                        className={`p-4 rounded-xl bg-[#1a1f2e] border border-white/10 text-white appearance-none text-sm ${f.dis ? 'opacity-30' : 'cursor-pointer'}`}
+                        className={`p-4 rounded-xl bg-[#1a1f2e] border border-white/10 text-white appearance-none text-xs font-black ${f.dis ? 'opacity-30' : 'cursor-pointer'}`}
                       >
                         {f.opt.map(o => <option key={o} value={o || ""} className="bg-[#111827]">{o}</option>)}
                       </select>
@@ -143,7 +169,7 @@ export default function TeacherProgramSearchPage() {
 
               <div className="flex flex-col md:flex-row gap-10 border-l border-white/10 pl-0 lg:pl-10">
                 <div className="flex-1">
-                  <label className="text-gray-400 text-[10px] font-bold mb-4 block uppercase tracking-widest">분류</label>
+                  <label className="text-gray-400 text-[10px] font-black mb-4 block uppercase tracking-widest">분류</label>
                   <div className="grid grid-cols-2 gap-3">
                     {categories.map((cat) => (
                       <label key={cat} className="flex items-center gap-3 cursor-pointer group">
@@ -151,13 +177,13 @@ export default function TeacherProgramSearchPage() {
                           <input type="checkbox" checked={selectedCategories.includes(cat)} onChange={() => handleCheckboxChange(cat, selectedCategories, setSelectedCategories)} className="peer appearance-none w-5 h-5 border border-white/20 rounded-md checked:bg-sci-blue transition-all" />
                           <Check className="absolute text-white opacity-0 peer-checked:opacity-100 transition-opacity left-0.5" size={16} />
                         </div>
-                        <span className="text-gray-300 group-hover:text-white transition-colors text-sm">{cat}</span>
+                        <span className="text-gray-300 group-hover:text-white transition-colors text-xs font-black">{cat}</span>
                       </label>
                     ))}
                   </div>
                 </div>
                 <div className="flex-1">
-                  <label className="text-gray-400 text-[10px] font-bold mb-4 block uppercase tracking-widest">유형</label>
+                  <label className="text-gray-400 text-[10px] font-black mb-4 block uppercase tracking-widest">유형</label>
                   <div className="flex flex-col gap-3">
                     {types.map((type) => (
                       <label key={type} className="flex items-center gap-3 cursor-pointer group">
@@ -165,7 +191,7 @@ export default function TeacherProgramSearchPage() {
                           <input type="checkbox" checked={selectedTypes.includes(type)} onChange={() => handleCheckboxChange(type, selectedTypes, setSelectedTypes)} className="peer appearance-none w-5 h-5 border border-white/20 rounded-md checked:bg-sci-blue transition-all" />
                           <Check className="absolute text-white opacity-0 peer-checked:opacity-100 transition-opacity left-0.5" size={16} />
                         </div>
-                        <span className="text-gray-300 group-hover:text-white transition-colors text-sm">{type}</span>
+                        <span className="text-gray-300 group-hover:text-white transition-colors text-xs font-black">{type}</span>
                       </label>
                     ))}
                   </div>
@@ -177,48 +203,44 @@ export default function TeacherProgramSearchPage() {
       </section>
 
       <main className="max-w-6xl mx-auto py-16 px-6">
-        <h2 className="text-2xl font-bold mb-10 border-b pb-4">총 <span className="text-sci-blue">{loading ? '...' : filteredPrograms.length}</span>개의 프로그램</h2>
+        <h2 className="text-2xl font-black mb-10 border-b pb-4 tracking-tighter">
+          총 <span className="text-sci-blue">{loading ? '...' : filteredPrograms.length}</span>개의 프로그램
+        </h2>
         <div className="grid grid-cols-1 gap-10">
           {filteredPrograms.map((item) => {
-            // 프로그램의 현재 단원 정보 찾기
             const currentUnit = units.find(u => u.id === item.unit_id);
-            // 부모(대단원) 정보 찾기
             const parentUnit = currentUnit?.parent_id ? units.find(u => u.id === currentUnit.parent_id) : null;
-            
-            // 계층 텍스트 구성
-            const unitPathText = parentUnit 
-              ? `${parentUnit.title} > ${currentUnit?.title}` 
-              : currentUnit?.title || '미지정 단원';
+            const unitPathText = parentUnit ? `${parentUnit.title} > ${currentUnit?.title}` : currentUnit?.title || '미지정 단원';
 
             return (
-              <div key={item.id} className="flex flex-col md:flex-row bg-white border border-gray-100 rounded-[40px] overflow-hidden shadow-sm hover:shadow-xl transition-all group cursor-pointer items-stretch min-h-[260px]">
+              <div key={item.id} className="flex flex-col md:flex-row bg-white border border-gray-100 rounded-[40px] overflow-hidden shadow-sm hover:shadow-xl transition-all group items-stretch min-h-[260px]">
                 <div className="w-full md:w-[320px] bg-[#F3F4F6] relative overflow-hidden shrink-0">
                   {item.thumbnail_url ? (
                     <img src={item.thumbnail_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   ) : (
                     <div className="w-full h-full" /> 
                   )}
-                  <div className="absolute top-5 left-5 bg-black/40 backdrop-blur-md text-white text-[10px] px-3 py-1.5 rounded-full font-bold uppercase">{item.type}</div>
+                  <div className="absolute top-5 left-5 bg-black/40 backdrop-blur-md text-white text-[10px] px-3 py-1.5 rounded-full font-black uppercase">{item.type}</div>
                 </div>
                 
                 <div className="p-10 flex flex-col justify-center flex-1">
                   <div className="mb-4">
-                    {/* 대단원 > 중단원 계층 텍스트 표시 */}
-                    <span className="text-sci-blue/70 font-semibold text-sm">{item.subject} | {unitPathText}</span>
-                    <h3 className="text-[28px] font-bold mt-1 text-[#4B5563] group-hover:text-sci-blue transition-colors leading-tight tracking-tight">{item.title}</h3>
+                    <span className="text-sci-blue/70 font-black text-xs uppercase tracking-widest">{item.subject} | {unitPathText}</span>
+                    <h3 className="text-[28px] font-black mt-1 text-[#000] group-hover:text-sci-blue transition-colors leading-tight tracking-tighter">{item.title}</h3>
                   </div>
-                  <p className="text-[#6B7280] text-base leading-relaxed line-clamp-2 mb-8">
+                  <p className="text-[#6B7280] text-sm font-bold leading-relaxed line-clamp-2 mb-8 max-w-2xl">
                     {item.description}
                   </p>
 
                   <div className="flex gap-4">
-                    <button className="flex items-center gap-2 bg-[#111827] hover:bg-black text-white px-6 py-3 rounded-2xl font-bold text-sm transition-all shadow-lg">
-                      <Users size={16} />
-                      우리 반에 배정하기
+                    <button 
+                      onClick={() => { setSelectedProgram(item); setIsModalOpen(true); }}
+                      className="flex items-center gap-2 bg-[#000] hover:bg-sci-blue text-white px-8 py-4 rounded-[20px] font-black text-xs transition-all shadow-lg active:scale-95 tracking-widest"
+                    >
+                      <Users size={16} /> 우리 반에 배정하기
                     </button>
-                    <button className="flex items-center gap-2 border border-gray-200 text-gray-600 px-6 py-3 rounded-2xl font-bold text-sm hover:bg-gray-50 transition-all">
-                      <BookOpen size={16} />
-                      수업 가이드 보기
+                    <button className="flex items-center gap-2 border-2 border-gray-100 text-gray-400 px-8 py-4 rounded-[20px] font-black text-xs hover:bg-gray-50 hover:text-black hover:border-black transition-all active:scale-95 tracking-widest">
+                      <BookOpen size={16} /> 가이드 보기
                     </button>
                   </div>
                 </div>
@@ -227,6 +249,34 @@ export default function TeacherProgramSearchPage() {
           })}
         </div>
       </main>
+
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-6 font-sans text-black">
+          <div className="bg-white w-full max-w-md rounded-[45px] p-10 shadow-2xl relative">
+            <button onClick={() => setIsModalOpen(false)} className="absolute right-8 top-8 text-gray-400 hover:text-black transition-colors"><X size={24} /></button>
+            <h3 className="text-2xl font-black mb-2 tracking-tighter uppercase">학급 배정</h3>
+            <p className="text-gray-500 font-bold text-sm mb-8 leading-relaxed">배정할 학급을 선택해 주세요.</p>
+            <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+              {myClasses.length > 0 ? myClasses.map((cls) => (
+                <button
+                  key={cls.id} onClick={() => handleAssign(cls.id)}
+                  className="w-full p-6 bg-gray-50 rounded-[25px] flex justify-between items-center group hover:bg-black transition-all active:scale-95"
+                >
+                  <span className="font-black text-gray-700 group-hover:text-white transition-colors tracking-tight">{cls.name}</span>
+                  <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center group-hover:bg-sci-blue transition-colors shadow-sm">
+                    <Check size={16} className="text-gray-300 group-hover:text-white" />
+                  </div>
+                </button>
+              )) : (
+                <div className="text-center py-10 font-black">
+                  <p className="text-gray-400 mb-4 uppercase tracking-tighter">운영 중인 학급이 없습니다.</p>
+                  <button onClick={() => router.push('/dashboard/teacher/class-management')} className="text-sci-blue underline underline-offset-4 text-sm">학급 생성하러 가기</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

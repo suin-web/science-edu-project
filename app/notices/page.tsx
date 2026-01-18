@@ -1,130 +1,154 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react'; // Suspense 추가
-import { useSearchParams } from 'next/navigation'; // 도구 추가
+import React, { useEffect, useState, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { Plus, Lock, ChevronDown } from 'lucide-react';
 import { getGlobalNotices, getClassNotices, getMyClassrooms } from '@/lib/api';
 import { supabase } from '@/lib/supabaseClient';
 
 function NoticesContent() {
   const searchParams = useSearchParams();
-  const type = searchParams.get('type'); // URL에서 ?type=... 값을 가져옴
+  const router = useRouter();
+  const type = searchParams.get('type');
+  const classIdFromUrl = searchParams.get('classId');
 
   const [activeTab, setActiveTab] = useState<'global' | 'class'>('global');
   const [notices, setNotices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [myClasses, setMyClasses] = useState<any[]>([]);
   const [selectedClassId, setSelectedClassId] = useState<string>('');
+  const [userRole, setUserRole] = useState<string>('');
 
-  // 1. 페이지 접속 시 URL 파라미터에 따라 탭 결정
   useEffect(() => {
-    if (type === 'class') {
-      setActiveTab('class');
-    } else {
-      setActiveTab('global');
-    }
+    setActiveTab(type === 'class' ? 'class' : 'global');
   }, [type]);
 
-  // 2. 초기 로드 (유저의 반 목록 가져오기)
   useEffect(() => {
     const initLoad = async () => {
+      // 1. 세션 데이터 확인 강화
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        const { data: profile } = await supabase.from('profiles').select('role').eq('id', session.user.id).single();
-        if (profile) {
-          const classes: any[] = await getMyClassrooms(session.user.id, profile.role as any);
-          if (classes && classes.length > 0) {
-            setMyClasses(classes);
-            if (classes[0]?.id) setSelectedClassId(classes[0].id);
-          }
+      if (!session?.user) return; 
+
+      // 2. 프로필 조회 (single() 에러 방지를 위해 maybeSingle() 권장)
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+      if (profile) {
+        setUserRole(profile.role);
+        const classes = await getMyClassrooms(session.user.id, profile.role as any);
+        const validClasses = classes || [];
+        setMyClasses(validClasses);
+
+        if (validClasses.length > 0) {
+          // 3. URL 파라미터 우선 순위 적용
+          const isMyClass = validClasses.some(c => c.id === classIdFromUrl);
+          setSelectedClassId(isMyClass ? classIdFromUrl! : validClasses[0].id);
         }
       }
     };
     initLoad();
-  }, []);
+  }, [classIdFromUrl]);
 
-  // 3. 탭이나 선택된 반이 바뀔 때 공지사항 다시 불러오기
-  useEffect(() => {
-    if (activeTab === 'class' && selectedClassId) {
-      loadNotices('class', selectedClassId);
-    } else if (activeTab === 'global') {
-      loadNotices('global');
-    }
-  }, [activeTab, selectedClassId]);
-
-  const loadNotices = async (type: 'global' | 'class', classId?: string) => {
+  // 4. loadNotices 함수 개선 (데이터 로딩 완료 여부 체크)
+  const loadNotices = async (mode: 'global' | 'class', id?: string) => {
     setLoading(true);
     try {
-      const data = type === 'global' ? await getGlobalNotices() : await getClassNotices(classId!);
+      if (mode === 'class') {
+        // 내 학급 목록이 아직 로드되지 않았다면 대기
+        if (!id) {
+          setNotices([]);
+          return;
+        }
+        // 보안 검증
+        if (myClasses.length > 0 && !myClasses.some(c => c.id === id)) {
+          setNotices([]);
+          return;
+        }
+      }
+      const data = mode === 'global' ? await getGlobalNotices() : await getClassNotices(id!);
       setNotices(data || []);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error('Notice load error:', error);
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    loadNotices(activeTab, selectedClassId);
+  }, [activeTab, selectedClassId, myClasses.length]); // 의존성 추가
+
   return (
-    <div className="min-h-screen bg-gray-50 pt-24 pb-12 px-6">
+    <div className="min-h-screen bg-gray-50 pt-28 pb-12 px-6 text-black font-sans">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-2xl font-black mb-8 tracking-tighter text-sci-dark">NOTICES</h1>
-
-        {/* 탭 메뉴 */}
-        <div className="flex justify-between items-end mb-6">
-          <div className="flex gap-2">
+        <div className="flex justify-between items-center mb-10">
+          <h1 className="text-4xl font-black uppercase tracking-tighter">공지사항</h1>
+          
+          {activeTab === 'class' && userRole === 'teacher' && selectedClassId && (
             <button 
-              onClick={() => setActiveTab('global')}
-              className={`px-8 py-3 rounded-2xl font-bold text-sm transition-all ${activeTab === 'global' ? 'bg-[#111827] text-white shadow-lg' : 'bg-white text-gray-400 border border-gray-100 hover:bg-gray-50'}`}
+              onClick={() => router.push(`/dashboard/teacher/class-space/${selectedClassId}/notices/write`)}
+              className="flex items-center gap-2 bg-black text-white px-6 py-3 rounded-2xl font-black text-xs hover:bg-sci-blue transition-all shadow-lg"
             >
-              전체 공지
+              <Plus size={16} /> 공지 작성하기
             </button>
-            <button 
-              onClick={() => setActiveTab('class')}
-              className={`px-8 py-3 rounded-2xl font-bold text-sm transition-all ${activeTab === 'class' ? 'bg-[#111827] text-white shadow-lg' : 'bg-white text-gray-400 border border-gray-100 hover:bg-gray-50'}`}
-            >
-              우리 반 공지
-            </button>
-          </div>
-
-          {/* 학급 공지 탭일 때 반 선택 드롭다운 표시 */}
-          {activeTab === 'class' && myClasses.length > 1 && (
-            <select 
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-              className="p-2 bg-transparent border-b-2 border-black font-bold text-xs outline-none"
-            >
-              {myClasses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
           )}
         </div>
 
-        {/* 게시판 리스트 */}
-        <div className="bg-white rounded-[30px] shadow-sm border border-gray-100 overflow-hidden">
+        <div className="flex justify-between items-end mb-8">
+          <div className="flex gap-3">
+            {['global', 'class'].map((tab) => (
+              <button 
+                key={tab}
+                onClick={() => setActiveTab(tab as any)}
+                className={`px-10 py-4 rounded-[20px] font-black text-xs uppercase transition-all ${activeTab === tab ? 'bg-black text-white shadow-xl' : 'bg-white text-gray-400 border border-gray-100 hover:bg-gray-50'}`}
+              >
+                {tab === 'global' ? '서비스' : '나의 학급'}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'class' && myClasses.length > 0 && (
+            <div className="relative">
+              <select 
+                value={selectedClassId}
+                onChange={(e) => setSelectedClassId(e.target.value)}
+                className="appearance-none p-3 pr-10 bg-transparent border-b-2 border-black font-black text-xs outline-none cursor-pointer"
+              >
+                {myClasses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <ChevronDown className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" size={14} />
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-[45px] shadow-sm border border-gray-100 overflow-hidden">
           {loading ? (
-            <div className="p-20 text-center text-gray-300 font-bold animate-pulse">데이터를 불러오는 중입니다...</div>
+            <div className="p-24 text-center text-gray-300 font-black animate-pulse uppercase tracking-widest font-sans">Loading Data...</div>
+          ) : activeTab === 'class' && selectedClassId && myClasses.length > 0 && !myClasses.some(c => c.id === selectedClassId) ? (
+            <div className="p-24 text-center">
+              <Lock size={48} className="mx-auto text-gray-200 mb-4" />
+              <p className="text-gray-400 font-black uppercase font-sans">Access Denied</p>
+            </div>
           ) : notices.length > 0 ? (
             notices.map((notice) => (
-              <div key={notice.id} className="group p-8 border-b border-gray-50 last:border-none hover:bg-gray-50 transition-all cursor-pointer">
-                <div className="flex justify-between items-center mb-3">
-                  <div className="flex items-center gap-3">
-                    {notice.category && (
-                      <span className="px-2 py-1 bg-blue-50 text-sci-blue text-[10px] font-black rounded-md uppercase">
-                        {notice.category}
-                      </span>
-                    )}
-                    <h3 className="font-bold text-lg text-gray-900 group-hover:text-sci-blue transition-colors">{notice.title}</h3>
+              <div key={notice.id} className="p-10 border-b border-gray-50 last:border-none group hover:bg-gray-50 transition-all cursor-pointer font-sans">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[10px] font-black text-sci-blue bg-sci-blue/5 px-2 py-1 rounded-md uppercase tracking-widest w-fit">
+                      {activeTab === 'global' ? (notice.category || 'NOTICE') : (notice.classrooms?.name || 'MY CLASS')}
+                    </span>
+                    <h3 className="font-black text-xl text-black group-hover:text-sci-blue transition-colors leading-tight">{notice.title}</h3>
                   </div>
-                  <span className="text-xs text-gray-300 font-medium">
-                    {new Date(notice.created_at).toLocaleDateString()}
-                  </span>
+                  <span className="text-[10px] font-black text-gray-300 uppercase">{new Date(notice.created_at).toLocaleDateString()}</span>
                 </div>
-                <p className="text-gray-500 text-sm leading-relaxed line-clamp-2">{notice.content}</p>
+                <p className="text-gray-500 font-bold text-sm leading-relaxed line-clamp-2">{notice.content}</p>
               </div>
             ))
           ) : (
-            <div className="p-20 text-center">
-              <p className="text-gray-300 font-bold mb-2">공지사항이 없습니다.</p>
-              <p className="text-gray-400 text-xs">새로운 소식이 등록되면 이곳에 표시됩니다.</p>
-            </div>
+            <div className="p-24 text-center text-gray-300 font-black uppercase tracking-widest font-sans">No Content Found</div>
           )}
         </div>
       </div>
@@ -134,7 +158,7 @@ function NoticesContent() {
 
 export default function NoticesPage() {
   return (
-    <Suspense fallback={<div className="pt-24 text-center">로딩 중...</div>}>
+    <Suspense fallback={<div className="pt-32 text-center font-black uppercase font-sans">Loading...</div>}>
       <NoticesContent />
     </Suspense>
   );

@@ -73,42 +73,44 @@ export default function SignupPage() {
 
   // [함수: 회원가입 제출]
   const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isEmailChecked) return alert('이메일 중복 확인을 먼저 해주세요.');
-    if (!schoolCode) return alert('학교 검색을 통해 학교를 선택해주세요.');
+  e.preventDefault();
+  if (!isEmailChecked) return alert('이메일 중복 확인을 먼저 해주세요.');
+  if (!schoolCode) return alert('학교 검색을 통해 학교를 선택해주세요.');
 
-    try {
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email, 
-        password, 
-        options: { data: { full_name: fullName } }
-      });
+  try {
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email, 
+      password, 
+      options: { data: { full_name: fullName } }
+    });
 
-      if (authError) throw authError;
+    if (authError) throw authError;
 
-      if (authData.user) {
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .update({ 
-            role, 
-            school_name: schoolName, 
-            school_code: schoolCode, 
-            grade: role === 'student' ? grade : null,
-            class_room: role === 'student' ? classRoom : null,
-            number: role === 'student' ? number : null,
-            email: email 
-          })
-          .eq('id', authData.user.id);
+    if (authData.user) {
+      // .update 대신 .upsert를 사용해서 권한(role)을 확실하게 저장해!
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .upsert({ 
+          id: authData.user.id, // ID를 명시해서 정확한 위치에 저장
+          role: role, // 'teacher' 또는 'student'가 정확히 들어감
+          full_name: fullName,
+          school_name: schoolName, 
+          school_code: schoolCode, 
+          grade: role === 'student' ? grade : null,
+          class_room: role === 'student' ? classRoom : null,
+          number: role === 'student' ? number : null,
+          email: email 
+        });
 
-        if (profileError) throw profileError;
+      if (profileError) throw profileError;
 
-        alert('인증 메일이 발송되었습니다. 이메일 확인 후 로그인해주세요!');
-        router.push('/login');
-      }
-    } catch (error: any) { 
-      alert(error.message); 
+      alert('인증 메일이 발송되었습니다. 이메일 확인 후 로그인해주세요!');
+      router.push('/login');
     }
-  };
+  } catch (error: any) { 
+    alert(error.message); 
+  }
+};
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6 py-12">

@@ -25,7 +25,7 @@ export default function TeacherDashboard() {
           <div className="flex flex-row justify-center items-stretch gap-12 w-full">
             {[
               { name: '학습 프로그램', img: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d', path: '/dashboard/teacher/programs' },
-              { name: '우리 반의 학습 공간', img: 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45' }
+              { name: '우리 반의 학습 공간', img: 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45', path: '/dashboard/teacher/class-space' }
             ].map((item) => (
               <Link
                 key={item.name} 

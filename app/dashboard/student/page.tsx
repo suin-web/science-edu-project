@@ -13,8 +13,8 @@ export default function StudentDashboard() {
   // 각 콘텐츠가 이동할 경로 설정
   const contentItems = [
     { name: '학습 프로그램', img: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d', path: '/dashboard/student/programs' },
-    { name: '나의 학습 현황', img: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31', path: '/dashboard/student/status' },
-    { name: '우리 반의 학습 공간', img: 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45', path: '/dashboard/student/classroom' }
+    { name: '나의 학습 현황', img: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31', path: '/dashboard/learning-data' },
+    { name: '우리 반의 학습 공간', img: 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45', path: '/dashboard/student/class-space' }
   ];
 
   return (

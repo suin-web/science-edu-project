@@ -51,7 +51,7 @@ export default function Header() {
   // 사이드바 메뉴 리스트
   const menuItems = [
     { name: '학습 프로그램', href: '/programs' },
-    { name: '나의 학습 현황', href: '/my-status' },
+    { name: '나의 학습 현황', href: '/dashboard/learning-data' },
     { name: '우리 반의 학습 공간', href: '/class-space', sub: [
       { name: '학급 공지사항', href: '/notices?type=class' },
       { name: 'Q&A 게시판', href: '/class-space/qna' }
