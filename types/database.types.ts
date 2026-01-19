@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_interactions: {
+        Row: {
+          activity_id: string
+          comment: string | null
+          created_at: string
+          id: string
+          reaction_type: string | null
+          user_id: string
+        }
+        Insert: {
+          activity_id: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          reaction_type?: string | null
+          user_id: string
+        }
+        Update: {
+          activity_id?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          reaction_type?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_interactions_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "class_activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_interactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       badges: {
         Row: {
           description: string | null
@@ -34,6 +76,51 @@ export type Database = {
           name?: string | null
         }
         Relationships: []
+      }
+      class_activities: {
+        Row: {
+          classroom_id: string
+          content: string
+          created_at: string
+          id: string
+          image_urls: string[] | null
+          student_id: string
+          title: string
+        }
+        Insert: {
+          classroom_id: string
+          content: string
+          created_at?: string
+          id?: string
+          image_urls?: string[] | null
+          student_id: string
+          title: string
+        }
+        Update: {
+          classroom_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          image_urls?: string[] | null
+          student_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_activities_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_activities_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       class_notices: {
         Row: {
@@ -69,14 +156,17 @@ export type Database = {
       }
       class_programs: {
         Row: {
+          assigned_at: string
           classroom_id: string
           program_id: string
         }
         Insert: {
+          assigned_at?: string
           classroom_id: string
           program_id: string
         }
         Update: {
+          assigned_at?: string
           classroom_id?: string
           program_id?: string
         }
@@ -97,6 +187,7 @@ export type Database = {
           created_at: string | null
           id: string
           is_answered: boolean | null
+          is_private: boolean | null
           question: string | null
           student_id: string | null
         }
@@ -106,6 +197,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_answered?: boolean | null
+          is_private?: boolean | null
           question?: string | null
           student_id?: string | null
         }
@@ -115,6 +207,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_answered?: boolean | null
+          is_private?: boolean | null
           question?: string | null
           student_id?: string | null
         }
@@ -168,22 +261,28 @@ export type Database = {
       classrooms: {
         Row: {
           created_at: string | null
+          description: string | null
           id: string
           invite_code: string | null
+          is_active: boolean | null
           name: string
           teacher_id: string | null
         }
         Insert: {
           created_at?: string | null
+          description?: string | null
           id?: string
           invite_code?: string | null
+          is_active?: boolean | null
           name: string
           teacher_id?: string | null
         }
         Update: {
           created_at?: string | null
+          description?: string | null
           id?: string
           invite_code?: string | null
+          is_active?: boolean | null
           name?: string
           teacher_id?: string | null
         }
@@ -199,32 +298,80 @@ export type Database = {
       }
       inquiries: {
         Row: {
-          content: string | null
-          created_at: string | null
+          content: string
+          created_at: string
           id: string
-          status: string | null
-          title: string | null
+          is_private: boolean
+          password: string | null
+          status: string
+          title: string
           user_id: string | null
         }
         Insert: {
-          content?: string | null
-          created_at?: string | null
+          content: string
+          created_at?: string
           id?: string
-          status?: string | null
-          title?: string | null
+          is_private?: boolean
+          password?: string | null
+          status?: string
+          title: string
           user_id?: string | null
         }
         Update: {
-          content?: string | null
-          created_at?: string | null
+          content?: string
+          created_at?: string
           id?: string
-          status?: string | null
-          title?: string | null
+          is_private?: boolean
+          password?: string | null
+          status?: string
+          title?: string
           user_id?: string | null
         }
         Relationships: [
           {
             foreignKeyName: "inquiries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inquiry_comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          inquiry_id: string
+          is_admin: boolean
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          inquiry_id: string
+          is_admin?: boolean
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          inquiry_id?: string
+          is_admin?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inquiry_comments_inquiry_id_fkey"
+            columns: ["inquiry_id"]
+            isOneToOne: false
+            referencedRelation: "inquiries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiry_comments_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -463,6 +610,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_access_logs: {
+        Row: {
+          accessed_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          accessed_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          accessed_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
