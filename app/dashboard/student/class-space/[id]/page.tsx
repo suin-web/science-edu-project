@@ -29,12 +29,19 @@ export default function StudentClassDetail() {
   };
 
   // 배정된 프로그램 목록 가져오기
-  const fetchAssignedPrograms = async () => {
+const fetchAssignedPrograms = async () => {
     const { data } = await supabase
-      .from('class_assigned_programs')
-      .select('*')
+      .from('class_programs') // 테이블명 수정
+      .select(`
+        assigned_at,
+        programs (
+          id,
+          title
+        )
+      `) // 조인을 통해 제목 가져오기
       .eq('classroom_id', id)
       .order('assigned_at', { ascending: false });
+    
     if (data) setAssignedPrograms(data);
   };
 
@@ -71,19 +78,22 @@ export default function StudentClassDetail() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {assignedPrograms.length > 0 ? assignedPrograms.map((prog) => (
               <div 
-                key={prog.id} 
+                key={prog.programs.id} // prog.id 대신 조인된 프로그램의 id 사용
                 className="bg-white p-8 rounded-[40px] border border-gray-100 shadow-sm flex justify-between items-center group cursor-pointer hover:border-black transition-all"
               >
-                <span className="font-black text-black group-hover:text-sci-blue transition-colors">{prog.program_title}</span>
+                {/* 중요: prog.program_title 대신 아래와 같이 접근 */}
+                <span className="font-black text-black group-hover:text-sci-blue transition-colors">
+                  {prog.programs?.title} 
+                </span>
                 <PlayCircle className="text-gray-200 group-hover:text-black" size={24} />
               </div>
             )) : (
               <div className="col-span-full py-12 bg-white rounded-[40px] text-center border-2 border-dashed border-gray-100 text-gray-300 font-bold uppercase tracking-widest text-xs">
                 배정된 학습 프로그램이 없습니다.
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
+      </div>
 
         {/* [명예의 전당] 상단 고정 섹션 */}
         <div className="bg-black rounded-[45px] p-10 mb-12 text-white flex flex-col md:flex-row justify-between items-center shadow-2xl relative overflow-hidden">

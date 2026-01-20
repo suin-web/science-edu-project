@@ -1,16 +1,26 @@
 'use client';
 
+import React, { useEffect, useState } from 'react';
 import Header from '@/components/Header';
-import Link from 'next/link'; // 이동을 위해 Link 추가
+import Link from 'next/link';
+import { supabase } from '@/lib/supabaseClient';
 
 export default function StudentDashboard() {
-  const notices = [
-    { tag: 'N', title: '신규 프로그램 출시', content: '통합과학1 3-3 단원의 효소 시뮬레이터가 2/20(금) 신규 공개될 예정입니다.' },
-    { tag: 'N', title: '1/7 서버 중단 안내', content: '보안 점검 상의 문제로 1/7(수) 21:00~23:00 약 2시간 동안 서버가 중단될 예정입니다.' },
-    { title: '신규 프로그램 출시', content: '통합과학1 3-1 단원의 지형 형성 시뮬레이터가 1/7(수) 신규 공개될 예정입니다.' },
-  ];
+  const [notices, setNotices] = useState<any[]>([]);
 
-  // 각 콘텐츠가 이동할 경로 설정
+  // DB에서 최신 공지사항 3개 가져오기
+  useEffect(() => {
+    const fetchRecentNotices = async () => {
+      const { data } = await supabase
+        .from('notices')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(3);
+      if (data) setNotices(data);
+    };
+    fetchRecentNotices();
+  }, []);
+
   const contentItems = [
     { name: '학습 프로그램', img: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d', path: '/dashboard/student/programs' },
     { name: '나의 학습 현황', img: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31', path: '/dashboard/learning-data' },
@@ -21,33 +31,19 @@ export default function StudentDashboard() {
     <div className="min-h-screen bg-white font-sans">
       <Header />
       
-      {/* 1. 주요 콘텐츠 */}
-      <section 
-        style={{ backgroundColor: '#111827' }} 
-        className="pt-40 pb-32 px-6 flex justify-center w-full"
-      >
+      {/* 1. 주요 콘텐츠 섹션 (기존 코드 유지) */}
+      <section style={{ backgroundColor: '#111827' }} className="pt-40 pb-32 px-6 flex justify-center w-full">
         <div className="max-w-6xl w-full">
-          <h2 className="text-center text-3xl font-bold mb-20 text-white tracking-tight">주요 콘텐츠</h2>
-          
+          <h2 className="text-center text-3xl font-bold mb-20 text-white tracking-tight font-sans">주요 콘텐츠</h2>
           <div className="flex flex-row justify-center items-stretch gap-10 w-full">
             {contentItems.map((item) => (
-              /* Link로 감싸서 클릭 가능하게 수정 */
-              <Link 
-                key={item.name} 
-                href={item.path}
-                className="flex-1 max-w-[320px] group relative overflow-hidden rounded-[30px] transition-all hover:scale-[1.03] active:scale-95 shadow-2xl border border-white/10"
-              >
-                {/* 버튼 배경 이미지 */}
+              <Link key={item.name} href={item.path} className="flex-1 max-w-[320px] group relative overflow-hidden rounded-[30px] transition-all hover:scale-[1.03] active:scale-95 shadow-2xl border border-white/10">
                 <div className="absolute inset-0 z-0">
                   <img src={item.img} alt={item.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-60" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 </div>
-
-                {/* 콘텐츠 내용 */}
                 <div className="relative z-10 h-[380px] p-8 flex flex-col justify-end text-left">
-                  <span className="text-white text-2xl font-bold leading-tight drop-shadow-lg">
-                    {item.name}
-                  </span>
+                  <span className="text-white text-2xl font-bold leading-tight drop-shadow-lg font-sans">{item.name}</span>
                   <div className="w-10 h-1 bg-sci-blue mt-4 transition-all group-hover:w-full" />
                 </div>
               </Link>
@@ -56,21 +52,36 @@ export default function StudentDashboard() {
         </div>
       </section>
 
-      {/* 2. 공지사항 섹션 (기존 코드 유지) */}
+      {/* 2. 공지사항 섹션: 클릭 로직 추가 */}
       <section className="bg-white py-24 px-6 flex justify-center w-full">
-        <div className="max-w-6xl w-full">
-          <h2 className="text-center text-3xl font-bold mb-16 text-black tracking-tight">공지사항</h2>
+        <div className="max-w-6xl w-full text-center">
+          {/* 공지사항 텍스트 클릭 시 게시판 전체 목록으로 이동 */}
+          <Link href="/notices" className="inline-block group">
+            <h2 className="text-3xl font-bold mb-16 text-black tracking-tight group-hover:text-sci-blue transition-colors">
+              공지사항 <span className="text-gray-300 ml-2 group-hover:translate-x-2 inline-block transition-transform">→</span>
+            </h2>
+          </Link>
+
           <div className="overflow-x-auto no-scrollbar pb-10 px-4">
             <div className="flex flex-row gap-8 min-w-max">
-              {notices.map((notice, idx) => (
-                <div key={idx} className="w-[340px] h-[340px] border border-gray-100 rounded-[40px] p-10 bg-white flex flex-col shrink-0 shadow-sm hover:shadow-xl transition-all">
+              {notices.length > 0 ? notices.map((notice) => (
+                <Link 
+                  key={notice.id} 
+                  href={`/notices/${notice.id}`} // 개별 공지글로 이동
+                  className="w-[340px] h-[340px] border border-gray-100 rounded-[40px] p-10 bg-white flex flex-col shrink-0 shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all text-left group"
+                >
                   <div className="flex items-start gap-3 mb-6">
-                    {notice.tag && <span className="bg-[#D35400] text-white text-[10px] font-bold w-6 h-6 flex items-center justify-center rounded shrink-0">N</span>}
-                    <h3 className="text-xl font-bold leading-tight">{notice.title}</h3>
+                    {/* 필독(important)일 경우 뱃지 표시 */}
+                    {notice.category === 'important' && (
+                      <span className="bg-sci-blue text-white text-[10px] font-bold w-6 h-6 flex items-center justify-center rounded shrink-0">N</span>
+                    )}
+                    <h3 className="text-xl font-bold leading-tight group-hover:text-sci-blue transition-colors line-clamp-2">{notice.title}</h3>
                   </div>
-                  <p className="text-gray-500 text-lg leading-relaxed break-keep">{notice.content}</p>
-                </div>
-              ))}
+                  <p className="text-gray-500 text-lg leading-relaxed break-keep line-clamp-4">{notice.content}</p>
+                </Link>
+              )) : (
+                <div className="w-full py-20 text-gray-300 font-bold">등록된 공지사항이 없습니다.</div>
+              )}
             </div>
           </div>
         </div>

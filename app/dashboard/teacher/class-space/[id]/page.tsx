@@ -33,29 +33,36 @@ export default function TeacherClassDetail() {
     }
   };
 
-  // 배정된 학습 프로그램 목록 가져오기
-  const fetchAssignedPrograms = async () => {
+  // 프로그램 배정 취소 함수
+const fetchAssignedPrograms = async () => {
     const { data } = await supabase
-      .from('class_assigned_programs')
-      .select('*')
+      .from('class_programs')
+      .select(`
+        assigned_at,
+        programs (
+          id,
+          title
+        )
+      `)
       .eq('classroom_id', id)
       .order('assigned_at', { ascending: false });
     if (data) setAssignedPrograms(data);
   };
 
-  // 프로그램 배정 취소 함수
-  const unassignProgram = async (assignedId: string) => {
-    if (!confirm('해당 프로그램의 학급 배정을 취소하시겠습니까?')) return;
+  const unassignProgram = async (programId: string) => {
+    if (!confirm('학급 배정을 취소하시겠습니까?')) return;
     
+    // 복합키(classroom_id + program_id)를 조건으로 삭제
     const { error } = await supabase
-      .from('class_assigned_programs')
+      .from('class_programs')
       .delete()
-      .eq('id', assignedId);
+      .eq('classroom_id', id)
+      .eq('program_id', programId);
 
     if (!error) {
-      alert('배정이 성공적으로 취소되었습니다.');
-      fetchAssignedPrograms(); // 목록 새로고침
-    } else {
+      alert('배정이 취소되었습니다.');
+      fetchAssignedPrograms();
+    }  else {
       alert('취소 중 오류가 발생했습니다.');
     }
   };
@@ -98,32 +105,35 @@ export default function TeacherClassDetail() {
         </div>
 
         {/* [배정된 학습 프로그램 관리] 섹션 추가 */}
-        <div className="mb-12">
-          <h3 className="text-xl font-black mb-6 flex items-center gap-2 text-black">
-            <PlayCircle size={24} className="text-sci-blue" /> 학급 배정 학습 프로그램
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {assignedPrograms.length > 0 ? assignedPrograms.map((prog) => (
-              <div 
-                key={prog.id} 
-                className="bg-white p-8 rounded-[40px] border border-gray-100 shadow-sm flex justify-between items-center group transition-all"
-              >
-                <span className="font-black text-black group-hover:text-sci-blue transition-colors">{prog.program_title}</span>
-                <button 
-                  onClick={() => unassignProgram(prog.id)}
-                  className="text-gray-200 hover:text-red-500 transition-colors"
-                  title="배정 취소"
-                >
-                  <XCircle size={24} />
-                </button>
-              </div>
-            )) : (
-              <div className="col-span-full py-12 bg-white rounded-[40px] text-center border-2 border-dashed border-gray-100 text-gray-300 font-bold uppercase tracking-widest text-xs">
-                배정된 학습 프로그램이 없습니다.
-              </div>
-            )}
-          </div>
-        </div>
+<div className="mb-12">
+  <h3 className="text-xl font-black mb-6 flex items-center gap-2 text-black">
+    <PlayCircle size={24} className="text-sci-blue" /> 학급 배정 학습 프로그램
+  </h3>
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {assignedPrograms.length > 0 ? assignedPrograms.map((prog) => (
+      <div 
+        key={prog.programs.id} // prog.id 대신 조인된 프로그램의 id 사용
+        className="bg-white p-8 rounded-[40px] border border-gray-100 shadow-sm flex justify-between items-center group transition-all"
+      >
+        {/* 제목 표시 부분 수정 */}
+        <span className="font-black text-black group-hover:text-sci-blue transition-colors">
+          {prog.programs?.title}
+        </span>
+        <button 
+          onClick={() => unassignProgram(prog.programs.id)} // unassignProgram 호출 부분 수정
+          className="text-gray-200 hover:text-red-500 transition-colors"
+          title="배정 취소"
+        >
+          <XCircle size={24} />
+        </button>
+      </div>
+    )) : (
+      <div className="col-span-full py-12 bg-white rounded-[40px] text-center border-2 border-dashed border-gray-100 text-gray-300 font-bold uppercase tracking-widest text-xs">
+        배정된 학습 프로그램이 없습니다.
+      </div>
+    )}
+  </div>
+</div>
 
         {/* 관리 메뉴 그리드 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">

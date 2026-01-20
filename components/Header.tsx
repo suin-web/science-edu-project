@@ -43,10 +43,11 @@ export default function Header() {
   }, []);
 
   // 로고 클릭 시 이동할 경로 (역할별 대시보드)
-  const getLogoHref = () => {
-    if (!profile) return "/";
-    return profile.role === 'teacher' ? "/dashboard/teacher" : "/dashboard/student";
-  };
+const getLogoHref = () => {
+  if (!profile) return "/";
+  if (profile.role === 'admin') return "/admin/dashboard"; 
+  return profile.role === 'teacher' ? "/dashboard/teacher" : "/dashboard/student";
+};
 
   // 사이드바 메뉴 리스트
   const menuItems = [
@@ -75,9 +76,16 @@ export default function Header() {
             {!loading && (
               profile ? (
                 <div 
-                  onClick={() => router.push('/profile')} 
-                  className="flex items-center gap-2 cursor-pointer group relative"
-                >
+                  onClick={() => {
+                  // 어드민이 아닐 때만 프로필 페이지로 이동
+                  if (profile.role !== 'admin') {
+                    router.push('/profile');
+                  }
+                }} 
+                className={`flex items-center gap-2 group relative ${
+                  profile.role === 'admin' ? 'cursor-default' : 'cursor-pointer'
+                }`}
+              >
                   <div className="flex flex-col items-end">
                     <span className="font-bold text-black text-sm group-hover:text-sci-blue transition-colors">
                       {profile.full_name} 님
@@ -124,8 +132,16 @@ export default function Header() {
           {/* 유저 정보 및 닫기 버튼 영역 */}
           <div className="flex justify-between items-start mb-8">
             <div 
-              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
-              onClick={() => { setIsSidebarOpen(false); router.push('/profile'); }}
+              className={`flex items-center gap-2 transition-opacity ${
+                profile?.role === 'admin' ? 'cursor-default' : 'cursor-pointer hover:opacity-80'
+              }`} // 관리자면 호버 효과랑 커서 모양을 없애
+              onClick={() => { 
+                // 관리자가 아닐 때만 작동하도록 가드(Guard)를 쳐줘
+                if (profile?.role !== 'admin') {
+                  setIsSidebarOpen(false); 
+                  router.push('/profile'); 
+                }
+              }}
             >
               <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-300 shadow-sm text-lg">👤</div>
               <div className="text-sm">
