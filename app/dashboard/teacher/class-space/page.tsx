@@ -19,46 +19,64 @@ export default function TeacherClassManagement() {
   }, []);
 
   // 1. 내가 만든 학급 목록 불러오기
-  const fetchMyClasses = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
+const fetchMyClasses = async () => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
 
-    const { data } = await supabase
-      .from('classrooms')
-      .select('*, classroom_members(count)')
-      .eq('teacher_id', session.user.id);
-    
-    if (data) setClasses(data);
-  };
+  const { data, error } = await supabase
+    .from('classrooms')
+    .select(`
+      *,
+      classroom_members(count)
+    `)
+    .eq('teacher_id', user.id)
+    .order('created_at', { ascending: false }); // 최신순 정렬 추가
+  
+  if (error) {
+    console.error('Fetch error:', error);
+  }
+  
+  if (data) setClasses(data);
+};
 
   // 2. 반 생성 및 랜덤 초대 코드 생성 로직
-  const createClass = async () => {
-    if (!newClassName) return alert('학급 이름을 입력해주세요!');
-    
-    setLoading(true);
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    // 6자리 랜덤 대문자+숫자 코드 생성
-    const inviteCode = Math.random().toString(36).substring(2, 8).toUpperCase();
 
-    const { error } = await supabase
-      .from('classrooms')
-      .insert([{
-        name: newClassName,
-        description: newClassDesc,
-        invite_code: inviteCode,
-        teacher_id: session?.user.id,
-        is_active: true // 활성화 상태로 생성
-      }]);
-
-    if (!error) {
-      alert(`학급이 생성되었습니다! 초대코드: ${inviteCode}`);
-      setNewClassName('');
-      setNewClassDesc('');
-      fetchMyClasses();
-    }
+const createClass = async () => {
+  if (!newClassName) return alert('학급 이름을 입력해주세요!');
+  
+  setLoading(true);
+  const { data: { user } } = await supabase.auth.getUser();
+  
+  if (!user) {
+    alert('로그인 세션이 만료되었습니다. 다시 로그인해주세요.');
     setLoading(false);
-  };
+    return;
+  }
+
+  const inviteCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  const { data, error } = await supabase
+    .from('classrooms')
+    .insert([{
+      name: newClassName,
+      description: newClassDesc,
+      invite_code: inviteCode,
+      teacher_id: user.id,
+      is_active: true
+    }])
+    .select(); // 실제 들어간 데이터를 확인하기 위해 추가
+
+  if (error) {
+    console.error('Class Creation Error:', error.message);
+    alert(`생성 실패: ${error.message}`); // 어떤 에러인지 정확히 확인 가능
+  } else if (data) {
+    alert(`학급이 성공적으로 생성되었습니다! 초대코드: ${inviteCode}`);
+    setNewClassName('');
+    setNewClassDesc('');
+    await fetchMyClasses(); // 다시 불러오기
+  }
+  setLoading(false);
+};
 
   return (
     <div className="min-h-screen bg-gray-50 pt-28 pb-12 px-6 text-black font-sans">
