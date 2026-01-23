@@ -70,7 +70,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               <Check size={18} strokeWidth={4} />
             </div>
             <span className={`text-lg font-black ${formData.is_important ? 'text-sci-blue' : 'text-gray-400'}`}>
-              필독 공지로 설정하기
+              필독 공지로 설정합니다.
             </span>
           </div>
 

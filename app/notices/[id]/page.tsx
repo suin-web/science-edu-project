@@ -2,69 +2,133 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { ArrowLeft, Calendar, User, Edit3, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
-import Header from '@/components/Header';
-import { ArrowLeft, Calendar, Tag } from 'lucide-react';
 
 export default function NoticeDetailPage() {
-  const { id } = useParams();
+  const { id } = useParams(); // 공지사항의 고유 ID
   const router = useRouter();
+  
   const [notice, setNotice] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [userProfile, setUserProfile] = useState<any>(null);
 
   useEffect(() => {
-    const fetchNotice = async () => {
+    const initPage = async () => {
+      // 1. 현재 로그인한 사용자의 세션 및 프로필(역할) 가져오기
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('id, role')
+          .eq('id', session.user.id)
+          .maybeSingle();
+        setUserProfile(profile);
+      }
+
+      // 2. 공지사항 상세 데이터와 연결된 학급 정보 가져오기
       const { data } = await supabase
-        .from('notices')
-        .select('*')
+        .from('class_notices')
+        .select('*, classrooms(name, teacher_id)')
         .eq('id', id)
         .single();
-      
+
       if (data) setNotice(data);
       setLoading(false);
     };
-    fetchNotice();
+
+    initPage();
   }, [id]);
 
-  if (loading) return <div className="min-h-screen bg-white flex items-center justify-center font-black text-gray-200 uppercase tracking-widest">Loading...</div>;
-  if (!notice) return <div className="min-h-screen bg-white flex items-center justify-center font-bold">공지사항을 찾을 수 없습니다.</div>;
+  // 삭제 처리 함수
+  const handleDelete = async () => {
+    if (!confirm('이 공지사항을 정말로 삭제하시겠습니까?')) return;
+
+    const { error } = await supabase
+      .from('class_notices')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      alert('삭제 중 오류가 발생했습니다.');
+    } else {
+      alert('공지사항이 삭제되었습니다.');
+      router.push('/notices'); // 목록으로 돌아가기
+    }
+  };
+
+  // 권한 및 상태 판단 로직
+  const isAdmin = userProfile?.role === 'admin';
+  const isTeacher = userProfile?.role === 'teacher';
+  const isGlobalNotice = !notice?.classroom_id; // 학급ID가 없으면 서비스 공지
+  const isMyNotice = notice?.teacher_id === userProfile?.id; // 내가 작성한 공지인지 확인
+
+  // 관리자이거나, 본인이 작성한 학급 공지인 경우 수정/삭제 가능
+  const canManage = isAdmin || (isTeacher && isMyNotice);
+
+  if (loading) return <div className="pt-32 text-center font-black">데이터를 불러오는 중입니다...</div>;
+  if (!notice) return <div className="pt-32 text-center font-black">공지를 찾을 수 없습니다.</div>;
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] font-sans">
-      <Header />
-      <main className="pt-40 pb-20 px-6 flex justify-center">
-        <div className="max-w-4xl w-full">
-          {/* 상단 버튼 */}
+    <div className="min-h-screen bg-white pt-28 pb-12 px-6 text-black font-sans">
+      <div className="max-w-3xl mx-auto">
+        {/* 상단 네비게이션 및 관리 버튼 */}
+        <div className="flex justify-between items-center mb-10">
           <button 
-            onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-400 font-black hover:text-black transition-all mb-10 uppercase tracking-tighter"
+            onClick={() => router.back()} 
+            className="flex items-center gap-2 text-gray-400 font-black hover:text-black transition-all"
           >
-            <ArrowLeft size={20} /> 돌아가기
+            <ArrowLeft size={18} /> 뒤로 가기
           </button>
 
-          {/* 메인 카드 */}
-          <div className="bg-white rounded-[50px] shadow-sm border border-gray-100 p-12 md:p-16">
-            <header className="mb-12 border-b border-gray-50 pb-12">
-              <div className="flex items-center gap-3 mb-6">
-                <span className={`px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest ${notice.category === 'important' ? 'bg-sci-blue text-white' : 'bg-gray-100 text-gray-400'}`}>
-                    {notice.category === 'important' ? 'Important' : 'Notice'}
-                </span>
-                <div className="flex items-center gap-1.5 text-gray-300 font-bold text-sm ml-2">
-                  <Calendar size={14} />
-                  {new Date(notice.created_at).toLocaleDateString()}
-                </div>
-              </div>
-              <h1 className="text-4xl md:text-5xl font-black leading-tight tracking-tighter text-black">
-                {notice.title}
-              </h1>
-            </header>
+          {/* 권한에 따른 수정/삭제 버튼 노출 */}
+          {canManage && (
+            <div className="flex gap-4">
+              <button 
+                onClick={() => {
+                  if (isAdmin) {
+                    // 관리자: 관리자 전용 수정 경로로 이동
+                    router.push(`/dashboard/admin/notices/edit/${id}`);
+                  } else {
+                    // 교사: 해당 학급의 수정 경로로 이동
+                    router.push(`/dashboard/teacher/class-space/${notice.classroom_id}/notices/edit/${notice.id}`);
+                  }
+                }}
+                className="flex items-center gap-2 text-gray-500 font-black text-sm hover:text-sci-blue transition-all"
+              >
+                <Edit3 size={16} /> 수정
+              </button>
+              <button 
+                onClick={handleDelete}
+                className="flex items-center gap-2 text-gray-500 font-black text-sm hover:text-red-500 transition-all"
+              >
+                <Trash2 size={16} /> 삭제
+              </button>
+            </div>
+          )}
+        </div>
 
-            <article className="text-lg md:text-xl text-gray-600 font-bold leading-relaxed whitespace-pre-wrap min-h-[300px]">
-              {notice.content}
-            </article>
+        {/* 공지 헤더 영역 */}
+        <div className="mb-8">
+          <span className="text-sm font-black text-sci-blue bg-sci-blue/5 px-3 py-1 rounded-md mb-4 inline-block tracking-wider">
+            {notice.category === 'important' ? '필독 공지' : (isGlobalNotice ? '서비스 공지' : '학급 공지')}
+          </span>
+          <h1 className="text-4xl font-black tracking-tighter mb-6 leading-tight">{notice.title}</h1>
+          <div className="flex items-center gap-6 text-gray-400 font-bold text-sm">
+            <span className="flex items-center gap-2">
+              <User size={16} /> {isGlobalNotice ? '관리자' : (notice.classrooms?.name || '우리 학급')}
+            </span>
+            <span className="flex items-center gap-2">
+              <Calendar size={16} /> {new Date(notice.created_at).toLocaleDateString()}
+            </span>
           </div>
         </div>
-      </main>
+
+        {/* 공지 본문 내용 */}
+        <div className="border-t border-gray-100 pt-10 text-lg leading-relaxed whitespace-pre-wrap font-medium text-gray-700">
+          {notice.content}
+        </div>
+      </div>
     </div>
   );
 }
