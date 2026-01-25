@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { supabase } from '@/lib/supabaseClient';
 
 export default function FindIdPage() {
@@ -43,7 +44,7 @@ export default function FindIdPage() {
     setLoading(true);
     setErrorMsg('');
     try {
-      const { data, error } = await supabase.from('profiles').select('email').eq('school_code', schoolCode).eq('grade', grade).eq('class_room', classRoom).eq('number', number).eq('full_name', fullName).single();
+      const { data, error } = await supabase.from('profiles').select('email').eq('school_code', schoolCode).eq('grade', grade).eq('class_room', classRoom).eq('number', number).eq('full_name', fullName).maybeSingle();
       if (error || !data) throw new Error('정보가 일치하지 않습니다.');
       const [local, domain] = data.email.split('@');
       setFoundEmail(`${local.slice(0, 3)}***@${domain}`);
@@ -55,7 +56,17 @@ export default function FindIdPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
       <div className="max-w-md w-full bg-white rounded-[30px] shadow-xl p-10 border border-gray-100">
         <div className="text-center mb-10">
-          <Link href="/" className="inline-block border-2 border-black text-black font-black p-1 text-xs leading-none mb-6">SCIENCE<br/>LAB</Link>
+          {/* [수정] 텍스트 로고 -> 이미지 로고 */}
+          <Link href="/" className="inline-block mb-6">
+            <Image 
+              src="/SCIIT.png" 
+              alt="SCIIT Logo" 
+              width={120} 
+              height={50} 
+              className="h-12 w-auto object-contain mx-auto"
+              priority
+            />
+          </Link>
           <h1 className="text-2xl font-bold text-gray-900">아이디 찾기</h1>
         </div>
         

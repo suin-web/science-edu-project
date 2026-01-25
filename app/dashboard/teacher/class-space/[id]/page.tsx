@@ -25,7 +25,7 @@ export default function TeacherClassDetail() {
       .from('classrooms')
       .select('name, invite_code, classroom_members(count)')
       .eq('id', id)
-      .single();
+      .maybeSingle();
 
     if (data) {
       setClassName(data.name);
@@ -79,7 +79,7 @@ export default function TeacherClassDetail() {
   };
 
   const adminMenus = [
-    { title: '활동 게시판 관리', desc: '수업 섹션 생성 및 게시물 관리', icon: <ImageIcon size={28} />, color: 'bg-blue-50 text-blue-600', path: `/dashboard/teacher/class-space/${id}/activities/list` },
+    { title: '활동 게시판 관리', desc: '수업 섹션 생성 및 게시물 관리', icon: <ImageIcon size={28} />, color: 'bg-blue-50 text-blue-600', path: `/dashboard/teacher/class-space/${id}/activities` },
     { title: '학급 공지사항', desc: '중요 공지사항 등록 및 수정', icon: <Megaphone size={28} />, color: 'bg-purple-50 text-purple-600', path: `/notices?id=${id}&tab=class` },
   ];
 
@@ -88,7 +88,7 @@ export default function TeacherClassDetail() {
       <div className="max-w-6xl mx-auto">
         
         {/* 네비게이션 */}
-        <button onClick={() => router.push('/dashboard/teacher/class-management')} className="flex items-center gap-2 text-gray-400 font-black hover:text-black mb-8 transition-all">
+        <button onClick={() => router.push('/dashboard/teacher/class-space')} className="flex items-center gap-2 text-gray-400 font-black hover:text-black mb-8 transition-all">
           <ArrowLeft size={20} /> 전체 학급 목록으로 돌아가기
         </button>
 

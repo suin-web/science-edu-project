@@ -27,10 +27,10 @@ export default function StudentClassDetail() {
       if (profile) setUserName(profile.full_name);
     }
 
-    const { data } = await supabase.from('classrooms').select('name, description').eq('id', id).single();
+    const { data } = await supabase.from('classrooms').select('name, description').eq('id', id).maybeSingle();
     if (data) {
       setClassName(data.name);
-      setClassDescription(data.description || `${userName} 님, 즐거운 탐험 되세요!`);
+      setClassDescription(data.description || `${userName} 님, 반갑습니다.`);
     }
   };
 

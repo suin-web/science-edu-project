@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { supabase } from '@/lib/supabaseClient';
 import { checkEmailExists } from '@/lib/api';
 
@@ -116,8 +117,16 @@ export default function SignupPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6 py-12">
       <div className="max-w-md w-full bg-white rounded-[30px] shadow-xl p-10 border border-gray-100">
         <div className="text-center mb-10">
-          <Link href="/" className="inline-block border-2 border-black text-black font-black p-1 text-xs leading-none mb-6">
-            SCIENCE<br/>LAB
+          {/* [수정] 텍스트 로고 -> 이미지 로고 */}
+          <Link href="/" className="inline-block mb-6">
+            <Image 
+              src="/SCIIT.png" 
+              alt="SCIIT Logo" 
+              width={120} 
+              height={50} 
+              className="h-12 w-auto object-contain mx-auto"
+              priority
+            />
           </Link>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tighter">회원가입</h1>
         </div>

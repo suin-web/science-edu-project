@@ -14,7 +14,7 @@ export default function AdminNoticeEdit() {
 
   useEffect(() => {
     const fetchNotice = async () => {
-      const { data } = await supabase.from('class_notices').select('*').eq('id', id).single();
+      const { data } = await supabase.from('class_notices').select('*').eq('id', id).maybeSingle();
       if (data) setFormData({ title: data.title, content: data.content, category: data.category });
       setLoading(false);
     };

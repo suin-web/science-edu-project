@@ -42,7 +42,7 @@ export default function TeacherNoticeEdit() {
         .from('class_notices')
         .select('*')
         .eq('id', noticeId)
-        .single();
+        .maybeSingle();
 
       if (noticeData) {
         setFormData({

@@ -42,7 +42,7 @@ export const joinClassroom = async (userId: string, inviteCode: string) => {
     .from('classrooms')
     .select('id')
     .eq('invite_code', inviteCode)
-    .single();
+    .maybeSingle();
 
   if (findError || !classroom) throw new Error('유효하지 않은 입장 코드입니다.');
 
@@ -136,9 +136,15 @@ export const findStudentEmail = async (params: {
       number: params.number,
       full_name: params.name
     })
-    .single();
+    .maybeSingle(); // [수정] 없을 수도 있으니 maybeSingle 사용
 
-  if (error) throw new Error('일치하는 학생 정보를 찾을 수 없습니다.');
+  // 1. 진짜 DB 에러가 났는지 확인
+  if (error) throw new Error(error.message);
+
+  // 2. [중요] 데이터가 'null'(못 찾음)인지 확인해야 함!
+  if (!data) throw new Error('일치하는 학생 정보를 찾을 수 없습니다.');
+
+  // 이제 안전하게 이메일을 꺼낼 수 있음
   return data.email;
 };
 
@@ -182,7 +188,7 @@ export const getInquiries = async () => {
 /** 특정 문의글 상세 + 답변(댓글)들 한꺼번에 가져오기 */
 export const getInquiryDetail = async (id: string) => {
   // 문의글 본문 조회
-  const inquiry = await supabase.from('inquiries').select('*').eq('id', id).single();
+  const inquiry = await supabase.from('inquiries').select('*').eq('id', id).maybeSingle();
   // 해당 문의글에 달린 답변/재질문 리스트 조회
   const comments = await supabase.from('inquiry_comments').select('*').eq('inquiry_id', id).order('created_at', { ascending: true });
   

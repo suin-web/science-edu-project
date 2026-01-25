@@ -22,7 +22,7 @@ export default function NoticeDetailPage() {
           .from('profiles')
           .select('id, role')
           .eq('id', session.user.id)
-          .maybeSingle();
+          .single();
         setUserProfile(profile);
       }
 
@@ -31,7 +31,7 @@ export default function NoticeDetailPage() {
         .from('class_notices')
         .select('*, classrooms(name, teacher_id)')
         .eq('id', id)
-        .single();
+        .maybeSingle();
 
       if (data) setNotice(data);
       setLoading(false);

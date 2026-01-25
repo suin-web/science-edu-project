@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import { getUserProfile } from '@/lib/api';
@@ -67,9 +68,15 @@ const getLogoHref = () => {
       <header className="fixed top-0 w-full bg-white border-b border-black z-50 h-16">
         <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
           <Link href={getLogoHref()} className="flex items-center">
-            <div className="border-2 border-black text-black font-black p-1 text-xs leading-none">
-              SCIENCE<br/>LAB
-            </div>
+            {/* [수정] 기존 텍스트 로고 제거 후 이미지 로고 적용 */}
+            <Image 
+              src="/SCIIT.png" 
+              alt="SCIIT Logo" 
+              width={100} // 로고 비율에 맞춰 적절히 조절 (예: 가로 100px)
+              height={40} // 로고 비율에 맞춰 적절히 조절 (예: 세로 40px)
+              className="h-8 w-auto object-contain" // 높이를 헤더에 맞게 고정(h-8 = 32px), 가로는 자동
+              priority // LCP 성능 최적화
+            />
           </Link>
 
           <div className="flex items-center gap-6">

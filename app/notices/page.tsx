@@ -38,7 +38,7 @@ function NoticesContent() {
         .from('profiles')
         .select('role')
         .eq('id', session.user.id)
-        .maybeSingle();
+        .single();
 
       if (profile) {
         setUserRole(profile.role);

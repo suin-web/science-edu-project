@@ -154,7 +154,8 @@ export default function AdminProgramEdit() {
 
 
 
-          supabase.from('programs').select('*').eq('id', id).single(),
+
+          supabase.from('programs').select('*').eq('id', id).maybeSingle(),
 
 
 
