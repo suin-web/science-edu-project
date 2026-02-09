@@ -1,0 +1,16 @@
+[
+  {
+    "id": "substrate_01",
+    "name": "기질 A",
+    "shape": "triangle",
+    "products": ["생성물 A-1", "생성물 A-2"],
+    "color": "#FCC419"
+  },
+  {
+    "id": "substrate_02",
+    "name": "기질 B",
+    "shape": "semicircle",
+    "products": ["생성물 B-1", "생성물 B-2"],
+    "color": "#51CF66"
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "enzyme_01",
+    "name": "효소 A",
+    "shape": "triangle",
+    "reduction": 0.7,
+    "color": "#FF6B6B"
+  },
+  {
+    "id": "enzyme_02",
+    "name": "효소 B",
+    "shape": "semicircle",
+    "reduction": 0.5,
+    "color": "#4DABF7"
+  }
+]

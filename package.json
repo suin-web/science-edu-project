@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.22",
+    "@ai-sdk/react": "^3.0.79",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -16,10 +18,13 @@
     "@react-three/fiber": "^9.5.0",
     "@supabase/supabase-js": "^2.89.0",
     "@types/three": "^0.182.0",
+    "ai": "^6.0.77",
+    "framer-motion": "^12.29.2",
     "lucide-react": "^0.562.0",
     "next": "16.1.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "recharts": "^3.7.0",
     "three": "^0.182.0"
   },
   "devDependencies": {
