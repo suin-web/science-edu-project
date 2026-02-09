@@ -1,0 +1,11 @@
+Model Information:
+* title:	cell membrane
+* source:	https://sketchfab.com/3d-models/cell-membrane-bcef6389d3cc42e584e4f6e8eb132e83
+* author:	2amz (https://sketchfab.com/2amz)
+
+Model License:
+* license type:	CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+* requirements:	Author must be credited. No commercial use. Modified versions must have the same license.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "cell membrane" (https://sketchfab.com/3d-models/cell-membrane-bcef6389d3cc42e584e4f6e8eb132e83) by 2amz (https://sketchfab.com/2amz) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
