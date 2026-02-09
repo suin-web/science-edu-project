@@ -1,0 +1,27 @@
+{
+  "title": "세포 내 정보의 흐름 RPG",
+  "story": {
+    "intro": "쿠키 나라의 사장님이 울고 계십니다. 도둑이 들어와서 비법 레시피(DNA)를 훔쳐 갔대요! 도둑이 떨어뜨리고 간 쪽지(RNA)를 단서로 범인을 잡고 쿠키를 완성해 주세요.",
+    "success": "와! 완벽한 쿠키가 만들어졌어요! 사장님이 기뻐하십니다."
+  },
+  "sequences": {
+    "dna_original": "TACTGCCAGTCTATAACT",
+    "dna_complementary": "ATGACGGTCAGATATTGA",
+    "rna_thief": "AUGACGGUCAGAUAUUGA"
+  },
+  "codon_table": [
+    { "codon": "AUG", "name": "시작", "type": "start" },
+    { "codon": "ACG", "name": "블루베리", "type": "ingredient" },
+    { "codon": "GUC", "name": "크림치즈", "type": "ingredient" },
+    { "codon": "AGA", "name": "시나몬 가루", "type": "ingredient" },
+    { "codon": "UAU", "name": "별사탕", "type": "ingredient" },
+    { "codon": "UGA", "name": "끝", "type": "stop" }
+  ],
+  "quizzes": [
+    {
+      "question": "DNA의 아데닌(A)은 RNA에서 무엇으로 바뀌나요?",
+      "options": ["티아민(T)", "유라실(U)", "구아닌(G)", "사이토신(C)"],
+      "answer": "유라실(U)"
+    }
+  ]
+}
