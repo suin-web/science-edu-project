@@ -1,35 +1,45 @@
-import React, { useMemo, useRef, useEffect } from 'react'; // [수정] useEffect 추가
+import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { UnitData } from './MineralData';
 
 interface Props {
   data: UnitData;
-  isSmashed: boolean;
   scene: any;
   materials: any;
+  progressRef: React.MutableRefObject<number>; // [추가] 마스터 진행률
 }
 
-const TetrahedronUnit = ({ data, isSmashed, scene, materials }: Props) => {
+const TetrahedronUnit = ({ data, scene, materials, progressRef }: Props) => {
   const groupRef = useRef<THREE.Group>(null);
   const clonedScene = useMemo(() => scene.clone(), [scene]);
 
-  // [중요] 거시 모형이 이 참조(ref)를 통해 위치를 실시간으로 베껴갑니다.
-  useEffect(() => {
-    (data as any).currentRef = groupRef;
-  }, [data]);
+  useMemo(() => {
+    clonedScene.traverse((obj: any) => {
+      if (obj.isMesh) {
+        if (obj.name.toLowerCase().includes('face')) {
+          obj.visible = true;
+          obj.material.transparent = true;
+          obj.material.opacity = 0.2;
+          obj.material.depthWrite = false;
+          obj.material.color = new THREE.Color('#94a3b8');
+        } else {
+          obj.material = materials.Default || obj.material;
+        }
+      }
+    });
+  }, [clonedScene, materials]);
 
   useFrame(() => {
     if (!groupRef.current) return;
-    const targetPos = isSmashed ? data.pos.clone().add(data.fractureVector) : data.pos;
     
-    // 복귀 속도 0.05 고정
-    const speed = isSmashed ? 0.2 : 0.05; 
-    groupRef.current.position.lerp(targetPos, speed);
+    // [핵심 해결책] 스스로 속도를 계산하지 않고, 마스터 진행률(0.0 ~ 1.0)을 곱해서 절대 좌표를 구합니다.
+    const p = progressRef.current;
+    groupRef.current.position.copy(data.pos).addScaledVector(data.fractureVector, p);
   });
 
   return (
-    <group ref={groupRef} position={data.pos}>
+    <group ref={groupRef}>
       <primitive object={clonedScene} />
     </group>
   );

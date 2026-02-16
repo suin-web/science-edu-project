@@ -90,8 +90,8 @@ const createQuartz = () => {
 
 export const MINERALS: Record<string, MineralDef> = {
   olivine: {
-    id: 'olivine', name: '감람석 (독립상)',
-    desc: '규산염 사면체들이 산소를 공유하지 않고 뿔뿔이 흩어져 철(Fe)이나 마그네슘(Mg)과 결합한 구조입니다.\n\n특정한 방향으로 약한 결합면이 존재하지 않기 때문에, 망치로 치면 방향성 없이 불규칙하게 [깨짐]이 일어납니다.',
+    id: 'olivine', name: '감람석',
+    desc: '규산염 사면체들이 산소를 공유하지 않고 뿔뿔이 흩어져 철(Fe)이나 마그네슘(Mg)과 결합한 구조입니다.\n\n특정한 방향으로 약한 결합면이 존재하지 않기 때문에 망치로 치면 방향성 없이 불규칙하게 깨집니다.',
     units: [
       { id: 'o1', pos: new THREE.Vector3(0, 0, 0), fractureVector: randVec(12) },
       { id: 'o2', pos: new THREE.Vector3(6, 4, -4), fractureVector: randVec(12) },
@@ -101,35 +101,34 @@ export const MINERALS: Record<string, MineralDef> = {
     ]
   },
   pyroxene: {
-    id: 'pyroxene', name: '휘석 (단사슬)',
-    desc: '인접한 사면체와 산소 2개를 공유하여 한 줄의 긴 사슬 모양(단사슬)을 이룹니다.\n\n사슬 내부의 결합은 튼튼하지만, 사슬과 사슬 사이의 결합력은 약합니다. 따라서 타격을 가하면 사슬 방향과 나란한 기둥 모양으로 쩍 갈라지는 [두 방향 쪼개짐]이 나타납니다.',
+    id: 'pyroxene', name: '휘석',
+    desc: '인접한 사면체와 산소를 공유하여 한 줄의 긴 사슬 모양(단사슬)을 이룹니다.\n\n사슬 내부의 결합은 튼튼하지만, 사슬과 사슬 사이의 결합력은 약합니다. 따라서 타격을 가하면 사슬 방향과 나란한 기둥 모양으로 쩍 갈라져 두 방향으로 쪼개집니다.',
     units: [
       // 정중앙으로 정렬 후, 파괴 시 양 옆(X축)으로 멀어지도록 배치
-      ...centerGroup(createSingleChain(8, new THREE.Vector3(-8, 0, 0), 'p1')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(-4, 0, 0))})),
-      ...centerGroup(createSingleChain(8, new THREE.Vector3(8, 0, 0), 'p2')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(4, 0, 0))})),
+      ...centerGroup(createSingleChain(8, new THREE.Vector3(0, 8, 0), 'p1')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(0, 3, 0))})),
+      ...centerGroup(createSingleChain(8, new THREE.Vector3(0, -8, 0), 'p2')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(0, -3, 0))})),
     ]
   },
   amphibole: {
-    id: 'amphibole', name: '각섬석 (복사슬)',
-    desc: '단사슬 2개가 나란히 결합하여 부분적으로 산소 3개를 공유하는 두꺼운 띠 모양(복사슬)을 이룹니다.\n\n휘석과 마찬가지로 사슬 사이의 결합이 약해 기둥 모양으로 갈라지는 [두 방향 쪼개짐]을 보여줍니다.',
+    id: 'amphibole', name: '각섬석',
+    desc: '단사슬 2개가 나란히 결합하여 부분적으로 산소를 공유하는 두꺼운 띠 모양(복사슬)을 이룹니다.\n\n휘석과 마찬가지로 사슬 사이의 결합이 약해 기둥 모양으로 갈라져 두 방향으로 쪼개집니다.',
     units: [
-      ...centerGroup(createDoubleChain(8, new THREE.Vector3(-8, 0, 0), 'a1')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(-5, 0, 0))})),
-      ...centerGroup(createDoubleChain(8, new THREE.Vector3(8, 0, 0), 'a2')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(5, 0, 0))})),
+    ...centerGroup(createDoubleChain(8, new THREE.Vector3(0, 8, 0), 'a1')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(0, 4, 0))})),
+      ...centerGroup(createDoubleChain(8, new THREE.Vector3(0, -8, 0), 'a2')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(0, -4, 0))})),
     ]
   },
   biotite: {
-    id: 'biotite', name: '흑운모 (판상)',
-    desc: '산소 3개를 공유하여 2차원의 넓은 육각형 판 모양을 형성합니다.\n\n판 자체는 매우 튼튼하지만, 층간 결합은 매우 약합니다. 망치로 치면 층을 따라 얇게 미끄러지며(Sliding) 벗겨지는 완벽한 [한 방향 쪼개짐]이 관찰됩니다.',
+    id: 'biotite', name: '흑운모',
+    desc: '산소를 공유하여 2차원의 넓은 육각형 판 모양을 형성합니다.\n\n판 자체는 매우 튼튼하지만, 층간 결합은 매우 약합니다. 따라서 망치로 치면 층을 따라 얇게 미끄러지며 벗겨져 한방향으로 쪼개집니다.',
     units: [
-      // [피드백 6] 위로 들리지 않고 X, Z축을 따라 앞뒤/좌우로 스르륵 밀려남 (Sliding)
       ...centerGroup(createSheet(4, 6, new THREE.Vector3(8, 0, 8), 'b1')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(0, 6, 0))})),
       ...centerGroup(createSheet(4, 6, new THREE.Vector3(0, 0, 0), 'b2')),
       ...centerGroup(createSheet(4, 6, new THREE.Vector3(-8, 0, -8), 'b3')).map(u => ({...u, pos: u.pos.add(new THREE.Vector3(0, -6, 0))})),
     ]
   },
   quartz: {
-    id: 'quartz', name: '석영 (망상)',
-    desc: '모든 산소(4개)를 이웃한 사면체와 100% 공유하여 빈틈없는 3차원 입체 그물망을 이룹니다.\n\n결합력이 모든 방향으로 매우 강하고 약한 면이 없습니다. 망치로 강하게 내리치면 유리창처럼 불규칙하게 파편이 튀며 [깨짐] 현상이 일어납니다.',
+    id: 'quartz', name: '석영',
+    desc: '사면체의 모든 산소를 이웃한 사면체와 공유하여 입체 그물망을 이룹니다.\n\n결합력이 모든 방향으로 매우 강하고 약한 면이 없습니다. 따라서 망치로 강하게 내리치면 유리창처럼 불규칙하게 파편이 튀며 깨집니다.',
     units: centerGroup(createQuartz())
   }
 };
