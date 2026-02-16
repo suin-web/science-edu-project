@@ -1,93 +1,117 @@
-import React, { useState, useEffect } from 'react';
-import Scene3D from './Scene3D';
-import MineralCard from './MineralCard';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+'use client';
 
-const SilicateMain = () => {
-  const [showFace, setShowFace] = useState(true);
-  const [unlockedMinerals, setUnlockedMinerals] = useState<string[]>(['olivine']);
-  const [selectedMineral, setSelectedMineral] = useState<any>(null);
-  const [mineralData, setMineralData] = useState<any[]>([]);
-  const [presetToSpawn, setPresetToSpawn] = useState<string | null>(null);
+import React, { useState } from 'react';
+import MineralSimulator from './MineralSimulator';
+import { MINERALS } from './MineralData';
 
-  useEffect(() => {
-    fetch('/data/programs/silicate-simul/minerals.json')
-      .then((res) => res.json())
-      .then((data) => setMineralData(data.minerals));
-  }, []);
+export default function SilicateMain() {
+  const [currentMineral, setCurrentMineral] = useState('olivine');
+  const [isSmashed, setIsSmashed] = useState(false);
+  const [showMacro, setShowMacro] = useState(false);
 
-  const handleUnlock = (id: string) => {
-    if (mineralData.length > 0 && !unlockedMinerals.includes(id)) {
-      const mineral = mineralData.find((m) => m.id === id);
-      if (mineral) {
-        setUnlockedMinerals((prev) => [...prev, id]);
-        // undefined 방지를 위해 데이터 로드 확인 후 실행
-        toast.success(`${mineral.name} 구조 완성!`);
-      }
-    }
+  // [피드백 7] 화살표 없이 깔끔한 버튼 구성
+  const steps = [
+    { id: 'olivine', label: '독립상', sub: '감람석' },
+    { id: 'pyroxene', label: '단사슬', sub: '휘석' },
+    { id: 'amphibole', label: '복사슬', sub: '각섬석' },
+    { id: 'biotite', label: '판상', sub: '흑운모' },
+    { id: 'quartz', label: '망상', sub: '석영' },
+  ];
+
+  const handleStepChange = (id: string) => {
+    setIsSmashed(false); 
+    setTimeout(() => setCurrentMineral(id), 200); 
   };
 
+  const currentDef = MINERALS[currentMineral];
+
   return (
-    <div className="relative w-full h-screen bg-[#0f172a] overflow-hidden pt-16 font-sans">
-      <Scene3D 
-        showFace={showFace} 
-        onUnlock={handleUnlock} 
-        presetToSpawn={presetToSpawn} 
-        clearPreset={() => setPresetToSpawn(null)}
-      />
+    // [피드백 3] 상단 고정 헤더를 피하기 위해 여백(pt-24) 및 높이 조절
+    <div className="w-screen h-screen pt-24 pb-6 px-2 lg:px-6 bg-gradient-to-br from-slate-200 to-slate-400 font-sans flex items-center justify-center overflow-hidden">
+      
+      {/* 바깥쪽 흰색 프로그램 틀이 시뮬레이터를 돋보이게 감싸줍니다. */}
+      <div className="w-full max-w-7xl h-full max-h-[800px] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row border-4 border-white">
+        
+        {/* 왼쪽: 메인 3D 시뮬레이터 (어두운 배경) */}
+        <div className="flex-1 relative bg-slate-800 rounded-t-2xl lg:rounded-l-2xl lg:rounded-tr-none overflow-hidden">
+          
+          {/* [피드백 1] 규소/산소 범례(Legend) 명확히 표시 */}
+          <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-md px-4 py-3 rounded-xl shadow-lg border border-slate-300 flex flex-col gap-2 pointer-events-none">
+            <div className="flex items-center gap-3">
+              <div className="w-4 h-4 rounded-full bg-red-500 shadow-sm border border-red-700"></div>
+              <span className="text-sm font-bold text-slate-800">산소 (Oxygen)</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-4 h-4 rounded-full bg-slate-100 shadow-sm border border-slate-400"></div>
+              <span className="text-sm font-bold text-slate-800">규소 (Silicon)</span>
+            </div>
+          </div>
 
-      {/* 도구함 버튼 명칭 복구 */}
-      <div className="absolute top-24 left-8 z-10">
-        <div className="bg-white/5 backdrop-blur-xl p-5 rounded-3xl border border-white/10 shadow-2xl">
-          <h2 className="text-white/40 text-[10px] font-bold uppercase tracking-widest mb-3">Settings</h2>
-          <button 
-            onClick={() => setShowFace(!showFace)} 
-            className="w-full px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white text-sm rounded-2xl border border-white/10 transition-all active:scale-95"
-          >
-            {showFace ? '반투명막 숨기기' : '반투명막 보기'}
-          </button>
-        </div>
-      </div>
-
-      {/* 하단 카드 디자인 및 버튼 구성 */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-6xl">
-        <div className="bg-black/40 backdrop-blur-2xl p-8 rounded-[40px] border border-white/10 shadow-2xl">
-          <div className="flex gap-6 overflow-x-auto pb-4 justify-start no-scrollbar">
-            {mineralData.map((mineral) => {
-              const isUnlocked = unlockedMinerals.includes(mineral.id);
-              return (
-                <div key={mineral.id} className={`flex-shrink-0 w-48 rounded-[32px] p-5 border-2 transition-all
-                  ${isUnlocked ? 'border-blue-500/50 bg-blue-500/5' : 'border-white/5 bg-white/5 opacity-30'}`}>
-                  <div className="flex flex-col h-full">
-                    <span className="text-[10px] text-blue-400 font-bold mb-1">{mineral.structure}</span>
-                    <h3 className="text-white font-bold text-xl mb-4">{mineral.name}</h3>
-                    
-                    <div className="flex flex-col gap-2 mt-auto">
-                      {/* 구조 추가 버튼 - 단위체 추가 버튼과 동일 디자인 */}
-                      <button
-                        onClick={() => isUnlocked && setPresetToSpawn(mineral.id)}
-                        disabled={!isUnlocked}
-                        className="w-full py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 text-white text-xs font-bold rounded-2xl shadow-lg transition-all active:scale-95"
-                      > 구조 추가하기 </button>
-                      
-                      <button 
-                        onClick={() => isUnlocked && setSelectedMineral(mineral)}
-                        className="w-full py-2 text-[10px] text-white/40 hover:text-white transition-colors"
-                      > 상세보기 </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <MineralSimulator currentMineral={currentMineral} isSmashed={isSmashed} showMacro={showMacro} />
+          
+          {/* 하단 진화 버튼 컨트롤러 */}
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-2 bg-white/90 backdrop-blur-md px-5 py-3 rounded-2xl border border-slate-300 shadow-xl w-11/12 max-w-2xl">
+            {steps.map((step) => (
+              <button
+                key={step.id}
+                onClick={() => handleStepChange(step.id)}
+                // [피드백 1] 화살표를 빼고, 버튼 안눌렀을 때도 구분 가능하도록 테두리(border) 추가
+                className={`flex flex-col items-center px-4 py-2 rounded-xl transition-all border-2 ${
+                  currentMineral === step.id 
+                    ? 'bg-blue-600 border-blue-600 shadow-md transform scale-105' 
+                    : 'bg-white border-slate-300 hover:bg-slate-100 text-slate-600'
+                }`}
+              >
+                <span className={`font-extrabold text-sm sm:text-base ${currentMineral === step.id ? 'text-white' : ''}`}>{step.label}</span>
+                <span className={`text-[10px] sm:text-xs mt-0.5 ${currentMineral === step.id ? 'text-blue-200' : 'text-slate-500'}`}>{step.sub}</span>
+              </button>
+            ))}
           </div>
         </div>
-      </div>
 
-      <ToastContainer position="top-right" style={{ marginTop: '80px' }} />
-      {selectedMineral && <MineralCard mineral={selectedMineral} onClose={() => setSelectedMineral(null)} />}
+        {/* 오른쪽: 설명 및 도구 패널 */}
+        <div className="w-full lg:w-[420px] bg-slate-900 flex flex-col p-6 lg:p-8 text-white z-10 shadow-[-10px_0_20px_rgba(0,0,0,0.2)]">
+          
+          <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+            <h2 className="text-3xl font-extrabold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-300">
+              {currentDef.name}
+            </h2>
+            <div className="bg-slate-800/80 p-5 rounded-2xl mt-6 border border-slate-700 shadow-inner">
+              {currentDef.desc.split('\n').map((line, idx) => (
+                <p key={idx} className="text-[15px] text-slate-300 leading-relaxed mb-2 last:mb-0">
+                  {line}
+                </p>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4">
+            <button 
+              onClick={() => setShowMacro(!showMacro)}
+              className={`w-full py-4 rounded-xl font-bold transition-all border-2 ${
+                showMacro 
+                  ? 'bg-blue-600/30 border-blue-500 text-blue-300' 
+                  : 'bg-transparent border-slate-500 text-slate-300 hover:bg-slate-800 hover:border-slate-400'
+              }`}
+            >
+              {showMacro ? '🔍 거시 광물 숨기기' : '🔍 거시 광물 겹쳐보기'}
+            </button>
+
+            <button 
+              onMouseDown={() => setIsSmashed(true)}
+              onMouseUp={() => setIsSmashed(false)}
+              onMouseLeave={() => setIsSmashed(false)}
+              onTouchStart={() => setIsSmashed(true)}
+              onTouchEnd={() => setIsSmashed(false)}
+              className="w-full py-6 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 active:scale-[0.98] text-white rounded-xl font-extrabold text-xl shadow-[0_5px_20px_rgba(220,38,38,0.5)] transition-transform select-none cursor-pointer"
+            >
+              🔨 망치로 타격하기 (꾹 누르기)
+            </button>
+            <p className="text-xs text-slate-400 text-center">결합 구조에 따른 물리적 성질을 관찰하세요.</p>
+          </div>
+
+        </div>
+      </div>
     </div>
   );
-};
-
-export default SilicateMain;
+}

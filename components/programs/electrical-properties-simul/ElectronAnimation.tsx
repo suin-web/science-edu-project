@@ -33,10 +33,10 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
     const SPEED_CONDUCTOR = '0.1s';    // 도체
     const SPEED_SEMICONDUCTOR = '0.8s'; // 반도체
     const SPEED_INSULATOR = '2.5s';     // 부도체
-    const COLOR_OFF = '#64748b';        // OFF 상태 통일 색상
+    // [수정] OFF 상태일 때도 기본 파란색으로 통일 (부도체 포함)
+    const COLOR_OFF = '#3b82f6';        // 기본 파란색 (bg-blue-500)
 
-    // [헬퍼 함수] 최소(min) ~ 최대(max) 사이 랜덤 값 반환 (소수점 1자리까지)
-    // 예: randomRange(10, 20) -> 10% ~ 20% 사이 좌표
+    // [헬퍼 함수] 최소(min) ~ 최대(max) 사이 랜덤 값 반환
     const randomRange = (min: number, max: number) => {
       return Math.random() * (max - min) + min;
     };
@@ -74,20 +74,18 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             }
          }
       } 
-      // [OFF 상태] - 안전 여백(Padding) 적용
+      // [OFF 상태]
       else {
          let pId = 0;
          
          // 1. 전면 전극 (각 라인 위) -> 2개씩
          electrodePositions.forEach(pos => {
-             // 2번 반복하여 라인당 2개씩 배치
              for (let k = 0; k < 2; k++) {
                  newParticles.push({
                     id: pId++,
                     style: { 
-                        // 좌우로 너무 퍼지지 않게 폭 제한 (1.5%)
                         left: `${pos + (Math.random() - 0.5) * 1.5}%`, 
-                        top: `${randomRange(18, 24)}%`, // 상단 유리 아래부터 시작
+                        top: `${randomRange(18, 24)}%`, 
                         '--vib-speed': SPEED_CONDUCTOR, 
                         '--bg-color': COLOR_OFF,
                         animationDelay: `-${Math.random()}s` 
@@ -102,8 +100,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             newParticles.push({
                 id: pId++,
                 style: { 
-                    left: `${randomRange(2, 78)}%`, // 좌우 여백 2%씩 줌 (짤림 방지)
-                    top: `${randomRange(86, 95)}%`, // 하단 여백 확보
+                    left: `${randomRange(2, 78)}%`, 
+                    top: `${randomRange(86, 95)}%`, 
                     '--vib-speed': SPEED_CONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -118,7 +116,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
                 id: pId++,
                 style: { 
                     left: `${randomRange(2, 78)}%`, 
-                    top: `${randomRange(27, 50)}%`, // 전극 영역 침범하지 않게 조정
+                    top: `${randomRange(27, 50)}%`, 
                     '--vib-speed': SPEED_SEMICONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -133,7 +131,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
                 id: pId++,
                 style: { 
                     left: `${randomRange(2, 78)}%`, 
-                    top: `${randomRange(50, 82)}%`, // 전극 영역 침범하지 않게 조정
+                    top: `${randomRange(50, 82)}%`, 
                     '--vib-speed': SPEED_SEMICONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -148,7 +146,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
                 id: pId++,
                 style: { 
                     left: `${randomRange(2, 78)}%`, 
-                    top: `${randomRange(3, 13)}%`, // 상단 여백 2%
+                    top: `${randomRange(3, 13)}%`, 
                     '--vib-speed': SPEED_INSULATOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -175,18 +173,17 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
           });
         }
       } 
-      // [OFF 상태] - 안전 여백 적용
+      // [OFF 상태]
       else {
         let pId = 0;
         
-        // 1. 금속 단자 (도체) -> 15개
-        // 좌측 끝 0% 대신 2%부터 시작해서 23%까지만 (경계 넘지 않게)
+        // 1. 금속 단자 (도체) -> 25개
         for(let i=0; i<25; i++) {
             newParticles.push({
                 id: pId++,
                 style: { 
                     left: `${randomRange(16, 30)}%`, 
-                    top: `${randomRange(38, 62)}%`, // 높이 중앙 집중
+                    top: `${randomRange(38, 62)}%`, 
                     '--vib-speed': SPEED_CONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -195,8 +192,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             });
         }
 
-        // 2. 메모리 칩 (반도체) -> 15개
-        // 초록색 칩 내부로 한정 (47~60%)
+        // 2. 메모리 칩 (반도체) -> 10개
         for(let i=0; i<10; i++) {
             newParticles.push({
                 id: pId++,
@@ -213,16 +209,15 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
 
         // 3. 플라스틱 몸체 (부도체) -> 5개
         for(let i=0; i<5; i++) {
-            // 칩 영역을 피해 배치 (28~45% 또는 65~98%)
             let left;
             if (Math.random() > 0.5) left = randomRange(31, 45);
-            else left = randomRange(67, 80); // 끝부분 여백 5%
+            else left = randomRange(67, 80);
 
             newParticles.push({
                 id: pId++,
                 style: { 
                     left: `${left}%`, 
-                    top: `${randomRange(38, 62)}%`, // 몸체 높이 안쪽
+                    top: `${randomRange(38, 62)}%`, 
                     '--vib-speed': SPEED_INSULATOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -242,17 +237,17 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             newParticles.push({ id: i, style: { animationDelay: `-${Math.random() * 4}s` }, className: 'led-power-flow' });
          }
       } 
-      // [OFF 상태] - 안전 여백 적용
+      // [OFF 상태]
       else {
          let pId = 0;
 
-         // 1-1. 왼쪽 구리선 (도체) -> 5개
+         // 1-1. 왼쪽 구리선 (도체) -> 7개
          for(let i=0; i<7; i++) {
              newParticles.push({
                  id: pId++,
                  style: { 
                      left: `${randomRange(38, 43)}%`, 
-                     top: `${randomRange(62.5, 63.5)}%`, // 전선 얇음
+                     top: `${randomRange(62.5, 63.5)}%`, 
                      '--vib-speed': SPEED_CONDUCTOR, 
                      '--bg-color': COLOR_OFF,
                      animationDelay: `-${Math.random()}s` 
@@ -261,13 +256,13 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              });
          }
 
-         // 1-2. 오른쪽 구리선 (도체) -> 5개
+         // 1-2. 오른쪽 구리선 (도체) -> 7개
          for(let i=0; i<7; i++) {
              newParticles.push({
                  id: pId++,
                  style: { 
                      left: `${randomRange(56.3, 61.7)}%`, 
-                     top: `${randomRange(62.5, 63.5)}%`, // 전선 얇음
+                     top: `${randomRange(62.5, 63.5)}%`, 
                      '--vib-speed': SPEED_CONDUCTOR, 
                      '--bg-color': COLOR_OFF,
                      animationDelay: `-${Math.random()}s` 
@@ -276,8 +271,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              });
          }
 
-
-         // 2. LED 칩 (반도체) -> 7개
+         // 2. LED 칩 (반도체) -> 5개
          for(let i=0; i<5; i++) {
              newParticles.push({
                  id: pId++,
@@ -292,7 +286,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              });
          }
 
-         // 3. 피복 (부도체) -> 6개
+         // 3-1. 왼쪽 피복 (부도체) -> 3개
          for(let i=0; i<3; i++) {
              newParticles.push({
                  id: pId++,
@@ -307,8 +301,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              });
          }
 
-         // 3. 피복 (부도체) -> 6개
-         // 양쪽 끝 (2~35%, 65~98%)
+         // 3-2. 오른쪽 피복 (부도체) -> 3개
          for(let i=0; i<3; i++) {
              newParticles.push({
                  id: pId++,
@@ -323,8 +316,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              });
          }
 
-         // 4. LED 캡 (부도체) -> 5개
-         // 둥근 캡 모양 안쪽으로 (44~56%, 28~38%)
+         // 4. LED 캡 (부도체) -> 3개
          for(let i=0; i<3; i++) {
              newParticles.push({
                  id: pId++,
@@ -367,47 +359,55 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
           animation: vibration var(--vib-speed) infinite linear;
         }
 
-        /* 기존 ON 애니메이션 스타일들 (변경 없음) */
+        /* [수정] ON 애니메이션 색상을 노란색 계열에서 형광 하늘색(Cyan) 계열로 변경 */
+        
         @keyframes solarCollect {
           0% { opacity: 0; transform: scale(0.5); }
-          20% { opacity: 1; transform: scale(1); background-color: #fbbf24; }
-          80% { top: 23%; opacity: 1; transform: scale(1); background-color: #fbbf24; }
-          100% { top: 19%; opacity: 0; transform: scale(1.5); background-color: #fde047; } 
+          20% { opacity: 1; transform: scale(1); background-color: #22d3ee; } /* cyan-400 */
+          80% { top: 23%; opacity: 1; transform: scale(1); background-color: #22d3ee; }
+          100% { top: 19%; opacity: 0; transform: scale(1.5); background-color: #67e8f9; } /* cyan-300 */
         }
         .solar-local-collect {
-          position: absolute; width: 8px; height: 8px; border-radius: 50%; background-color: #fbbf24;
+          position: absolute; width: 8px; height: 8px; border-radius: 50%; 
+          background-color: #22d3ee; /* cyan-400 */
           animation: solarCollect 1s infinite ease-out; 
         }
+
         @keyframes solarGapAttract {
           0% { opacity: 0; transform: scale(0.5); margin-left: 0; }
-          20% { opacity: 1; transform: scale(1); background-color: #fbbf24; }
+          20% { opacity: 1; transform: scale(1); background-color: #22d3ee; } /* cyan-400 */
           60% { top: 35%; margin-left: 0; opacity: 1; }
-          90% { top: 17%; margin-left: var(--target-shift); opacity: 1; transform: scale(1); background-color: #fbbf24; }
-          100% { top: 17%; margin-left: var(--target-shift); opacity: 0; transform: scale(1.5); background-color: #fde047; }
+          90% { top: 17%; margin-left: var(--target-shift); opacity: 1; transform: scale(1); background-color: #22d3ee; }
+          100% { top: 17%; margin-left: var(--target-shift); opacity: 0; transform: scale(1.5); background-color: #67e8f9; } /* cyan-300 */
         }
         .solar-gap-attract {
-          position: absolute; width: 7px; height: 7px; border-radius: 50%; background-color: #fbbf24;
+          position: absolute; width: 7px; height: 7px; border-radius: 50%; 
+          background-color: #22d3ee; /* cyan-400 */
           animation: solarGapAttract 1.8s infinite ease-out; 
         }
+
         @keyframes solarLoop {
           0% { top: 70%; left: var(--pos-x); opacity: 0; transform: scale(0.5); }
-          40% { top: 30%; left: var(--pos-x); opacity: 1; transform: scale(1); background-color: #fbbf24; }
-          45% { top: 20%; left: var(--pos-x); background-color: #60a5fa; } 
+          40% { top: 30%; left: var(--pos-x); opacity: 1; transform: scale(1); background-color: #22d3ee; } /* cyan-400 */
+          45% { top: 20%; left: var(--pos-x); background-color: #60a5fa; } /* blue-400 도선 색 */
           55% { top: 20%; left: calc(100% - 90px); } 
-          70% { top: 50%; left: calc(100% - 90px); background-color: #fde047; box-shadow: 0 0 10px gold; transform: scale(1.5); } 
-          75% { top: 60%; left: calc(100% - 90px); background-color: #60a5fa; box-shadow: none; transform: scale(1); }
+          70% { top: 50%; left: calc(100% - 90px); background-color: #67e8f9; box-shadow: 0 0 10px #22d3ee; transform: scale(1.5); } /* 모터 지날 때 빛남 (cyan) */
+          75% { top: 60%; left: calc(100% - 90px); background-color: #60a5fa; box-shadow: none; transform: scale(1); } /* 다시 도선 색 */
           85% { top: 88%; left: calc(100% - 90px); }
           95% { top: 88%; left: var(--return-x); opacity: 1; }
           100% { top: 88%; left: var(--return-x); opacity: 0; transform: scale(1); }
         }
         .solar-circuit-loop {
-          position: absolute; width: 8px; height: 8px; border-radius: 50%; background-color: #fbbf24;
+          position: absolute; width: 8px; height: 8px; border-radius: 50%; 
+          background-color: #22d3ee; /* cyan-400 */
           animation: solarLoop 3s infinite linear;
         }
+
         @keyframes usbWrite {
           0% { left: -5%; opacity: 0; } 10% { opacity: 1; }
-          40% { left: 40%; top: 50%; background-color: #60a5fa; }
-          70% { left: var(--usb-target-x); top: var(--usb-target-y); background-color: #4ade80; box-shadow: 0 0 8px #4ade80; transform: scale(1); }
+          40% { left: 40%; top: 50%; background-color: #60a5fa; } /* 이동 중 파란색 */
+          /* 칩 내부 진입 시 밝은 형광 하늘색으로 빛남 */
+          70% { left: var(--usb-target-x); top: var(--usb-target-y); background-color: #22d3ee; box-shadow: 0 0 8px #67e8f9; transform: scale(1); }
           90% { left: var(--usb-target-x); top: var(--usb-target-y); opacity: 1; transform: scale(1.3); }
           100% { left: var(--usb-target-x); top: var(--usb-target-y); opacity: 0; transform: scale(0.5); }
         }
@@ -415,22 +415,27 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             0% { left: -5%; opacity: 1; } 40% { left: 25%; top: 50%; } 80% { left: 45%; top: 50%; opacity: 1; } 100% { left: 55%; top: 50%; opacity: 0; }
         }
         .usb-storage-active {
-          position: absolute; width: 7px; height: 7px; border-radius: 50%; background-color: #60a5fa;
+          position: absolute; width: 7px; height: 7px; border-radius: 50%; 
+          background-color: #60a5fa;
           animation: usbWrite 2s infinite ease-out;
         }
         .usb-io-flow {
-          position: absolute; width: 7px; height: 7px; border-radius: 50%; background-color: #60a5fa;
+          position: absolute; width: 7px; height: 7px; border-radius: 50%; 
+          background-color: #60a5fa;
           animation: usbPass 1.5s infinite linear;
         }
+
         @keyframes ledFlowRight {
           0% { left: -5%; top: 63%; opacity: 1; } 30% { left: 45%; top: 63%; }
           40% { left: 45%; top: 45%; background-color: #60a5fa; box-shadow: none; }
-          45% { left: 50%; top: 45%; background-color: #fde047; box-shadow: 0 0 15px #fde047; transform: scale(1.8); } 
+          /* LED 발광 시 노란색 대신 형광 하늘색 */
+          45% { left: 50%; top: 45%; background-color: #67e8f9; box-shadow: 0 0 15px #22d3ee; transform: scale(1.8); } 
           50% { left: 55%; top: 45%; background-color: #60a5fa; box-shadow: none; transform: scale(1); }
           60% { left: 55%; top: 63%; } 100% { left: 105%; top: 63%; opacity: 1; }
         }
         .led-power-flow {
-          position: absolute; width: 9px; height: 9px; border-radius: 50%; background-color: #3b82f6; 
+          position: absolute; width: 9px; height: 9px; border-radius: 50%; 
+          background-color: #3b82f6; 
           animation: ledFlowRight 3s infinite linear; 
         }
       `}</style>
