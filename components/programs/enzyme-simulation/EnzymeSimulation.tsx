@@ -1,114 +1,133 @@
 "use client";
+
 import React, { useState, useEffect, useCallback } from "react";
 import ActivationEnergyGraph from "./ActivationEnergyGraph";
 import LabTable from "./LabTable";
+import InstructionModal from "./InstructionModal";
+import { Substrate } from "./types";
 
 const EnzymeSimulation = () => {
   const [energyLevel, setEnergyLevel] = useState(0);
-  const [isBound, setIsBound] = useState(false);
+  const [focusedSubstrateId, setFocusedSubstrateId] = useState<string | null>(null);
+  const [activeSubstrate, setActiveSubstrate] = useState<Substrate | null>(null);
   const [isReacted, setIsReacted] = useState(false);
-  const [selectedEnzyme, setSelectedEnzyme] = useState<any>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const [showInstructions, setShowInstructions] = useState(true);
 
-  // 반응 성공 시 초기화 (재사용성)
-  useEffect(() => {
-    if (isReacted) {
-      const timer = setTimeout(() => {
-        setIsReacted(false);
-        setEnergyLevel(0);
-      }, 2500);
-      return () => clearTimeout(timer);
-    }
-  }, [isReacted]);
+  const handleReset = () => {
+    setEnergyLevel(0);
+    setFocusedSubstrateId(null);
+    setActiveSubstrate(null);
+    setIsReacted(false);
+    setResetKey(prev => prev + 1);
+  };
 
-  // 1. 에너지 감쇠 로직 조정 (밸런스 핵심)
+  // 난이도 시스템: 지수적 에너지 감쇠
   useEffect(() => {
     if (energyLevel > 0 && !isReacted) {
       const timer = setInterval(() => {
-        setEnergyLevel(prev => {
-          // 효소가 있을 때(isBound)는 에너지가 훨씬 천천히 빠지게 설정
-          const resistance = isBound ? 0.4 : 1.8; 
-          const decay = resistance + (prev / 40); // 분모를 키워 감쇠 폭을 줄임
-          return Math.max(0, prev - decay);
-        });
+        const isBound = !!activeSubstrate?.boundEnzyme;
+        const decayBase = isBound ? 0.32 : 1.25;
+        const fatigue = isBound ? 0 : Math.pow(energyLevel / 38, 2.5);
+        setEnergyLevel(prev => Math.max(0, prev - (decayBase + fatigue)));
       }, 50);
       return () => clearInterval(timer);
     }
-  }, [isReacted, energyLevel, isBound]);
+  }, [energyLevel, isReacted, activeSubstrate]);
 
-  // 2. 클릭 시 에너지 주입 (클릭 파워 증폭)
   const handleSubstrateClick = useCallback(() => {
-    if (isReacted) return;
+    if (isReacted || !focusedSubstrateId) return;
     setEnergyLevel(prev => {
-      // 피로도 계산: 100%에 가까울수록 상승폭이 줄어들지만, 효소 있을 땐 더 여유롭게 설정
-      const fatigueLimit = isBound ? 1.2 : 1.0; 
-      const fatigueFactor = Math.max(0.1, fatigueLimit - (prev / 100));
-      
-      // 효소 결합 시 클릭 한 번에 25%씩 차오르게 설정 (약 4~5번 연타면 성공)
-      const efficiency = isBound ? 25 : 8; 
-      return Math.min(100, prev + (efficiency * fatigueFactor));
+      const isBound = !!activeSubstrate?.boundEnzyme;
+      const efficiency = isBound ? 22 : Math.max(0.4, 5.5 / (1 + Math.pow(prev / 45, 2)));
+      return Math.min(100, prev + efficiency);
     });
-  }, [isReacted, isBound]);
+  }, [isReacted, focusedSubstrateId, activeSubstrate]);
 
-  // 3. 반응 체크: 100% 도달 시 성공
   useEffect(() => {
-    if (energyLevel >= 99.5 && !isReacted) {
-      setIsReacted(true);
-    }
+    if (energyLevel >= 99.6 && !isReacted) setIsReacted(true);
   }, [energyLevel, isReacted]);
 
   return (
-    <div className="flex flex-col items-center p-6 bg-slate-950 min-h-screen text-white font-sans">
-      <div className="grid grid-cols-12 gap-8 w-full max-w-7xl h-[600px]">
-        {/* 왼쪽: 실험대 */}
-        <div className="col-span-5 h-full">
+    // ✅ 최상위 컨테이너: pt-14(상단), pb-0(하단) 적용
+    <div className="w-full flex flex-col items-center bg-white pt-14 pb-0 px-4 font-sans select-none relative">
+      
+      {/* 1. 설명창 모달 */}
+      <InstructionModal 
+        isOpen={showInstructions} 
+        onClose={() => setShowInstructions(false)} 
+      />
+
+      {/* 2. 상단 바: SCIIT 타이틀 및 버튼 */}
+      <div className="w-full max-w-[1600px] flex justify-between items-center mb-4 px-6">
+        <div>
+          <h1 className="text-3xl font-black text-slate-800 tracking-tight">효소 작용 시뮬레이션</h1>
+          <p className="text-sm text-slate-400 font-medium">활성화 에너지의 변화에 주목해봅시다</p>
+        </div>
+        
+        <div className="flex gap-3">
+          <button 
+            onClick={() => setShowInstructions(true)}
+            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-sm shadow-sm hover:bg-slate-50 transition-all active:scale-95"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            도움말
+          </button>
+
+          <button 
+            onClick={handleReset}
+            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-sm shadow-sm hover:bg-slate-50 hover:text-red-500 transition-all active:scale-95"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            실험 초기화
+          </button>
+        </div>
+      </div>
+
+      {/* 3. 메인 실험 그리드 */}
+      <div className="w-full max-w-[1600px] grid grid-cols-12 gap-10 h-[720px] px-4">
+        <div className="col-span-6 h-full border border-gray-200 rounded-[40px] bg-white shadow-xl shadow-slate-100/50 overflow-hidden">
           <LabTable 
+            key={resetKey}
+            focusedSubstrateId={focusedSubstrateId}
+            setFocusedSubstrateId={(id: string | null) => {
+              if (id !== focusedSubstrateId && id !== null) { 
+                setIsReacted(false); 
+                setEnergyLevel(0); 
+              }
+              setFocusedSubstrateId(id);
+            }}
             onSubstrateClick={handleSubstrateClick}
-            onBind={(enzyme: any) => { setSelectedEnzyme(enzyme); setIsBound(true); }}
-            isBound={isBound}
+            activeSubstrate={activeSubstrate}
+            setActiveSubstrate={setActiveSubstrate}
             isReacted={isReacted}
-            selectedEnzyme={selectedEnzyme}
           />
         </div>
 
-        {/* 오른쪽: 그래프 & 에너지 바 */}
-        <div className="col-span-7 flex flex-col gap-6">
-          <div className="flex-1 bg-slate-900 rounded-3xl p-8 border border-slate-800 shadow-2xl relative">
-            <ActivationEnergyGraph 
-              energyLevel={energyLevel}
-              isBound={isBound}
-              reduction={0.4} // 3/5 크기를 시각적으로 표현
-              isReacted={isReacted}
-            />
-          </div>
-
-          <div className="flex flex-col gap-3 h-32 justify-end">
-             <div className="flex justify-between items-end px-2">
-                <span className="text-[11px] font-black text-slate-500 uppercase tracking-[0.2em]">
-                   {isBound ? "Activation Energy Barrier Lowered" : "High Activation Energy State"}
-                </span>
-                <span className={`text-xs font-mono ${energyLevel > 90 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                   {Math.floor(energyLevel)}% / 100%
-                </span>
-             </div>
-             
-             {/* 게이지 바: 효소 결합 시 60% 크기로 축소 */}
-             <div 
-               className={`bg-slate-900 p-4 rounded-2xl border transition-all duration-700 ease-in-out
-                ${isBound ? 'border-emerald-700 shadow-[0_0_20px_rgba(16,185,129,0.2)]' : 'border-slate-800'}`}
-               style={{ width: isBound ? "60%" : "100%" }}
-             >
-                <div className="w-full h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-                  <div 
-                    className={`h-full transition-all duration-75 ${isBound ? 'bg-gradient-to-r from-emerald-500 to-teal-300' : 'bg-red-500'}`}
-                    style={{ width: `${energyLevel}%` }}
-                  />
-                </div>
-             </div>
-          </div>
+        <div className="col-span-6 flex flex-col gap-8 h-full">
+           <div className="flex-1 bg-white rounded-[40px] p-8 shadow-xl shadow-slate-100/50 border border-gray-100 relative overflow-hidden">
+              <ActivationEnergyGraph 
+                energyLevel={energyLevel} 
+                isBound={!!activeSubstrate?.boundEnzyme} 
+                reduction={0.38} 
+                isReacted={isReacted} 
+              />
+           </div>
+           
+           <div className="h-32 bg-white p-8 rounded-[32px] border border-gray-100 shadow-xl shadow-slate-100/50 flex flex-col justify-center gap-4">
+              <div className="flex justify-between items-end px-2">
+                 <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">활성화 에너지</span>
+                 <span className="text-blue-500 font-mono font-bold text-xl">{Math.floor(energyLevel)}%</span>
+              </div>
+              <div className="h-6 bg-gray-50 rounded-full overflow-hidden border border-gray-200 transition-all duration-500 ease-in-out"
+                   style={{ width: activeSubstrate?.boundEnzyme ? "65%" : "100%" }}>
+                 <div className={`h-full transition-all duration-150 ${activeSubstrate?.boundEnzyme ? 'bg-emerald-500 shadow-[0_0_15px_#10b981]' : 'bg-orange-400'}`} style={{ width: `${energyLevel}%` }} />
+              </div>
+           </div>
         </div>
       </div>
     </div>
-  );
-};
+  ); // ✅ 닫는 괄호 추가
+}; // ✅ 닫는 중괄호 추가
 
 export default EnzymeSimulation;

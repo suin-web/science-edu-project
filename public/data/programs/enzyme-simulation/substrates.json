@@ -1,16 +1,36 @@
 [
   {
-    "id": "substrate_01",
-    "name": "기질 A",
-    "shape": "triangle",
-    "products": ["생성물 A-1", "생성물 A-2"],
-    "color": "#FCC419"
+    "id": "s_square",
+    "name": "사각형 기질",
+    "shape": "square",
+    "image": "/images/programs/enzyme-simulation/substrate-square.png",
+    "targetEnzyme": "e_square",
+    "products": [
+      "/images/programs/enzyme-simulation/product-square-piece1.png",
+      "/images/programs/enzyme-simulation/product-square-piece2.png"
+    ]
   },
   {
-    "id": "substrate_02",
-    "name": "기질 B",
-    "shape": "semicircle",
-    "products": ["생성물 B-1", "생성물 B-2"],
-    "color": "#51CF66"
+    "id": "s_star",
+    "name": "별 기질",
+    "shape": "star",
+    "image": "/images/programs/enzyme-simulation/substrate-star.png",
+    "targetEnzyme": "e_star",
+    "products": [
+      "/images/programs/enzyme-simulation/product-star-piece1.png",
+      "/images/programs/enzyme-simulation/product-star-piece2.png",
+      "/images/programs/enzyme-simulation/product-star-piece3.png"
+    ]
+  },
+  {
+    "id": "s_triangle",
+    "name": "삼각형 기질",
+    "shape": "triangle",
+    "image": "/images/programs/enzyme-simulation/substrate-triangle.png",
+    "targetEnzyme": "e_triangle",
+    "products": [
+      "/images/programs/enzyme-simulation/product-triangle-piece1.png",
+      "/images/programs/enzyme-simulation/product-triangle-piece2.png"
+    ]
   }
 ]

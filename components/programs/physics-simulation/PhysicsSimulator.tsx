@@ -5,170 +5,145 @@ import { DefaultChatTransport } from 'ai';
 import { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, XCircle, Zap, Info } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { motion, AnimatePresence } from 'framer-motion';
+
+interface SimulationData {
+  explanation: string;
+  dt: number;
+  force: number;
+  success: boolean;
+  scaffolding: string;
+}
 
 export default function PhysicsSimulator() {
   const [myInput, setMyInput] = useState('');
-  const [simData, setSimData] = useState<{ dt: number; force: number; success: boolean } | null>(null);
+  const [simData, setSimData] = useState<SimulationData | null>(null);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [showResult, setShowResult] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  /**
-   * 1. useChat 설정 (v6 Transport 아키텍처 반영)
-   */
   const { messages, sendMessage, status } = useChat({
-    transport: new DefaultChatTransport({
-      api: '/api/chat',
-    }),
+    transport: new DefaultChatTransport({ api: '/api/chat' }),
   });
 
   const isWorking = status === 'streaming' || status === 'submitted';
 
-  /**
-   * 2. 메시지 텍스트 추출 헬퍼 (v6 parts 배열 대응)
-   */
-  const getMessageText = (m: UIMessage): string => {
-    if (!m.parts) return "";
-    return m.parts
-      .filter(part => part.type === 'text')
-      .map(part => (part as any).text)
-      .join('');
-  };
+  // [개선] 데이터 수신 로직: status가 ready가 아니어도 데이터가 오면 즉시 파싱합니다.
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.role === 'assistant') {
+      const objectPart = lastMessage.parts.find((p: any) => p.type === 'object' && p.object);
+      if (objectPart) {
+        const data = (objectPart as any).object as SimulationData;
+        setSimData(data);
+        
+        // 답변이 완전히 끝났을 때 애니메이션 트리거
+        if (status === 'ready' && !isAnimating && !showResult) {
+          setIsAnimating(true);
+        }
+      }
+    }
+  }, [messages, status]);
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages]);
 
-  /**
-   * 3. AI 응답 데이터 파싱
-   */
-  useEffect(() => {
-    if (messages.length > 0) {
-      const last = messages[messages.length - 1];
-      if (last.role === 'assistant') {
-        const text = getMessageText(last);
-        const jsonMatch = text.match(/```json([\s\S]*?)```/);
-        if (jsonMatch) {
-          try {
-            setSimData(JSON.parse(jsonMatch[1]));
-          } catch (e) {
-            console.error("데이터 파싱 실패", e);
-          }
-        }
-      }
-    }
-  }, [messages]);
+  const renderMessageContent = (m: UIMessage) => {
+    if (m.role === 'user') return (m.parts.find(p => p.type === 'text') as any)?.text || "";
+    const objectPart = m.parts.find((p: any) => p.type === 'object' && p.object);
+    // 스트리밍 중인 텍스트가 있다면 바로 보여줍니다.
+    return (objectPart as any)?.object?.explanation || "분석 데이터를 생성하고 있습니다...";
+  };
 
-  /**
-   * 4. 전송 핸들러 (v6 sendMessage 규격 적용)
-   */
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!myInput.trim() || isWorking) return;
-
-    try {
-      // sendMessage는 텍스트를 포함한 객체 형식을 선호합니다.
-      await sendMessage({ text: myInput });
-      setMyInput('');
-    } catch (err) {
-      console.error("전송 에러:", err);
-    }
+    setSimData(null);
+    setShowResult(false);
+    setIsAnimating(false);
+    await sendMessage({ text: myInput });
+    setMyInput('');
   };
 
   const generateGraphData = () => {
-    if (!simData) return [];
+    if (!simData || !simData.dt) return [];
     const { dt, force } = simData;
     const points = [];
-    const maxF = force * 2;
-    for (let i = 0; i <= 20; i++) {
-      const t = (i * (dt * 1.5)) / 20;
-      const f = maxF * Math.exp(-Math.pow(t - dt / 2, 2) / Math.pow(dt / 4, 2));
+    for (let i = 0; i <= 25; i++) {
+      const t = (i * (dt * 2)) / 25;
+      const f = force * Math.exp(-Math.pow(t - dt, 2) / Math.pow(dt / 2, 2));
       points.push({ time: t.toFixed(3), force: parseFloat(f.toFixed(2)) });
     }
     return points;
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 p-4 max-w-6xl mx-auto h-[800px] bg-white text-gray-900">
-      {/* 왼쪽: 채팅 영역 */}
-      <div className="flex-1 flex flex-col border border-gray-200 rounded-2xl bg-white shadow-xl overflow-hidden">
-        <div className="bg-blue-600 p-4 text-white flex items-center gap-2">
-          <Zap size={20} />
-          <h2 className="font-bold text-lg">SCIIT 물리 실험실 v6</h2>
+    <div className="flex flex-col lg:flex-row gap-6 p-4 max-w-7xl mx-auto h-[900px] bg-slate-50 text-slate-900">
+      <div className="flex-1 flex flex-col border border-slate-200 rounded-[2.5rem] bg-white shadow-2xl overflow-hidden">
+        <div className="bg-indigo-600 p-6 text-white flex items-center justify-between">
+          <div className="flex items-center gap-3"><Zap size={20} className="text-yellow-300 fill-yellow-300" /><h2 className="font-bold text-lg">SCIIT 실험실</h2></div>
+          <div className="text-[10px] font-black bg-white/20 px-3 py-1 rounded-full uppercase">{status}</div>
         </div>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50/50">
-          {messages.length === 0 && (
-            <div className="text-center py-20 text-gray-400">
-              <Info className="mx-auto mb-3 opacity-50" size={48} />
-              <p>어떤 설계로 달걀을 보호할까요?</p>
-            </div>
-          )}
-          {messages.map((m) => {
-            const text = getMessageText(m).replace(/```json[\s\S]*?```/, '').trim();
-            if (!text && m.role === 'assistant') return null;
-
-            return (
-              <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] p-4 rounded-2xl shadow-sm text-sm ${
-                  m.role === 'user' ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
-                }`}>
-                  {text}
-                </div>
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-6">
+          {messages.map((m) => (
+            <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'} animate-in fade-in`}>
+              <div className={`max-w-[85%] p-5 rounded-3xl text-sm leading-relaxed ${m.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-white border text-slate-700 rounded-tl-none'}`}>
+                {renderMessageContent(m)}
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
 
-        <form onSubmit={handleSend} className="p-4 border-t border-gray-100 flex gap-3 bg-white">
-          <input
-            className="flex-1 p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
-            value={myInput}
-            onChange={(e) => setMyInput(e.target.value)}
-            placeholder="실험 계획을 입력하세요..."
-          />
-          <button 
-            type="submit" 
-            disabled={isWorking || !myInput.trim()} 
-            className={`px-8 py-2 rounded-xl font-bold transition-all ${
-              isWorking ? 'bg-gray-300' : 'bg-blue-600 text-white hover:bg-blue-700 active:scale-95'
-            }`}
-          >
-            {isWorking ? '분석 중' : '실행'}
-          </button>
+        <form onSubmit={handleSend} className="p-6 border-t bg-white flex gap-4">
+          <input className="flex-1 p-4 bg-slate-50 border rounded-2xl outline-none" value={myInput} onChange={(e) => setMyInput(e.target.value)} placeholder="실험 장치를 설명하세요..." />
+          <button type="submit" disabled={isWorking} className="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-bold">{isWorking ? '계산 중' : '실행'}</button>
         </form>
       </div>
 
-      {/* 오른쪽: 결과 리포트 (Recharts 크기 경고 해결) */}
-      <div className="w-full lg:w-[380px] flex flex-col gap-6">
-        <div className={`p-8 rounded-2xl shadow-xl border-2 text-center transition-all ${
-          simData ? (simData.success ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200') : 'bg-gray-50 border-gray-100'
-        }`}>
-          {!simData ? <p className="text-gray-400 py-10 font-bold">데이터 대기 중</p> : (
-            <>
-              {simData.success ? <CheckCircle2 size={80} className="text-green-500 mx-auto mb-4" /> : <XCircle size={80} className="text-red-500 mx-auto mb-4" />}
-              <h3 className={`text-2xl font-black ${simData.success ? 'text-green-700' : 'text-red-700'}`}>
-                {simData.success ? '실험 성공!' : '실패: 달걀 파손'}
-              </h3>
-              <div className="grid grid-cols-2 gap-2 mt-4 text-xs font-bold">
-                <div className="bg-white p-2 rounded-lg border text-blue-600">시간: {simData.dt}s</div>
-                <div className="bg-white p-2 rounded-lg border text-orange-600">충격력: {simData.force}N</div>
-              </div>
-            </>
-          )}
+      <div className="w-full lg:w-[460px] flex flex-col gap-6">
+        <div className="h-[320px] bg-slate-900 rounded-[3rem] relative overflow-hidden shadow-2xl border-4 border-slate-800">
+          <AnimatePresence>
+            {isAnimating && (
+              <motion.div initial={{ y: -60 }} animate={{ y: 220 }} transition={{ duration: 1.5, ease: "easeIn" }}
+                onAnimationComplete={() => { setIsAnimating(false); setShowResult(true); }}
+                className="absolute left-1/2 -translate-x-1/2 text-6xl">🥚</motion.div>
+            )}
+            {showResult && (
+              <motion.div initial={{ scale: 0 }} animate={{ scale: 1.2 }} className="absolute bottom-12 left-1/2 -translate-x-1/2 text-7xl">
+                {simData?.success ? "✨" : "💥"}
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <div className="absolute bottom-0 w-full h-6 bg-slate-800"></div>
         </div>
 
-        {/* [v6 레이아웃 수정] 그래프 부모 요소에 min-h(최소 높이)를 명시하여 차트 에러 방지 */}
-        <div className="flex-1 bg-white border border-gray-100 rounded-2xl shadow-xl p-4 min-h-[350px] flex flex-col">
-          <h3 className="text-xs font-bold text-gray-500 mb-4 uppercase text-center">Impulse Graph</h3>
-          <div className="flex-1 w-full" style={{ minHeight: '250px' }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={generateGraphData()}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="time" hide />
-                <YAxis fontSize={10} axisLine={false} tickLine={false} />
-                <Tooltip />
-                <Area type="monotone" dataKey="force" stroke={simData?.success ? "#10b981" : "#ef4444"} fill={simData?.success ? "#d1fae5" : "#fee2e2"} strokeWidth={3} />
-              </AreaChart>
-            </ResponsiveContainer>
+        {/* [개선] 결과가 없어도 그래프 컨테이너는 미리 보여줍니다. */}
+        <div className="flex-1 space-y-6 overflow-y-auto">
+          {showResult && simData && (
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className={`p-8 rounded-[2rem] border-4 text-center ${simData.success ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`}>
+              <h3 className={`text-3xl font-black mb-4 ${simData.success ? 'text-emerald-700' : 'text-rose-700'}`}>{simData.success ? 'SUCCESS' : 'FAILED'}</h3>
+              <div className="text-xs text-slate-500 italic mb-6">"{simData.scaffolding}"</div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-white p-4 rounded-2xl shadow-sm"><p className="text-[10px] text-slate-400 font-bold">TIME</p><p className="text-xl font-black text-indigo-600">{simData.dt}s</p></div>
+                <div className="bg-white p-4 rounded-2xl shadow-sm"><p className="text-[10px] text-slate-400 font-bold">FORCE</p><p className="text-xl font-black text-orange-500">{simData.force}N</p></div>
+              </div>
+            </motion.div>
+          )}
+
+          <div className="bg-white border border-slate-100 rounded-[2.5rem] shadow-xl p-8 h-[280px]">
+            <h4 className="text-[10px] font-black text-slate-400 uppercase mb-4 text-center tracking-widest">Impulse Graph Analysis</h4>
+            <div className="h-[180px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={generateGraphData()}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="time" hide />
+                  <YAxis fontSize={10} axisLine={false} tickLine={false} />
+                  <Area type="monotone" dataKey="force" stroke={simData?.success ? "#10b981" : "#f43f5e"} fill={simData?.success ? "#d1fae5" : "#fee2e2"} strokeWidth={4} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>

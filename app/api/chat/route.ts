@@ -1,35 +1,43 @@
+// route.ts
 import { google } from '@ai-sdk/google';
-import { streamText, convertToModelMessages } from 'ai';
+import { streamText, convertToModelMessages, Output } from 'ai';
+import { z } from 'zod';
 
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
   try {
     const { messages } = await req.json();
-
-    // v6 규격: 반드시 await를 붙여 메시지를 변환합니다.
     const modelMessages = await convertToModelMessages(messages);
 
     const result = streamText({
-      // [핵심 수정] 리스트에서 확인된 정확한 모델 ID를 사용합니다.
-      model: google('gemini-2.5-flash'), 
+      model: google('gemini-2.0-flash'), // 리스트에서 확인한 최신 모델
       messages: modelMessages,
-      system: `당신은 물리 선생님입니다. 
-      사용자의 설계를 분석해 달걀 생존 여부(success), 충돌 시간(dt), 최대 충격력(force)을 계산하세요.
-      반드시 마지막에 아래 JSON 형식만 포함하세요:
-      \`\`\`json
-      { "dt": 0.05, "force": 15.2, "success": false }
-      \`\`\``,
+      output: Output.object({
+        schema: z.object({
+          explanation: z.string().describe("물리적 원리에 대한 선생님의 상세한 설명"),
+          dt: z.number().describe("계산된 충돌 시간 (s)"),
+          force: z.number().describe("계산된 최대 충격력 (N)"),
+          success: z.boolean().describe("달걀 생존 여부"),
+          // [2단계 핵심] 학생에게 던질 힌트나 질문
+          scaffolding: z.string().describe("학생이 다음 설계를 보완할 수 있도록 돕는 유도 질문이나 물리적 힌트")
+        })
+      }),
+      system: `당신은 SCIIT 물리 실험실의 멘토입니다. 
+      사용자의 설계를 분석할 때 다음 물리 법칙을 엄격히 적용하세요:
+      1. 충격량-운동량 정리: $I = F \cdot \Delta t = m \cdot \Delta v$
+      2. 달걀 질량: 0.05kg, 파손 한계: 30N
+      반드시 모든 필드를 채운 객체로 응답하세요.
+      
+      [응답 가이드라인]
+      - 결과가 '실패'라면: 충격력을 줄이기 위해 충돌 시간($\Delta t$)을 어떻게 늘릴 수 있을지 질문하세요.
+      - 결과가 '성공'이라면: 더 높은 곳에서 떨어뜨리거나, 재료를 아껴서 경제적인 설계를 하도록 도전 과제를 제시하세요.
+      - 전문적인 물리 용어(관성, 운동량, 충격량)를 자연스럽게 사용하세요.`,
     });
 
-    // v6 규격: UI 전용 응답 함수를 반환합니다.
     return result.toUIMessageStreamResponse();
-    
   } catch (error: any) {
-    console.error("서버 에러 상세 로그:", error);
-    return new Response(JSON.stringify({ error: error.message }), { 
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    console.error("서버 에러:", error);
+    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 }
