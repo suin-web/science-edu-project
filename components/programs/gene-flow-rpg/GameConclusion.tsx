@@ -42,7 +42,7 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
     } else if (selectedWord) {
       // 에러 메시지 표시
       setIsError(true);
-      setTimeout(() => setIsError(false), 1500);
+      setTimeout(() => setIsError(false), 3500);
       setSelectedWord(null);
     }
   };
@@ -311,14 +311,14 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
 
             {step === 1 && (
                 <div className="space-y-4">
-                    <p className="font-bold text-lg text-amber-800">위에 오늘 일어난 일을 정리해두었어요.</p>
+                    <p className="font-bold text-lg text-amber-800">이제 오늘 일어났던 일을 세포와 비교하여 정리해볼까요?</p>
                     <p className="leading-relaxed">사장님은 창고 안에 <span className="text-blue-600 font-bold">레시피</span>들을 보관해두셨다 했죠.<br/>그리고 도둑이 이 창고에서 레시피 일부분을 적어서 도망갔어요.</p>
                     <p className="leading-relaxed">도둑은 밖에서 <span className="text-blue-600 font-bold">쪽지</span>를 보고 사장님의 <span className="text-blue-600 font-bold">쿠키</span>를 만들어 팔았다 했죠.</p>
                 </div>
             )}
             {step === 2 && <div className="space-y-4 text-center"><p className="text-xl font-bold text-amber-900">이와 비슷한 과정이<br/>우리 세포 안에서도 일어나는데,<br/>한번 비교해서 살펴볼까요?</p></div>}
-            {step === 3 && <div className="space-y-4"><p className="leading-relaxed">쿠키 나라에서 사장님의 레시피 책을 보관하고 있는 <strong>창고</strong>는 세포 안의 <span className="text-red-600 font-bold">핵</span>이에요.</p><p className="leading-relaxed">사장님의 레시피 책은 <span className="text-red-600 font-bold">DNA</span>에 해당하고,<br/>도둑이 옮겨적은 쪽지는 <span className="text-red-600 font-bold">RNA</span>라 할 수 있어요.</p></div>}
-            {step === 4 && <div className="space-y-4"><p className="leading-relaxed">다시 돌아와서 도둑이 창고 안에 들어가서 책을 보고<br/>일부분을 쪽지에 옮겨적었다 했죠?</p><p className="leading-relaxed">세포에서 해당되는 이 과정은 <span className="text-red-600 font-bold text-xl">전사</span>라고 해요.</p><div className="bg-amber-50 p-2 rounded text-sm text-amber-900">* <strong>전사</strong>: 핵 속에서, 수많은 DNA 염기서열 중 일부를 RNA로 옮기는 과정<br/>(DNA 유전 정보 &rarr; RNA)</div></div>}
+            {step === 3 && <div className="space-y-4"><p className="leading-relaxed">쿠키 나라에서 레시피 책을 보관하고 있는 <strong>창고</strong>는 세포의 <span className="text-red-600 font-bold">핵</span>이에요.</p><p className="leading-relaxed">사장님의 레시피 책은 <span className="text-red-600 font-bold">DNA</span>에 해당하고,<br/>도둑이 옮겨적은 쪽지는 <span className="text-red-600 font-bold">RNA</span>라 할 수 있어요.</p></div>}
+            {step === 4 && <div className="space-y-4"><p className="leading-relaxed">오늘 우리가 잡은 도둑은 <strong>창고(핵)</strong> 안에 들어가서<br/><strong>책(DNA)</strong>의 일부분을 <strong>쪽지(RNA)</strong>에 옮겨적었죠?</p><p className="leading-relaxed">세포에서 해당되는 이 과정은 <span className="text-red-600 font-bold text-xl">전사</span>라고 해요.</p><div className="bg-amber-50 p-2 rounded text-sm text-amber-900">* <strong>전사</strong>: 핵 속에서, 수많은 DNA 염기서열 중 일부를 RNA로 옮기는 과정<br/>(DNA 유전 정보 &rarr; RNA)</div></div>}
             {step === 5 && (
                 <div className="space-y-4 text-center">
                     <p className="font-bold text-lg text-indigo-700">설명한 내용을 위쪽 화면의<br/>빛나는 빈칸에 채워볼까요?</p>

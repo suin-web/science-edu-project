@@ -43,7 +43,7 @@ export default function FindThiefQuest({ dnaSequence, rnaSequence, onComplete }:
     } else {
       // 오답일 때 에러 메시지 표시
       setQuizError(true);
-      setTimeout(() => setQuizError(false), 1500); // 1.5초 동안 메시지 보여줌
+      setTimeout(() => setQuizError(false), 3500);
     }
   };
 
@@ -58,7 +58,7 @@ export default function FindThiefQuest({ dnaSequence, rnaSequence, onComplete }:
       {phase === 'searching' && (
         <div className="bg-amber-50 p-4 rounded-lg border border-amber-200 text-center mb-6 max-w-2xl">
            <p className="text-gray-700 font-medium">
-             아래 두 줄을 비교해서 <span className="text-red-600 font-bold bg-red-100 px-1 rounded">다른 알파벳</span>을 모두 찾아주세요.
+             아래 두 줄을 세로 알파벳끼리 비교해서 <span className="text-red-600 font-bold bg-red-100 px-1 rounded">다른 알파벳</span>을 모두 찾아주세요.
              <br/>(총 <span className="font-bold text-amber-600">{diffIndices.length}개</span>)
            </p>
         </div>
@@ -183,7 +183,7 @@ export default function FindThiefQuest({ dnaSequence, rnaSequence, onComplete }:
           <p className="text-gray-700 mb-6 leading-relaxed">
             "맞아요! <span className="font-bold text-blue-600">T</span>가 
             <span className="font-bold text-red-600"> U</span>로 바뀌어 있어요.<br/>
-            비슷한 듯 달라서 증거가 될 수 있는지<br/>
+            이렇게 약간 다른 단서가 증거가 될 수 있는지<br/>
             사장님께 이야기를 들어봅시다!"
           </p>
           <button

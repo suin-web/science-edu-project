@@ -452,29 +452,36 @@ export default function GeneFlowMain() {
 
                 <div className="flex flex-col gap-6 mt-4">
                     
-                    {/* 1열: 원본 레시피 */}
+                    {/* 1열: 원본 레시피 (A를 빨간색으로 강조) */}
                     <div className="flex items-center gap-4">
                         <div className="w-24 bg-amber-400 text-amber-900 font-bold py-2 px-1 rounded-lg text-center shadow-md text-sm shrink-0">
                             레시피
                         </div>
                         <div className="flex-1 text-2xl font-mono font-bold tracking-[0.2em] text-amber-900 whitespace-nowrap overflow-x-auto scrollbar-hide">
-                            TACTGCCAGTCTATAACT
+                            {"TACTGCCAGTCTATAACT".split('').map((char, i) => (
+                                <span key={i} className={char === 'A' ? "text-red-600 text-3xl drop-shadow-sm" : ""}>
+                                    {char}
+                                </span>
+                            ))}
                         </div>
                     </div>
 
-                    {/* 2열: 해석한 DNA (반대 가닥) */}
+                    {/* 2열: 해석한 DNA 반대 가닥 (T를 파란색으로 강조) */}
                     <div className="flex items-center gap-4">
                         <div className="w-24 bg-amber-400 text-amber-900 font-bold py-2 px-1 rounded-lg text-center shadow-md text-sm shrink-0 leading-tight">
                             DNA<br/>반대 가닥
                         </div>
                         <div className="flex-1 text-2xl font-mono font-bold tracking-[0.2em] text-[#5D4037] whitespace-nowrap overflow-x-auto scrollbar-hide">
-                            ATGACGGTCAGATATTGA
+                            {"ATGACGGTCAGATATTGA".split('').map((char, i) => (
+                                <span key={i} className={char === 'T' ? "text-blue-600 text-3xl drop-shadow-sm" : ""}>
+                                    {char}
+                                </span>
+                            ))}
                         </div>
                     </div>
 
                     {/* 화살표 (중간) */}
                     <div className="flex justify-center -my-2 relative left-8">
-                         {/* 꼬불 화살표 느낌의 아이콘 or 아래 화살표 */}
                          <div className="text-amber-500 animate-bounce">
                             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M12 5v14M19 12l-7 7-7-7"/>
@@ -482,13 +489,17 @@ export default function GeneFlowMain() {
                          </div>
                     </div>
 
-                    {/* 3열: 도둑의 쪽지 */}
+                    {/* 3열: 도둑의 쪽지 (U를 보라색으로 강조) */}
                     <div className="flex items-center gap-4">
                         <div className="w-24 bg-amber-400 text-amber-900 font-bold py-2 px-1 rounded-lg text-center shadow-md text-sm shrink-0 leading-tight">
                             도둑의<br/>쪽지
                         </div>
                         <div className="flex-1 text-2xl font-mono font-bold tracking-[0.2em] text-[#5D4037] whitespace-nowrap overflow-x-auto scrollbar-hide">
-                            AUGACGGUCAGAUAUUGA
+                            {"AUGACGGUCAGAUAUUGA".split('').map((char, i) => (
+                                <span key={i} className={char === 'U' ? "text-purple-600 text-3xl drop-shadow-sm" : ""}>
+                                    {char}
+                                </span>
+                            ))}
                         </div>
                     </div>
 
