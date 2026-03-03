@@ -46,7 +46,7 @@ export default function RecipeQuest({ dnaSequence, onComplete }: RecipeQuestProp
       }
     } else {
       setIsError(true);
-      setTimeout(() => setIsError(false), 500);
+      setTimeout(() => setIsError(false), 3000);
     }
   };
 
@@ -59,10 +59,14 @@ export default function RecipeQuest({ dnaSequence, onComplete }: RecipeQuestProp
       </p>
 
       {/* --- 💡 힌트 버튼 영역 --- */}
-      <div className="mb-6 h-8"> 
+<div className="mb-6 h-8"> 
         {!showHint ? (
           <button 
-            onClick={() => setShowHint(true)}
+            // [수정] 힌트를 켜고, 3초(3000ms) 뒤에 다시 끄도록 설정
+            onClick={() => {
+              setShowHint(true);
+              setTimeout(() => setShowHint(false), 3000); 
+            }}
             className="text-sm bg-amber-200 text-amber-800 px-3 py-1 rounded-full hover:bg-amber-300 transition-colors font-bold flex items-center gap-1"
           >
             💡 힌트 보기
