@@ -1,121 +1,119 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // 실제 기기 라벨처럼 보이게 하는 상세 데이터 구성
-// * texts: 화면에 보여지는 실제 글씨들 (크기, 회전, 색상 조절 가능)
-// * units: 눈에 보이지 않는 '투명 클릭 영역' (이 영역을 단위 글씨 바로 위에 올려두시면 됩니다)
 const searchObjects = [
   { 
     id: 'fridge', zone: 'lab', name: '시약 냉장고', x: 11, y: 55,
     image: '/images/programs/unit-escape/zoom_fridge.png',
     texts: [
-      { text: "시약 냉장고 정보", top: '32%', left: '40%', size: '18px', rotate: '0deg', color: 'text-slate-700 font-bold' },
-      { text: "모델명: BIO-REF-X2", top: '40%', left: '32%', size: '16px', rotate: '0deg', color: 'text-slate-800' },
-      { text: "일련번호: 2026-SI-001", top: '47%', left: '32%', size: '16px', rotate: '0deg', color: 'text-slate-800' },
-      { text: "정격 전류: 2.5 A", top: '54%', left: '32%', size: '16px', rotate: '-1deg', color: 'text-slate-800' },
-      { text: "설정 온도: 277 K", top: '61%', left: '32%', size: '16px', rotate: '1deg', color: 'text-slate-800' },
-      { text: "현재 내부 온도: 4 ℃", top: '68%', left: '32%', size: '16px', rotate: '0deg', color: 'text-slate-800' },
-      { text: "담당자: 김연구원", top: '75%', left: '32%', size: '16px', rotate: '0deg', color: 'text-slate-800' }
+      { text: "시약 냉장고 정보", top: '27%', left: '40%', size: '24px', rotate: '0deg', color: 'text-slate-700 font-bold' },
+      { text: "모델명: BIO-REF-X2", top: '38%', left: '25%', size: '20px', rotate: '0deg', color: 'text-slate-800' },
+      { text: "일련번호: 2026-SI-001", top: '46%', left: '25%', size: '20px', rotate: '0deg', color: 'text-slate-800' },
+      { text: "정격 전류: 2.5 A", top: '54%', left: '25%', size: '20px', rotate: '-1deg', color: 'text-slate-800' },
+      { text: "설정 온도: 277 K", top: '62%', left: '25%', size: '20px', rotate: '1deg', color: 'text-slate-800' },
+      { text: "현재 내부 온도: 4 ℃", top: '70%', left: '25%', size: '20px', rotate: '0deg', color: 'text-slate-800' },
+      { text: "담당자: 김연구원", top: '78%', left: '25%', size: '20px', rotate: '0deg', color: 'text-slate-800' }
     ],
     units: [
-      // 단위(A, K, ℃) 글자 위에만 정확히 겹치도록 top, left, width, height를 조절하세요.
-      { id: 'A', top: '54%', left: '45.5%', width: '5%', height: '5%' },
-      { id: 'K', top: '62%', left: '46.5%', width: '5%', height: '5%' },
-      { id: 'degC', top: '68.5%', left: '50%', width: '5%', height: '5%' }
+      { id: 'A', top: '54.7%', left: '41%', width: '5%', height: '5%' },
+      { id: 'K', top: '63%', left: '41.8%', width: '5%', height: '5%' },
+      { id: 'degC', top: '70.7%', left: '45.8%', width: '5%', height: '5%' }
     ]
   },
   { 
     id: 'monitor', zone: 'lab', name: '분석 장비 모니터', x: 69, y: 39,
     image: '/images/programs/unit-escape/zoom_monitor.png',
     texts: [
-      { text: "시스템 상태: 정상 작동 중", top: '15%', left: '57%', size: '16px', rotate: '0deg', color: 'text-cyan-400 font-bold' },
-      { text: "화면 주사율: 144 Hz", top: '23%', left: '31%', size: '15px', rotate: '0deg', color: 'text-cyan-300' },
-      { text: "소비 전력: 450 W (Peak)", top: '31%', left: '31%', size: '15px', rotate: '0deg', color: 'text-cyan-300' },
-      { text: "내부 진공도: 101,325 Pa", top: '39%', left: '31%', size: '15px', rotate: '0deg', color: 'text-cyan-300' },
-      { text: "최근 동기화: 2026.03.02", top: '59%', left: '31%', size: '13px', rotate: '0deg', color: 'text-cyan-500' },
-      { text: "※ 주의\n허가된 연구원만 조작할 것", top: '67%', left: '31%', size: '13px', rotate: '0deg', color: 'text-blue-400 font-bold' }
+      { text: "시스템 상태: 정상 작동 중", top: '7%', left: '58%', size: '19px', rotate: '0deg', color: 'text-cyan-400 font-bold' },
+      { text: "화면 주사율: 144 Hz", top: '15%', left: '29%', size: '17px', rotate: '0deg', color: 'text-cyan-300' },
+      { text: "소비 전력: 450 W (Peak)", top: '24%', left: '29%', size: '17px', rotate: '0deg', color: 'text-cyan-300' },
+      { text: "내부 진공도: 101,325 Pa", top: '33%', left: '29%', size: '17px', rotate: '0deg', color: 'text-cyan-300' },
+      { text: "최근 동기화: 2026.03.02", top: '57%', left: '29%', size: '15px', rotate: '0deg', color: 'text-cyan-500' },
+      { text: "※ 주의\n허가된 연구원만 조작할 것", top: '65%', left: '29%', size: '15px', rotate: '0deg', color: 'text-blue-400 font-bold' }
     ],
     units: [
-      { id: 'Hz', top: '23%', left: '47%', width: '6%', height: '6%' },
-      { id: 'W', top: '31%', left: '44%', width: '6%', height: '6%' },
-      { id: 'Pa', top: '39%', left: '50.5%', width: '6%', height: '6%' }
+      { id: 'Hz', top: '15%', left: '45.5%', width: '6%', height: '6%' },
+      { id: 'W', top: '24%', left: '42.7%', width: '6%', height: '6%' },
+      { id: 'Pa', top: '33%', left: '49.2%', width: '6%', height: '6%' }
     ]
   },
   { 
     id: 'reagent', zone: 'lab', name: '시약병 및 전자 저울', x: 55, y: 64,
     image: '/images/programs/unit-escape/zoom_reagent.png',
     texts: [
-      { text: "자체 제조 샘플", top: '56%', left: '17%', size: '16px', rotate: '0deg', color: 'text-slate-800 font-black font-bold' },
-      { text: "(HCl)", top: '60%', left: '22%', size: '16px', rotate: '0deg', color: 'text-slate-800 font-black font-bold' },
-      { text: "물질량: 1.0 mol", top: '65%', left: '17%', size: '15px', rotate: '0deg', color: 'text-slate-800' },
-      { text: "제조자: 김연구원", top: '70%', left: '17%', size: '14px', rotate: '0deg', color: 'text-slate-700' },
-      { text: "제조일: 26.03.01", top: '75%', left: '17%', size: '14px', rotate: '0deg', color: 'text-slate-700' },
-      { text: "0.00", top: '68%', left: '64%', size: '35px', rotate: '-6deg', color: 'text-white font-bold' },
-      { text: "최대 측정: 2.0 kg", top: '79.2%', left: '65%', size: '13px', rotate: '-6deg', color: 'text-slate-800' }
+      { text: "자체 제조 샘플", top: '52%', left: '14%', size: '17px', rotate: '0deg', color: 'text-slate-800 font-black font-bold' },
+      { text: "(HCl)", top: '57%', left: '18.7%', size: '17px', rotate: '0deg', color: 'text-slate-800 font-black font-bold' },
+      { text: "물질량: 1.0 mol", top: '64%', left: '14%', size: '15px', rotate: '0deg', color: 'text-slate-800' },
+      { text: "제조자: 김연구원", top: '69%', left: '14%', size: '15px', rotate: '0deg', color: 'text-slate-700' },
+      { text: "제조일: 26.03.01", top: '74%', left: '14%', size: '15px', rotate: '0deg', color: 'text-slate-700' },
+      { text: "0.00", top: '65%', left: '66%', size: '39px', rotate: '-6deg', color: 'text-white font-bold' },
+      { text: "* 최대 측정: 2.0 kg", top: '77.5%', left: '66%', size: '13px', rotate: '-6deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'mol', top: '65%', left: '26.5%', width: '8%', height: '6%' },
-      { id: 'kg', top: '78.5%', left: '75.2%', width: '6%', height: '6%' }
+      { id: 'mol', top: '63.5%', left: '22.5%', width: '8%', height: '6%' },
+      { id: 'kg', top: '75.5%', left: '76.7%', width: '6%', height: '6%' }
     ]
   },
   { 
     id: 'lantern', zone: 'lab', name: '비상 랜턴', x: 93, y: 37,
     image: '/images/programs/unit-escape/zoom_lantern.png',
     texts: [
-      { text: "비상 랜턴 취급 설명서", top: '42%', left: '17.5%', size: '16px', rotate: '-17deg', color: 'text-slate-800 font-bold' },
-      { text: "최대 광도: 800 cd", top: '51%', left: '22%', size: '15px', rotate: '-17deg', color: 'text-slate-800' },
-      { text: "점멸 주기: 1 s / 회", top: '56%', left: '24%', size: '15px', rotate: '-17deg', color: 'text-slate-800' },
-      { text: "※ 주의", top: '72.5%', left: '28%', size: '14px', rotate: '-18deg', color: 'text-red-700' },
-      { text: "눈에 직접 비추지 마시오.", top: '73%', left: '30%', size: '14px', rotate: '-18deg', color: 'text-red-700' }
+      { text: "비상 랜턴 취급 설명서", top: '36%', left: '14%', size: '20px', rotate: '-17deg', color: 'text-slate-800 font-bold' },
+      { text: "최대 광도: 800 cd", top: '45%', left: '18%', size: '18px', rotate: '-17deg', color: 'text-slate-800' },
+      { text: "<사용 방법>", top: '53%', left: '20%', size: '18px', rotate: '-17deg', color: 'text-slate-800' },
+      { text: "전원 버튼을 길게 누르면", top: '55%', left: '22%', size: '17px', rotate: '-18deg', color: 'text-slate-800' },
+      { text: "랜턴이 On/Off됩니다.", top: '60%', left: '24%', size: '17px', rotate: '-18deg', color: 'text-slate-800' },
+      { text: "※ 주의", top: '70%', left: '26%', size: '16px', rotate: '-19deg', color: 'text-red-700' },
+      { text: "눈에 직접 비추지 마시오.", top: '70%', left: '28%', size: '16px', rotate: '-19deg', color: 'text-red-700' }
     ],
     units: [
-      { id: 'cd', top: '47%', left: '35%', width: '6%', height: '5%' },
-      { id: 's', top: '55%', left: '35%', width: '5%', height: '5%' }
+      { id: 'cd', top: '41%', left: '32.5%', width: '6%', height: '5%' }
     ]
   },
   { 
     id: 'snack', zone: 'office', name: '간식 코너', x: 49, y: 57,
     image: '/images/programs/unit-escape/zoom_snack.png',
     texts: [
-      { text: "단 하나로", top: '51%', left: '52%', size: '12px', rotate: '-20deg', color: 'text-slate-800' },
-      { text: "1,046 J의", top: '54%', left: '51.5%', size: '16.5px', rotate: '-20deg', color: 'text-slate-800' },
-      { text: "에너지를!", top: '59%', left: '53.5%', size: '12px', rotate: '-20deg', color: 'text-slate-800' },
-      { text: "총 열량", top: '56%', left: '66%', size: '13px', rotate: '0deg', color: 'text-slate-800' },
-      { text: "250", top: '59.5%', left: '68%', size: '17px', rotate: '0deg', color: 'text-slate-800' }
+      { text: "단 하나로", top: '45%', left: '52.5%', size: '13px', rotate: '-27deg', color: 'text-slate-800' },
+      { text: "1,046 J의", top: '47.2%', left: '51.5%', size: '22px', rotate: '-27deg', color: 'text-slate-800' },
+      { text: "에너지를!", top: '53.5%', left: '55%', size: '13px', rotate: '-27deg', color: 'text-slate-800' },
+      { text: "총 열량", top: '51%', left: '68%', size: '14px', rotate: '0deg', color: 'text-slate-800' },
+      { text: "250", top: '54.5%', left: '70%', size: '23px', rotate: '0deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'cal', top: '60.5%', left: '72.5%', width: '6%', height: '5%' },
-      { id: 'J', top: '53.5%', left: '56%', width: '5%', height: '5%' }
+      { id: 'cal', top: '56.5%', left: '75.5%', width: '6%', height: '5%' },
+      { id: 'J', top: '47.3%', left: '57.5%', width: '5%', height: '5%' }
     ]
   },
   { 
     id: 'manual', zone: 'office', name: '비상 안내판', x: 13, y: 22,
     image: '/images/programs/unit-escape/zoom_manual.png',
     texts: [
-      { text: "< 대피로 안내 >", top: '60%', left: '40%', size: '24px', rotate: '3deg', color: 'text-slate-800 font-black' },
-      { text: "녹색 유도선을 따라 이동하시오.", top: '70%', left: '34%', size: '16px', rotate: '3deg', color: 'text-slate-600' },
-      { text: "비상구까지 거리: 10 m", top: '78%', left: '34%', size: '22px', rotate: '2deg', color: 'text-slate-800 font-bold' }
+      { text: "< 대피로 안내 >", top: '59%', left: '40%', size: '26px', rotate: '3deg', color: 'text-slate-800 font-black' },
+      { text: "녹색 유도선을 따라 이동하시오.", top: '72%', left: '32%', size: '18px', rotate: '3deg', color: 'text-slate-600' },
+      { text: "비상구까지 거리: 10 m", top: '80%', left: '32%', size: '24px', rotate: '2deg', color: 'text-slate-800 font-bold' }
     ],
     units: [
-      { id: 'm', top: '81%', left: '63%', width: '5%', height: '5%' }
+      { id: 'm', top: '83%', left: '61.5%', width: '5%', height: '5%' }
     ]
   },
   { 
     id: 'stopwatch', zone: 'office', name: '연구 데스크 (스톱워치)', x: 72, y: 72,
     image: '/images/programs/unit-escape/zoom_stopwatch.png',
     texts: [
-      { text: "연구 기록지", top: '35%', left: '45%', size: '20px', rotate: '-15deg', color: 'text-slate-800 font-bold' },
-      { text: "측정일: 2026.03.02", top: '38%', left: '51%', size: '15px', rotate: '-15deg', color: 'text-slate-500' },
-      { text: "피실험자: 이oo(25)", top: '47%', left: '44%', size: '17px', rotate: '-15deg', color: 'text-slate-800' },
-      { text: "악력 측정 기준: 450 N", top: '55%', left: '47%', size: '17px', rotate: '-15deg', color: 'text-slate-800' },
-      { text: "도달 시간:", top: '64%', left: '50%', size: '17px', rotate: '-15deg', color: 'text-slate-800' },
-      { text: "12.5 s", top: '57.5%', left: '20%', size: '23px', rotate: '-19deg', color: 'text-slate-800 font-mono font-bold' }
+      { text: "연구 기록지", top: '29%', left: '45%', size: '23px', rotate: '-15deg', color: 'text-slate-800 font-bold' },
+      { text: "측정일: 2026.03.02", top: '32.5%', left: '53%', size: '18px', rotate: '-15deg', color: 'text-slate-500' },
+      { text: "피실험자: 이oo(25)", top: '44%', left: '43%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
+      { text: "악력 측정 기준: 450 N", top: '50%', left: '46%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
+      { text: "도달 시간:", top: '60%', left: '49%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
+      { text: "12.5 s", top: '52%', left: '16%', size: '28px', rotate: '-19deg', color: 'text-slate-800 font-mono font-bold' }
     ],
     units: [
-      { id: 'N', top: '50.5%', left: '68%', width: '5%', height: '5%' },
-      { id: 's', top: '56%', left: '27.5%', width: '5%', height: '6%' }
+      { id: 'N', top: '46%', left: '69%', width: '5%', height: '5%' },
+      { id: 's', top: '51.5%', left: '25%', width: '5%', height: '6%' }
     ]
   }
 ];
@@ -128,7 +126,25 @@ export default function StageOne({ onSuccess, notify }: any) {
   const [activeObject, setActiveObject] = useState<any>(null);
   const [feedback, setFeedback] = useState<{ x: number, y: number, type: 'true' | 'false' } | null>(null);
 
-  // 엑스 표시 2초 후 제거
+  // 컨테이너 크기 비례 폰트 스케일링
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scaleFactor, setScaleFactor] = useState(1);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    
+    const observer = new ResizeObserver((entries) => {
+      // 노트북 가로 절반 사이즈(약 750px 내외)에서 작업하셨음을 감안하여 기준값을 750으로 맞췄습니다.
+      // 💡 만약 전체 화면으로 키웠을 때 글씨가 너무 크다면 750을 900이나 1000으로 올려주세요!
+      const BASE_WIDTH = 750; 
+      const currentWidth = entries[0].contentRect.width;
+      setScaleFactor(currentWidth / BASE_WIDTH);
+    });
+    
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, [activeObject]); // activeObject가 켜질 때마다 다시 계산하도록 의존성 추가
+
   useEffect(() => {
     if (feedback && feedback.type === 'false') {
       const timer = setTimeout(() => setFeedback(null), 2000);
@@ -136,7 +152,6 @@ export default function StageOne({ onSuccess, notify }: any) {
     }
   }, [feedback]);
 
-  // 클릭 이벤트 처리 (투명 클릭 영역용)
   const handleAreaClick = (e: React.MouseEvent<HTMLDivElement>, unitId: string | null, objUnits: any[]) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -147,7 +162,6 @@ export default function StageOne({ onSuccess, notify }: any) {
         setFoundUnits(prev => [...prev, unitId]);
         notify(`[데이터 수집 성공] ${unitId === 'degC' ? '℃' : unitId} 단위를 아카이브에 저장했습니다.`);
       }
-      // 동그라미를 투명 클릭 영역(히트박스)의 정중앙에 띄움
       const clickedUnit = objUnits.find(u => u.id === unitId);
       if (clickedUnit) {
         const centerX = parseFloat(clickedUnit.left) + parseFloat(clickedUnit.width) / 2;
@@ -155,7 +169,6 @@ export default function StageOne({ onSuccess, notify }: any) {
         setFeedback({ x: centerX, y: centerY, type: 'true' });
       }
     } else {
-      // 단위가 아닌 빈 공간이나 숫자 등을 눌렀을 때 엑스 표시
       setFeedback({ x, y, type: 'false' });
       notify(`[오류] 해당 부분에는 단위 데이터가 없습니다. 정확한 단위를 클릭하세요.`, true);
     }
@@ -213,70 +226,90 @@ export default function StageOne({ onSuccess, notify }: any) {
           {activeObject && (
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/95 z-30 flex items-center justify-center p-2"
+              className="absolute inset-0 bg-black/95 z-30 flex items-center justify-center p-12 md:p-12"
             >
-              <div className="bg-slate-900 rounded-2xl border-2 border-blue-500 max-w-[95%] w-full relative overflow-hidden shadow-[0_0_60px_rgba(59,130,246,0.3)] aspect-[16/9]">
-                <div className="absolute top-0 left-0 right-0 h-10 bg-slate-800 border-b border-slate-700 flex items-center px-4 z-50">
+              {/* 수정 포인트 1: 모달 전체 크기를 강제 16:9에서 해제하고, 내부 콘텐츠 구역을 정비했습니다. */}
+              <div className="bg-slate-900 rounded-2xl border-2 border-blue-500 w-full max-w-[900px] flex flex-col relative overflow-hidden shadow-[0_0_60px_rgba(59,130,246,0.3)]">
+                
+                {/* 상단바: 높이를 차지하지만 이제 이미지 비율을 망가뜨리지 않습니다. */}
+                <div className="h-10 bg-slate-800 border-b border-slate-700 flex items-center px-4 z-50 shrink-0">
                   <span className="text-blue-300 font-bold text-sm">확대 중: {activeObject.name}</span>
                   <button onClick={() => setActiveObject(null)} className="ml-auto text-slate-400 text-3xl hover:text-white">×</button>
                 </div>
                 
-                {/* 전체 이미지 영역 클릭 시 오답(엑스) 처리 */}
-                <div className="relative w-full h-full pt-10 cursor-crosshair" onClick={(e) => handleAreaClick(e, null, activeObject.units)}>
-                  <img src={activeObject.image} className="w-full h-full object-contain pointer-events-none" alt="zoom" />
-                  
-                  {/* 시각적 텍스트 렌더링 (단위 포함 전체 글씨) - 마우스 이벤트 무시 */}
-                  {activeObject.texts.map((t: any, idx: number) => (
-                    <span 
-                      key={idx} 
-                      className={`absolute pointer-events-none whitespace-pre-wrap ${t.color}`} 
-                      style={{ 
-                        top: t.top, left: t.left, 
-                        fontSize: t.size, 
-                        transform: `rotate(${t.rotate})` 
-                      }}
-                    >
-                      {t.text}
-                    </span>
-                  ))}
+                {/* 수정 포인트 2: 이 영역(containerRef)을 완벽한 16:9 비율(aspect-video)로 자물쇠처럼 고정시킵니다. */}
+                <div className="w-full bg-black flex justify-center items-center">
+                  <div 
+                    ref={containerRef} 
+                    className="relative w-full aspect-video cursor-crosshair overflow-hidden" 
+                    onClick={(e) => handleAreaClick(e, null, activeObject.units)}
+                  >
+                    {/* 수정 포인트 3: 이미지가 이 고정된 16:9 박스를 빈틈없이 꽉 채우도록 설정합니다. */}
+                    <img src={activeObject.image} className="absolute inset-0 w-full h-full object-cover pointer-events-none" alt="zoom" />
+                    
+                    {/* 텍스트 렌더링 - 비율에 맞춰 스케일링 */}
+                    {activeObject.texts.map((t: any, idx: number) => {
+                      const originalSize = parseFloat(t.size);
+                      const scaledSize = `${originalSize * scaleFactor}px`;
+                      
+                      return (
+                        <span 
+                          key={idx} 
+                          className={`absolute pointer-events-none whitespace-pre-wrap ${t.color}`} 
+                          style={{ 
+                            top: t.top, left: t.left, 
+                            fontSize: scaledSize, 
+                            transform: `rotate(${t.rotate})` 
+                          }}
+                        >
+                          {t.text}
+                        </span>
+                      )
+                    })}
 
-                  {/* 정답을 맞추기 위한 투명 클릭 영역 (히트박스) */}
-                  {activeObject.units.map((u: any) => (
-                    <div
-                      key={u.id}
-                      onClick={(e) => { e.stopPropagation(); handleAreaClick(e, u.id, activeObject.units); }}
-                      className="absolute cursor-pointer transition-colors"
-                      style={{ top: u.top, left: u.left, width: u.width, height: u.height }}
-                    />
-                  ))}
+                    {/* 히트박스 영역 */}
+                    {activeObject.units.map((u: any) => (
+                      <div
+                        key={u.id}
+                        onClick={(e) => { e.stopPropagation(); handleAreaClick(e, u.id, activeObject.units); }}
+                        className="absolute cursor-pointer transition-colors"
+                        style={{ top: u.top, left: u.left, width: u.width, height: u.height }}
+                      />
+                    ))}
 
-                  {/* 클릭 피드백 (동그라미 또는 엑스) */}
-                  <AnimatePresence>
-                    {feedback && (
-                      <motion.img
-                        key={feedback.type + feedback.x + feedback.y}
-                        initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.5 }}
-                        src={`/images/programs/unit-escape/${feedback.type}.png`}
-                        className="absolute w-10 h-10 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-40"
-                        style={{ left: `${feedback.x}%`, top: `${feedback.y}%` }}
-                      />
-                    )}
-                  </AnimatePresence>
-                  
-                  {/* 이미 수집 완료된 단위에는 항상 동그라미 표시 유지 */}
-                  {activeObject.units.filter((u:any) => foundUnits.includes(u.id)).map((u:any) => {
-                     const centerX = parseFloat(u.left) + parseFloat(u.width) / 2;
-                     const centerY = parseFloat(u.top) + parseFloat(u.height) / 2;
-                     return (
-                      <img 
-                        key={'found-'+u.id}
-                        src="/images/programs/unit-escape/true.png" 
-                        className="absolute w-10 h-10 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30 opacity-80"
-                        style={{ left: `${centerX}%`, top: `${centerY}%` }}
-                        alt="수집됨"
-                      />
-                     )
-                  })}
+                    {/* 동그라미 / 엑스 아이콘 (기본 40px 기준 스케일링) */}
+                    <AnimatePresence>
+                      {feedback && (
+                        <motion.img
+                          key={feedback.type + feedback.x + feedback.y}
+                          initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.5 }}
+                          src={`/images/programs/unit-escape/${feedback.type}.png`}
+                          className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-40"
+                          style={{ 
+                            left: `${feedback.x}%`, top: `${feedback.y}%`,
+                            width: `${40 * scaleFactor}px`, height: `${40 * scaleFactor}px`
+                          }}
+                        />
+                      )}
+                    </AnimatePresence>
+                    
+                    {activeObject.units.filter((u:any) => foundUnits.includes(u.id)).map((u:any) => {
+                       const centerX = parseFloat(u.left) + parseFloat(u.width) / 2;
+                       const centerY = parseFloat(u.top) + parseFloat(u.height) / 2;
+                       return (
+                        <img 
+                          key={'found-'+u.id}
+                          src="/images/programs/unit-escape/true.png" 
+                          className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30 opacity-80"
+                          style={{ 
+                            left: `${centerX}%`, top: `${centerY}%`,
+                            width: `${40 * scaleFactor}px`, height: `${40 * scaleFactor}px`
+                          }}
+                          alt="수집됨"
+                        />
+                       )
+                    })}
+                  </div>
                 </div>
               </div>
             </motion.div>

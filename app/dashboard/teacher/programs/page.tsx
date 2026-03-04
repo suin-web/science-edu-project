@@ -110,6 +110,14 @@ const handleAssign = async (classId: string) => {
     setState(state.includes(value) ? state.filter(item => item !== value) : [...state, value]);
   };
 
+  const handleProgramClick = (pathUrl: string | null) => {
+    if (pathUrl) {
+      router.push(pathUrl);
+    } else {
+      alert('아직 준비 중인 프로그램입니다.');
+    }
+  };
+
   const categories = ['물리', '화학', '생물', '지구과학', '기타'];
   const types = ['시뮬레이션', '가상 실험', '학습용 게임'];
 
@@ -121,7 +129,7 @@ const handleAssign = async (classId: string) => {
         <div className="max-w-6xl w-full">
           <div className="flex justify-between items-end mb-8">
             <div>
-              <h1 className="text-3xl font-black text-white mb-2 tracking-tighter">학습 프로그램 관리</h1>
+              <h1 className="text-3xl font-black text-white mb-2 tracking-tight">학습 프로그램 관리</h1>
               <p className="text-gray-400 font-bold text-sm">학습 프로그램을 검색하고 학급에 배정하세요.</p>
             </div>
             <button onClick={() => window.location.reload()} className="flex items-center gap-2 text-gray-400 hover:text-white transition-all text-sm group font-black tracking-widest">
@@ -155,10 +163,10 @@ const handleAssign = async (classId: string) => {
                     { label: '중단원', val: selectedSubUnit, set: setSelectedSubUnit, opt: subUnitOptions, dis: selectedMainUnit === '전체' }
                   ].map((f) => (
                     <div key={f.label} className="flex flex-col gap-2">
-                      <label className="text-gray-400 text-[10px] font-black ml-1 uppercase">{f.label}</label>
+                      <label className="text-gray-400 text-xs font-black ml-1 uppercase">{f.label}</label>
                       <select 
                         value={f.val} onChange={(e) => f.set(e.target.value)} disabled={f.dis}
-                        className={`p-4 rounded-xl bg-[#1a1f2e] border border-white/10 text-white appearance-none text-xs font-black ${f.dis ? 'opacity-30' : 'cursor-pointer'}`}
+                        className={`p-4 rounded-xl bg-[#1a1f2e] border border-white/10 text-white appearance-none text-sm ${f.dis ? 'opacity-30' : 'cursor-pointer'}`}
                       >
                         {f.opt.map(o => <option key={o} value={o || ""} className="bg-[#111827]">{o}</option>)}
                       </select>
@@ -169,7 +177,7 @@ const handleAssign = async (classId: string) => {
 
               <div className="flex flex-col md:flex-row gap-10 border-l border-white/10 pl-0 lg:pl-10">
                 <div className="flex-1">
-                  <label className="text-gray-400 text-[10px] font-black mb-4 block uppercase tracking-widest">분류</label>
+                  <label className="text-gray-400 text-xs font-black mb-4 block uppercase tracking-widest">분류</label>
                   <div className="grid grid-cols-2 gap-3">
                     {categories.map((cat) => (
                       <label key={cat} className="flex items-center gap-3 cursor-pointer group">
@@ -177,13 +185,13 @@ const handleAssign = async (classId: string) => {
                           <input type="checkbox" checked={selectedCategories.includes(cat)} onChange={() => handleCheckboxChange(cat, selectedCategories, setSelectedCategories)} className="peer appearance-none w-5 h-5 border border-white/20 rounded-md checked:bg-sci-blue transition-all" />
                           <Check className="absolute text-white opacity-0 peer-checked:opacity-100 transition-opacity left-0.5" size={16} />
                         </div>
-                        <span className="text-gray-300 group-hover:text-white transition-colors text-xs font-black">{cat}</span>
+                        <span className="text-gray-300 group-hover:text-white transition-colors text-sm">{cat}</span>
                       </label>
                     ))}
                   </div>
                 </div>
                 <div className="flex-1">
-                  <label className="text-gray-400 text-[10px] font-black mb-4 block uppercase tracking-widest">유형</label>
+                  <label className="text-gray-400 text-xs font-black mb-4 block uppercase tracking-widest">유형</label>
                   <div className="flex flex-col gap-3">
                     {types.map((type) => (
                       <label key={type} className="flex items-center gap-3 cursor-pointer group">
@@ -191,7 +199,7 @@ const handleAssign = async (classId: string) => {
                           <input type="checkbox" checked={selectedTypes.includes(type)} onChange={() => handleCheckboxChange(type, selectedTypes, setSelectedTypes)} className="peer appearance-none w-5 h-5 border border-white/20 rounded-md checked:bg-sci-blue transition-all" />
                           <Check className="absolute text-white opacity-0 peer-checked:opacity-100 transition-opacity left-0.5" size={16} />
                         </div>
-                        <span className="text-gray-300 group-hover:text-white transition-colors text-xs font-black">{type}</span>
+                        <span className="text-gray-300 group-hover:text-white transition-colors text-sm">{type}</span>
                       </label>
                     ))}
                   </div>
@@ -213,7 +221,9 @@ const handleAssign = async (classId: string) => {
             const unitPathText = parentUnit ? `${parentUnit.title} > ${currentUnit?.title}` : currentUnit?.title || '미지정 단원';
 
             return (
-              <div key={item.id} className="flex flex-col md:flex-row bg-white border border-gray-100 rounded-[40px] overflow-hidden shadow-sm hover:shadow-xl transition-all group items-stretch min-h-[260px]">
+              <div key={item.id}
+              onClick={() => handleProgramClick(item.path_url)}
+              className="flex flex-col md:flex-row bg-white border border-gray-100 rounded-[40px] overflow-hidden shadow-sm hover:shadow-xl transition-all group items-stretch min-h-[260px]">
                 <div className="w-full md:w-[320px] bg-[#F3F4F6] relative overflow-hidden shrink-0">
                   {item.thumbnail_url ? (
                     <img src={item.thumbnail_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -234,12 +244,19 @@ const handleAssign = async (classId: string) => {
 
                   <div className="flex gap-4">
                     <button 
-                      onClick={() => { setSelectedProgram(item); setIsModalOpen(true); }}
+                      onClick={(e) => { 
+                        e.stopPropagation(); 
+                        setSelectedProgram(item); 
+                        setIsModalOpen(true); 
+                      }}
                       className="flex items-center gap-2 bg-[#000] hover:bg-sci-blue text-white px-8 py-4 rounded-[20px] font-black text-xs transition-all shadow-lg active:scale-95 tracking-widest"
                     >
                       <Users size={16} /> 우리 반에 배정하기
                     </button>
-                    <button className="flex items-center gap-2 border-2 border-gray-100 text-gray-400 px-8 py-4 rounded-[20px] font-black text-xs hover:bg-gray-50 hover:text-black hover:border-black transition-all active:scale-95 tracking-widest">
+                    <button 
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex items-center gap-2 border-2 border-gray-100 text-gray-400 px-8 py-4 rounded-[20px] font-black text-xs hover:bg-gray-50 hover:text-black hover:border-black transition-all active:scale-95 tracking-widest"
+                    >
                       <BookOpen size={16} /> 가이드 보기
                     </button>
                   </div>

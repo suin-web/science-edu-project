@@ -22,6 +22,7 @@ const ElectricalMain = () => {
   const [electrons, setElectrons] = useState<Electron[]>([]);
   const [showSolarCrossSection, setShowSolarCrossSection] = useState(false);
   const [viewOverallFlow, setViewOverallFlow] = useState(false);
+  const [showGuide, setShowGuide] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const currentExample = examples[currentExampleIdx];
@@ -128,10 +129,76 @@ const ElectricalMain = () => {
 
   return (
     <div className="flex flex-col xl:flex-row min-h-screen bg-slate-100 p-6 pt-12 gap-6 font-sans select-none">
-      
+      {/* ▼▼▼ [NEW] 추가할 부분: 시뮬레이션 가이드 모달 ▼▼▼ */}
+      {showGuide && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl p-8 md:p-10 max-w-2xl w-full shadow-2xl relative animate-fade-in-up">
+            
+            {/* 헤더 */}
+            <div className="text-center mb-8">
+              <span className="inline-block px-4 py-1.5 bg-blue-50 text-blue-600 font-bold text-xs rounded-full tracking-widest mb-3 uppercase">USER GUIDE</span>
+              <h2 className="text-3xl font-black text-slate-800">전자 시뮬레이션 가이드</h2>
+            </div>
+            
+            {/* 내용 (스텝 1, 2, 3) */}
+            <div className="space-y-6">
+              {/* Step 1 */}
+              <div className="flex gap-4">
+                <div className="w-8 h-8 shrink-0 rounded-full bg-orange-100 text-orange-500 font-bold flex items-center justify-center text-lg mt-0.5">1</div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-800 mb-1">관찰하고자 하는 사물 선택</h3>
+                  <p className="text-slate-600 text-sm leading-relaxed">태양 전지판, USB 메모리, LED 회로 중 전자의 모습을 관찰하고자 하는 사물을 선택하세요.</p>
+                </div>
+              </div>
+              
+              {/* Step 2 */}
+              <div className="flex gap-4">
+                <div className="w-8 h-8 shrink-0 rounded-full bg-blue-100 text-blue-500 font-bold flex items-center justify-center text-lg mt-0.5">2</div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-800 mb-1">전자 현미경을 이용한 관찰</h3>
+                  <p className="text-slate-600 text-sm leading-relaxed">마우스를 물체의 각 부분에 올려서 도체, 부도체, 반도체에서의 전자를 비교해보세요.</p>
+                  <p className="text-slate-400 text-xs mt-1 font-medium">(물체 바로 아래의 버튼으로 에너지 유무에 따른 전자 모습도 비교해보세요.)</p>
+                </div>
+              </div>
+              
+              {/* Step 3 */}
+              <div className="flex gap-4">
+                <div className="w-8 h-8 shrink-0 rounded-full bg-green-100 text-green-500 font-bold flex items-center justify-center text-lg mt-0.5">3</div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-800 mb-1">물체 속 전자 이동 관찰</h3>
+                  <p className="text-slate-600 text-sm leading-relaxed">전자 현미경 뷰 아래의 전체적인 전자 흐름 보기 버튼을 눌러 물체에서 전자가 이동하는 모습을 관찰해보세요.</p>
+                  <p className="text-slate-400 text-xs mt-1 font-medium">(물체 바로 아래의 버튼으로 에너지 유무에 따른 전자 모습도 비교해보세요.)</p>
+                </div>
+              </div>
+            </div>
+
+            {/* 시작 버튼 */}
+            <div className="mt-10 flex justify-center">
+              <button 
+                onClick={() => setShowGuide(false)}
+                className="bg-slate-900 text-white font-bold py-4 px-16 rounded-2xl text-lg shadow-lg hover:bg-slate-800 transition-all hover:scale-105"
+              >
+                시뮬레이션 시작하기
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
       {/* === 왼쪽 패널 === */}
       <div className="w-full xl:w-1/2 bg-white rounded-3xl p-6 shadow-xl border-2 border-slate-200 flex flex-col min-h-[500px]">
-        <h2 className="text-2xl font-black text-slate-800 mb-4 flex items-center gap-2">🔍 도체, 부도체, 반도체에서의 전자 관찰</h2>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">도체, 반도체, 부도체에서의 전자 관찰</h2>
+          <button 
+            onClick={() => setShowGuide(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border-2 border-slate-200 rounded-2xl text-slate-600 font-bold text-sm hover:bg-slate-50 transition-colors shadow-sm"
+            title="가이드 보기"
+          >
+            <span className="w-4 h-4 flex items-center justify-center border-2 border-slate-500 text-slate-500 rounded-full text-[10px] font-black">?</span>
+            도움말
+          </button>
+        </div>
         
         <div className="flex gap-2 mb-6 bg-slate-100 p-1 rounded-xl overflow-x-auto">
           {examples.map((ex, idx) => (
@@ -183,7 +250,7 @@ const ElectricalMain = () => {
                   </div>
                   <button onClick={() => setShowSolarCrossSection(true)}
                     className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-blue-700 transition-transform transform hover:scale-105 animate-bounce z-10">
-                    🔍 태양 전지판 단면 확대하기
+                    태양 전지판 단면 확대하기
                   </button>
                 </div>
               ) : (
@@ -238,7 +305,7 @@ const ElectricalMain = () => {
                   {isEnergyOn && <div className="absolute top-2 right-[100px] text-5xl animate-spin-slow z-40 drop-shadow-lg pointer-events-none">☀️</div>}
                   <button onClick={() => {setShowSolarCrossSection(false); setViewOverallFlow(false); }}
                     className="absolute top-2 left-2 bg-white/90 text-slate-700 font-bold py-1.5 px-4 rounded-full shadow-sm hover:bg-white text-sm z-50">
-                    ⬅️ 전체 보기
+                    전체 보기
                   </button>
                 </div>
               )}

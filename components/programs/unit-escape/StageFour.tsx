@@ -35,26 +35,33 @@ export default function StageFour({ onSuccess, notify, message, isError, shake }
   const [index, setIndex] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  // 정답을 맞혔는지 확인하는 상태 추가
+  const [isCorrectlyAnswered, setIsCorrectlyAnswered] = useState(false);
 
   const current = missions[index];
 
   const handleChoice = (choice: string) => {
+    if (isCorrectlyAnswered) return; // 이미 정답을 맞혔으면 다른 버튼 클릭 방지
     setShowHint(false); // 다음 문제로 넘어가기 전 힌트 닫기
 
     if (choice === current.answer) {
-      notify(`[승인] 정확한 값을 입력했습니다.`);
-      
-      setTimeout(() => {
-        if (index < missions.length - 1) {
-          setIndex(index + 1);
-          notify(`다음 보정 작업을 시작합니다.`);
-        } else {
-          setIsFinished(true);
-          notify(`모든 시스템 보정이 완료되었습니다!`);
-        }
-      }, 1500);
+      setIsCorrectlyAnswered(true); // 정답 상태 활성화
+      notify(`[승인] 정확한 값을 입력했습니다. 아래 버튼을 눌러주세요.`);
     } else {
       notify(`[오류] 다시 생각해보세요`, true);
+    }
+  };
+
+  // 다음 문제로 넘어가는 함수 추가
+  const handleNextQuestion = () => {
+    if (index < missions.length - 1) {
+      setIndex(index + 1);
+      setIsCorrectlyAnswered(false); // 다음 문제로 넘어가면 정답 상태 초기화
+      notify(`다음 보정 작업을 시작합니다.`);
+    } else {
+      setIsFinished(true);
+      setIsCorrectlyAnswered(false);
+      notify(`모든 시스템 보정이 완료되었습니다!`);
     }
   };
 
@@ -73,59 +80,79 @@ export default function StageFour({ onSuccess, notify, message, isError, shake }
 
         {/* 선택지 버튼 */}
         <div className="grid grid-cols-2 gap-4">
-          {current.options.map((opt) => (
-            <button
-              key={opt}
-              onClick={() => handleChoice(opt)}
-              className="py-4 bg-slate-800 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-500 rounded-xl font-bold transition-all active:scale-95"
-            >
-              {opt}
-            </button>
-          ))}
+          {current.options.map((opt) => {
+            const isSelectedCorrect = isCorrectlyAnswered && opt === current.answer;
+            return (
+              <button
+                key={opt}
+                onClick={() => handleChoice(opt)}
+                disabled={isCorrectlyAnswered} // 정답을 맞춘 후에는 버튼 비활성화
+                className={`py-4 border rounded-xl font-bold transition-all ${
+                  isSelectedCorrect 
+                    ? 'bg-emerald-600 border-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.5)]' // 정답인 버튼 효과
+                    : 'bg-slate-800 border-slate-700 hover:border-blue-500 text-slate-300 hover:bg-blue-900/40' // 기본 버튼 효과
+                } ${isCorrectlyAnswered && !isSelectedCorrect ? 'opacity-40 cursor-not-allowed' : 'active:scale-95'}`}
+              >
+                {opt}
+              </button>
+            )
+          })}
         </div>
       </div>
 
       {/* 추가 지식 노트 (2번 문제 전용) */}
       {current.note && !showHint && (
-        <div className="mt-4 p-4 bg-blue-900/20 border border-blue-500/30 rounded-xl text-blue-300 text-sm leading-relaxed animate-fade-in whitespace-pre-wrap"> {/* <- 여기에 추가 */}
+        <div className="mt-4 p-4 bg-blue-900/20 border border-blue-500/30 rounded-xl text-blue-300 text-sm leading-relaxed animate-fade-in whitespace-pre-wrap">
           {current.note}
         </div>
       )}
 
-      {/* 힌트 및 제어 영역 */}
-      <div className="mt-6 flex flex-col gap-4">
-        <div className="flex gap-2">
-          <button 
-            onClick={() => setShowHint(!showHint)}
-            className="flex-1 py-3 bg-slate-800 text-slate-400 rounded-xl text-sm font-bold hover:text-white transition-colors border border-slate-700"
-          >
-            {showHint ? "힌트 닫기" : "도움말(Hint) 보기"}
-          </button>
-        </div>
-
-        {showHint && (
-          <div className="p-4 bg-yellow-900/20 border border-yellow-600/50 rounded-xl text-yellow-200 text-sm whitespace-pre-wrap animate-fade-in">
-            {current.hint}
+      {/* 힌트 및 제어 영역 (정답을 맞춘 상태에서는 숨김) */}
+      {!isCorrectlyAnswered && (
+        <div className="mt-6 flex flex-col gap-4">
+          <div className="flex gap-2">
+            <button 
+              onClick={() => setShowHint(!showHint)}
+              className="flex-1 py-3 bg-slate-800 text-slate-400 rounded-xl text-s font-bold hover:text-white transition-colors border border-slate-700"
+            >
+              {showHint ? "힌트 닫기" : "도움말(Hint) 보기"}
+            </button>
           </div>
-        )}
 
-        {/* 시스템 알림 창 */}
-        <div className={`p-4 border-l-4 text-base min-h-[60px] flex items-center transition-all whitespace-pre-wrap ${
-          isError ? 'bg-red-900/30 border-red-500 text-red-200' : 'bg-blue-900/20 border-blue-500 text-blue-200'
-        } ${shake ? 'animate-bounce' : ''}`}>
-          {`> ${message}`}
+          {showHint && (
+            <div className="p-4 bg-yellow-900/20 border border-yellow-600/50 rounded-xl text-yellow-200 text-sm whitespace-pre-wrap animate-fade-in">
+              {current.hint}
+            </div>
+          )}
         </div>
+      )}
 
-        {/* 탈출 버튼 (모든 문제 완료 시) */}
-        {isFinished && (
-          <button 
-            onClick={onSuccess}
-            className="py-5 bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white rounded-2xl font-black text-2xl animate-pulse shadow-2xl transition-all transform hover:scale-105"
-          >
-            연구소 정상화 →
-          </button>
-        )}
+      {/* 시스템 알림 창 */}
+      <div className={`mt-4 p-4 border-l-4 text-base min-h-[60px] flex items-center transition-all whitespace-pre-wrap ${
+        isError ? 'bg-red-900/30 border-red-500 text-red-200' : 'bg-blue-900/20 border-blue-500 text-blue-200'
+      } ${shake ? 'animate-bounce' : ''}`}>
+        {`> ${message}`}
       </div>
+
+      {/* 정답을 맞혔을 때 나타나는 다음 문제 버튼 */}
+      {isCorrectlyAnswered && !isFinished && (
+        <button 
+          onClick={handleNextQuestion}
+          className="mt-6 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xl shadow-lg shadow-emerald-900/50 transition-all border border-emerald-400"
+        >
+          {index < missions.length - 1 ? "다음 문제로 넘어가기 →" : "모든 보정 완료하기 →"}
+        </button>
+      )}
+
+      {/* 탈출 버튼 (모든 문제 완료 시) */}
+      {isFinished && (
+        <button 
+          onClick={onSuccess}
+          className="mt-6 py-5 bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white rounded-2xl font-black text-2xl animate-pulse shadow-2xl transition-all transform hover:scale-105"
+        >
+          연구소 정상화 →
+        </button>
+      )}
     </div>
   );
 }

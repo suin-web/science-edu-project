@@ -3,7 +3,7 @@
 
 
 import React, { useState, useEffect, useMemo } from 'react';
-
+import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 
 import { RotateCcw, Search, Check } from 'lucide-react';
@@ -21,14 +21,10 @@ type Unit = Database['public']['Tables']['units']['Row'];
 
 
 export default function StudentProgramSearchPage() {
-
+  const router = useRouter();
   const [allPrograms, setAllPrograms] = useState<Program[]>([]);
-
   const [units, setUnits] = useState<Unit[]>([]);
-
   const [loading, setLoading] = useState(true);
-
-
 
   const [searchKeyword, setSearchKeyword] = useState('');
 
@@ -161,6 +157,13 @@ export default function StudentProgramSearchPage() {
   };
 
 
+const handleProgramClick = (pathUrl: string | null) => {
+    if (pathUrl) {
+      router.push(pathUrl);
+    } else {
+      alert('아직 준비 중인 프로그램입니다.');
+    }
+  };
 
   const categories = ['물리', '화학', '생물', '지구과학', '기타'];
 
@@ -370,7 +373,9 @@ export default function StudentProgramSearchPage() {
 
             return (
 
-              <div key={item.id} className="flex flex-col md:flex-row bg-white border border-gray-100 rounded-[40px] overflow-hidden shadow-sm hover:shadow-xl transition-all group cursor-pointer items-stretch min-h-[240px]">
+              <div key={item.id}
+              onClick={() => handleProgramClick(item.path_url)}
+              className="flex flex-col md:flex-row bg-white border border-gray-100 rounded-[40px] overflow-hidden shadow-sm hover:shadow-xl transition-all group cursor-pointer items-stretch min-h-[240px]">
 
                 <div className="w-full md:w-[320px] bg-[#F3F4F6] relative overflow-hidden shrink-0">
 
