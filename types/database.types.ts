@@ -56,6 +56,38 @@ export type Database = {
           },
         ]
       }
+      activity_topics: {
+        Row: {
+          classroom_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          title: string | null
+        }
+        Insert: {
+          classroom_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          title?: string | null
+        }
+        Update: {
+          classroom_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_topics_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       badges: {
         Row: {
           description: string | null
@@ -84,8 +116,10 @@ export type Database = {
           created_at: string
           id: string
           image_urls: string[] | null
+          is_pinned: boolean | null
           student_id: string
           title: string
+          topic_id: string | null
         }
         Insert: {
           classroom_id: string
@@ -93,8 +127,10 @@ export type Database = {
           created_at?: string
           id?: string
           image_urls?: string[] | null
+          is_pinned?: boolean | null
           student_id: string
           title: string
+          topic_id?: string | null
         }
         Update: {
           classroom_id?: string
@@ -102,8 +138,10 @@ export type Database = {
           created_at?: string
           id?: string
           image_urls?: string[] | null
+          is_pinned?: boolean | null
           student_id?: string
           title?: string
+          topic_id?: string | null
         }
         Relationships: [
           {
@@ -120,28 +158,41 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "class_activities_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "activity_topics"
+            referencedColumns: ["id"]
+          },
         ]
       }
       class_notices: {
         Row: {
+          category: string | null
           classroom_id: string | null
           content: string | null
           created_at: string | null
           id: string
+          teacher_id: string | null
           title: string | null
         }
         Insert: {
+          category?: string | null
           classroom_id?: string | null
           content?: string | null
           created_at?: string | null
           id?: string
+          teacher_id?: string | null
           title?: string | null
         }
         Update: {
+          category?: string | null
           classroom_id?: string | null
           content?: string | null
           created_at?: string | null
           id?: string
+          teacher_id?: string | null
           title?: string | null
         }
         Relationships: [
@@ -176,6 +227,13 @@ export type Database = {
             columns: ["classroom_id"]
             isOneToOne: false
             referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_class_programs_program"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
             referencedColumns: ["id"]
           },
         ]
@@ -290,6 +348,51 @@ export type Database = {
           {
             foreignKeyName: "classrooms_teacher_id_fkey"
             columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hall_of_fame: {
+        Row: {
+          award_name: string
+          classroom_id: string
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          student_id: string
+          student_name: string
+        }
+        Insert: {
+          award_name: string
+          classroom_id: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          student_id: string
+          student_name: string
+        }
+        Update: {
+          award_name?: string
+          classroom_id?: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          student_id?: string
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hall_of_fame_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hall_of_fame_student_id_fkey"
+            columns: ["student_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -492,7 +595,7 @@ export type Database = {
       }
       programs: {
         Row: {
-          category: string | null
+          category: string[] | null
           created_at: string | null
           description: string | null
           id: string
@@ -501,11 +604,11 @@ export type Database = {
           subject: string | null
           thumbnail_url: string | null
           title: string
-          type: string | null
+          type: string[] | null
           unit_id: string | null
         }
         Insert: {
-          category?: string | null
+          category?: string[] | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -514,11 +617,11 @@ export type Database = {
           subject?: string | null
           thumbnail_url?: string | null
           title: string
-          type?: string | null
+          type?: string[] | null
           unit_id?: string | null
         }
         Update: {
-          category?: string | null
+          category?: string[] | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -527,7 +630,7 @@ export type Database = {
           subject?: string | null
           thumbnail_url?: string | null
           title?: string
-          type?: string | null
+          type?: string[] | null
           unit_id?: string | null
         }
         Relationships: [
@@ -639,6 +742,10 @@ export type Database = {
         Returns: {
           avg_progress: number
         }[]
+      }
+      toggle_activity_pin: {
+        Args: { new_status: boolean; target_id: string }
+        Returns: undefined
       }
     }
     Enums: {

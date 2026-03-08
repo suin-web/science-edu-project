@@ -12,9 +12,18 @@ interface LabTableProps {
   activeSubstrate: Substrate | null;
   setActiveSubstrate: (s: Substrate | null) => void;
   isReacted: boolean;
+  onSpecificityError: () => void; // ✅ 부모로부터 에러 처리 함수 수신
 }
 
-const LabTable = ({ focusedSubstrateId, setFocusedSubstrateId, onSubstrateClick, activeSubstrate, setActiveSubstrate, isReacted }: LabTableProps) => {
+const LabTable = ({ 
+  focusedSubstrateId, 
+  setFocusedSubstrateId, 
+  onSubstrateClick, 
+  activeSubstrate, 
+  setActiveSubstrate, 
+  isReacted,
+  onSpecificityError 
+}: LabTableProps) => {
   const [particles, setParticles] = useState<Substrate[]>([]);
   const [floatingEnzymes, setFloatingEnzymes] = useState<FloatingEnzyme[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -27,11 +36,48 @@ const LabTable = ({ focusedSubstrateId, setFocusedSubstrateId, onSubstrateClick,
       focusTimeoutRef.current = setTimeout(() => {
         setFocusedSubstrateId(null);
         setActiveSubstrate(null);
-      }, 2000);
+      }, 3000); // 넉넉하게 3초로 조정
     }
   }, [isReacted, setFocusedSubstrateId, setActiveSubstrate]);
 
-  // 초기 12개 반응물 생성
+  // ✅ 결합 로직 통합 (기질 특이성 검증 포함)
+  const checkBinding = (enzyme: any, point: { x: number, y: number }) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return false;
+    
+    const dropX = ((point.x - rect.left) / rect.width) * 100;
+    const dropY = ((point.y - rect.top) / rect.height) * 100;
+    
+    // 1. 드롭 위치 근처에 있는 '아무' 반응물을 먼저 찾습니다.
+    const nearestTarget = particles.find(p => 
+      p.status === 'reactant' && 
+      !p.boundEnzyme && 
+      Math.abs(p.x - dropX) < 15 && 
+      Math.abs(p.y - dropY) < 15
+    );
+
+    if (nearestTarget) {
+      // 2. 기질 특이성 체크 (핵심 로직)
+      // 여기서 enzyme.shape와 p.type을 비교합니다.
+      const isCompatible = enzyme.shape === nearestTarget.type;
+
+      if (isCompatible) {
+        // ✅ 결합 성공
+        setParticles(prev => prev.map(p => p.id === nearestTarget.id ? { ...p, boundEnzyme: enzyme } : p));
+        setActiveSubstrate({ ...nearestTarget, boundEnzyme: enzyme });
+        setFocusedSubstrateId(nearestTarget.id);
+        resetFocusTimer();
+        return true;
+      } else {
+        // ❌ 기질 특이성 불일치: 에러 메시지 호출
+        onSpecificityError();
+        return false;
+      }
+    }
+    return false;
+  };
+
+  // 초기 반응물 생성 로직 (기존 유지)
   useEffect(() => {
     const types: ('square' | 'star' | 'triangle')[] = ['square', 'star', 'triangle'];
     const initial = Array.from({ length: 12 }).map((_, i) => {
@@ -39,30 +85,24 @@ const LabTable = ({ focusedSubstrateId, setFocusedSubstrateId, onSubstrateClick,
       const prodImages = type === 'star' ? ['piece1', 'piece2', 'piece3'] : ['piece1', 'piece2'];
       return {
         id: `s-${i}`, type, status: 'reactant' as const,
-        x: 10 + Math.random() * 80, y: 10 + Math.random() * 50,
-        vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12,
+        x: 10 + Math.random() * 80, y: 10 + Math.random() * 60,
+        vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.15,
         boundEnzyme: null, image: `/images/programs/enzyme-simulation/substrate-${type}.png`,
         products: prodImages.map(p => `/images/programs/enzyme-simulation/product-${type}-${p}.png`)
       };
     });
     setParticles(initial);
-  }, []);
+  }, []); // 초기화 시 재생성
 
-  // 유영 애니메이션 루프
+  // 유영 애니메이션 루프 (기존 유지)
   useEffect(() => {
     const move = () => {
       setParticles(prev => prev.map(p => {
         if (p.id === focusedSubstrateId || p.boundEnzyme) return p;
         let nx = p.x + p.vx, ny = p.y + p.vy;
-        let nvx = (nx < 5 || nx > 92) ? p.vx * -1 : p.vx;
-        let nvy = (ny < 5 || ny > 75) ? p.vy * -1 : p.vy;
+        let nvx = (nx < 5 || nx > 95) ? p.vx * -1 : p.vx;
+        let nvy = (ny < 5 || ny > 85) ? p.vy * -1 : p.vy;
         return { ...p, x: nx, y: ny, vx: nvx, vy: nvy };
-      }));
-      setFloatingEnzymes(prev => prev.map(e => {
-        let nx = e.x + e.vx, ny = e.y + e.vy;
-        let nvx = (nx < 5 || nx > 92) ? e.vx * -1 : e.vx;
-        let nvy = (ny < 5 || ny > 75) ? e.vy * -1 : e.vy;
-        return { ...e, x: nx, y: ny, vx: nvx, vy: nvy };
       }));
       animationRef.current = requestAnimationFrame(move);
     };
@@ -70,7 +110,7 @@ const LabTable = ({ focusedSubstrateId, setFocusedSubstrateId, onSubstrateClick,
     return () => { if (animationRef.current !== null) cancelAnimationFrame(animationRef.current); };
   }, [focusedSubstrateId]);
 
-  // 다중 생성물 쪼개기
+  // 반응 완료 시 쪼개기 로직 (기존 유지)
   useEffect(() => {
     if (isReacted && activeSubstrate) {
       if (focusTimeoutRef.current) clearTimeout(focusTimeoutRef.current);
@@ -79,74 +119,84 @@ const LabTable = ({ focusedSubstrateId, setFocusedSubstrateId, onSubstrateClick,
         const others = prev.filter(p => p.id !== activeSubstrate.id);
         const newProducts = activeSubstrate.products.map((img, i) => ({
           id: `p-${Date.now()}-${i}`, type: activeSubstrate.type, status: 'product' as const,
-          image: img, x: activeSubstrate.x + (i * 2), y: activeSubstrate.y + (i * 2),
-          vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+          image: img, x: activeSubstrate.x + (i * 4), y: activeSubstrate.y + (i * 4),
+          vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5,
           boundEnzyme: null, products: []
         }));
         return [...others, ...newProducts];
       });
+      // 효소는 다시 자유 상태가 됨
       if (enzyme) {
-        setFloatingEnzymes(prev => [...prev, { ...enzyme, instanceId: `fe-${Date.now()}`, x: activeSubstrate.x, y: activeSubstrate.y, vx: 0.15, vy: 0.15 }]);
+        setFloatingEnzymes(prev => [...prev, { ...enzyme, instanceId: `fe-${Date.now()}`, x: activeSubstrate.x, y: activeSubstrate.y, vx: 0.2, vy: 0.2 }]);
       }
     }
   }, [isReacted]);
 
-  const checkBinding = (enzyme: any, point: { x: number, y: number }) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return false;
-    const dropX = ((point.x - rect.left) / rect.width) * 100;
-    const dropY = ((point.y - rect.top) / rect.height) * 100;
-    
-    // ✅ 결합 인식 범위(히트박스)를 12에서 15로 넓혀서 결합이 잘 되도록 수정
-    const target = particles.find(p => p.status === 'reactant' && !p.boundEnzyme && p.type === enzyme.shape && Math.abs(p.x - dropX) < 15 && Math.abs(p.y - dropY) < 15);
-    
-    if (target) {
-      setParticles(prev => prev.map(p => p.id === target.id ? { ...p, boundEnzyme: enzyme } : p));
-      setActiveSubstrate({ ...target, boundEnzyme: enzyme });
-      setFocusedSubstrateId(target.id);
-      resetFocusTimer();
-      return true;
-    }
-    return false;
-  };
-
   return (
-    <div ref={containerRef} className="relative w-full h-full bg-white overflow-hidden select-none">
-      <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase">Molecular Environment</div>
+    <div ref={containerRef} className="relative w-full h-full bg-slate-50 overflow-hidden select-none">
+      <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">Molecular Environment</div>
 
+      {/* 반응물 및 생성물 렌더링 */}
       {particles.map((p) => (
-        <motion.div key={p.id} style={{ left: `${p.x}%`, top: `${p.y}%`, width: 34, height: 34 }}
-          className={`absolute flex items-center justify-center cursor-pointer ${focusedSubstrateId === p.id ? 'z-20 ring-2 ring-blue-300 rounded-lg' : 'z-10'}`}
-          onClick={() => { if (p.status === 'reactant') { setFocusedSubstrateId(p.id); setActiveSubstrate(p); onSubstrateClick(); resetFocusTimer(); } }}>
-          <div className="relative w-full h-full flex items-center justify-center overflow-visible">
-            <Image src={p.image} alt="S" fill className="object-contain" draggable={false} />
+        <motion.div 
+          key={p.id} 
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: 40, height: 40 }}
+          initial={false}
+          animate={{ x: "-50%", y: "-50%" }}
+          className={`absolute flex items-center justify-center cursor-pointer ${focusedSubstrateId === p.id ? 'z-20' : 'z-10'}`}
+          onClick={() => { 
+            if (p.status === 'reactant') { 
+              setFocusedSubstrateId(p.id); 
+              setActiveSubstrate(p); 
+              onSubstrateClick(); 
+              resetFocusTimer(); 
+            } 
+          }}
+        >
+          {/* 포커스 링 효과 */}
+          {focusedSubstrateId === p.id && (
+            <motion.div layoutId="focusRing" className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-50" />
+          )}
+          
+          <div className="relative w-full h-full flex items-center justify-center">
+            <Image src={p.image} alt="S" fill className="object-contain drop-shadow-sm" draggable={false} />
             {p.boundEnzyme && (
-              <div className="absolute flex items-center justify-center" style={{ width: 60, height: 60, transform: 'translateY(1%)' }}>
-                 <Image src={p.boundEnzyme.image} alt="E" width={60} height={60} className="object-contain" draggable={false} />
-              </div>
+              <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                className="absolute flex items-center justify-center" style={{ width: 70, height: 70 }}>
+                 <Image src={p.boundEnzyme.image} alt="E" fill className="object-contain" draggable={false} />
+              </motion.div>
             )}
           </div>
         </motion.div>
       ))}
 
+      {/* 유영하는 효소 (반응 후 방출된 효소들) */}
       {floatingEnzymes.map((fe) => (
-        <motion.div key={fe.instanceId} drag dragSnapToOrigin style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: 60, height: 60 }}
+        <motion.div key={fe.instanceId} drag dragSnapToOrigin style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: 65, height: 65 }}
           className="absolute z-30 cursor-grab active:cursor-grabbing"
-          onDragEnd={(_, info) => { if (checkBinding(fe, info.point)) setFloatingEnzymes(prev => prev.filter(e => e.instanceId !== fe.instanceId)); }}>
-          <Image src={fe.image} alt="FE" fill className="object-contain" draggable={false} />
+          onDragEnd={(_, info) => { 
+            if (checkBinding(fe, info.point)) {
+              setFloatingEnzymes(prev => prev.filter(e => e.instanceId !== fe.instanceId));
+            } 
+          }}>
+          <Image src={fe.image} alt="FE" fill className="object-contain filter drop-shadow-md" draggable={false} />
         </motion.div>
       ))}
 
-      <div className="absolute bottom-0 w-full h-24 bg-gray-50/80 border-t border-gray-100 flex justify-center gap-10 items-center z-40">
+      {/* 하단 효소 저장소 (인벤토리) */}
+      <div className="absolute bottom-0 w-full h-24 bg-white/60 backdrop-blur-md border-t border-slate-200 flex justify-center gap-12 items-center z-40">
         {[
-          { id: 'e-sq', shape: 'square', name: '사각형 효소', image: '/images/programs/enzyme-simulation/enzyme-square.png', reduction: 0.35 },
-          { id: 'e-st', shape: 'star', name: '별 효소', image: '/images/programs/enzyme-simulation/enzyme-star.png', reduction: 0.35 },
-          { id: 'e-tr', shape: 'triangle', name: '삼각형 효소', image: '/images/programs/enzyme-simulation/enzyme-triangle.png', reduction: 0.35 }
+          { id: 'e-sq', shape: 'square', name: '아밀레이스', image: '/images/programs/enzyme-simulation/enzyme-square.png' },
+          { id: 'e-st', shape: 'star', name: '카탈레이스', image: '/images/programs/enzyme-simulation/enzyme-star.png' },
+          { id: 'e-tr', shape: 'triangle', name: '펩신', image: '/images/programs/enzyme-simulation/enzyme-triangle.png' }
         ].map((e) => (
-          <motion.div key={e.id} drag dragSnapToOrigin className="w-16 h-16 relative cursor-grab active:cursor-grabbing flex items-center justify-center"
-            onDragEnd={(_, info) => checkBinding(e as any, info.point)}>
-            <Image src={e.image} alt={e.name} width={60} height={60} className="object-contain" draggable={false} />
-          </motion.div>
+          <div key={e.id} className="group relative flex flex-col items-center">
+            <motion.div drag dragSnapToOrigin className="w-16 h-16 relative cursor-grab active:cursor-grabbing flex items-center justify-center z-50"
+              onDragEnd={(_, info) => checkBinding(e as any, info.point)}>
+              <Image src={e.image} alt={e.name} fill className="object-contain group-hover:scale-110 transition-transform" draggable={false} />
+            </motion.div>
+            <span className="absolute -bottom-2 text-[9px] font-bold text-slate-400 group-hover:text-blue-500 transition-colors uppercase tracking-tighter">{e.name}</span>
+          </div>
         ))}
       </div>
     </div>
