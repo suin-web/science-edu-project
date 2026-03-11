@@ -98,15 +98,15 @@ export default function TeacherNoticeEdit() {
             <Send size={28} className="text-sci-blue" /> 공지사항 수정
           </h2>
           
-          <form onSubmit={handleSubmit} className="space-y-8">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-8">
             {/* 학급 선택 드롭다운 추가 */}
-            <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">대상 학급 변경</label>
+            <div className="flex flex-col">
+              <label className="text-sm font-black text-gray-400 uppercase ml-1 mb-3">대상 학급 변경</label>
               <div className="relative">
                 <select 
                   value={formData.classroom_id}
                   onChange={e => setFormData({...formData, classroom_id: e.target.value})}
-                  className="w-full p-5 bg-white rounded-[25px] font-black text-sm outline-none appearance-none border border-gray-100 focus:ring-4 focus:ring-black/5 transition-all cursor-pointer text-black"
+                  className="w-full p-5 bg-white rounded-[15px] font-black text-sm outline-none appearance-none border border-gray-100 focus:ring-2 focus:ring-black/5 transition-all cursor-pointer text-black"
                 >
                   {myClasses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
@@ -127,8 +127,8 @@ export default function TeacherNoticeEdit() {
               </label>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">제목</label>
+            <div className="flex flex-col">
+              <label className="text-sm font-black text-gray-400 uppercase ml-1 mb-2">제목</label>
               <input 
                 type="text" required
                 value={formData.title}
@@ -137,12 +137,12 @@ export default function TeacherNoticeEdit() {
               />
             </div>
             
-            <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest ml-1">내용</label>
+            <div className="flex flex-col">
+              <label className="text-sm font-black text-gray-400 uppercase ml-1 mb-2">내용</label>
               <textarea 
                 rows={8} required
                 value={formData.content}
-                className="w-full p-8 bg-white rounded-[35px] border-none outline-none font-bold text-base focus:ring-4 focus:ring-black/5 shadow-inner leading-relaxed text-black"
+                className="w-full p-8 bg-white rounded-[15px] border-none outline-none font-bold text-base focus:ring-2 focus:ring-black/5 shadow-inner leading-relaxed text-black"
                 onChange={e => setFormData({...formData, content: e.target.value})}
               />
             </div>

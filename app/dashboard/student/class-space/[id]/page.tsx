@@ -13,12 +13,31 @@ export default function StudentClassDetail() {
   const [userName, setUserName] = useState('');
   const [assignedPrograms, setAssignedPrograms] = useState<any[]>([]);
   const [hallOfFameList, setHallOfFameList] = useState<any[]>([]); 
+  
+  // 👇 [추가] 새 공지사항 여부 상태
+  const [hasNewNotice, setHasNewNotice] = useState(false);
 
   useEffect(() => {
     fetchClassInfo();
     fetchAssignedPrograms();
     fetchHallOfFame();
+    checkNewNotices(); // 👇 [추가] 새 공지 확인 함수 실행
   }, [id]);
+
+  // 👇 [추가] 최근 일주일 내 새 공지사항이 있는지 확인하는 함수
+  const checkNewNotices = async () => {
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7); // 7일 이내 공지를 '새 공지'로 판별
+    
+    const { data } = await supabase
+      .from('class_notices') // (💡 혹시 테이블 이름이 다르면 여기를 수정해줘!)
+      .select('id')
+      .eq('classroom_id', id)
+      .gte('created_at', weekAgo.toISOString())
+      .limit(1);
+      
+    if (data && data.length > 0) setHasNewNotice(true);
+  };
 
   const fetchClassInfo = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -41,9 +60,13 @@ export default function StudentClassDetail() {
         assigned_at,
         programs (
           id,
-          title
+          title,
+          thumbnail_url,
+          subject,
+          description,
+          path_url
         )
-      `)
+      `) // 👈 [수정] 썸네일, 설명, 경로 등 필요한 정보 싹 다 가져오기!
       .eq('classroom_id', id)
       .order('assigned_at', { ascending: false });
     
@@ -147,8 +170,14 @@ export default function StudentClassDetail() {
             <div 
               key={menu.title}
               onClick={() => router.push(menu.path.startsWith('/') ? menu.path : `/dashboard/student/class-space/${id}/${menu.path}`)}
-              className="bg-white p-9 rounded-[45px] shadow-sm border border-gray-100 cursor-pointer hover:border-black hover:shadow-md transition-all group"
+              // 👇 [수정] 맨 뒤에 `relative`를 추가해야 빨간 점 위치가 예쁘게 잡혀!
+              className="bg-white p-9 rounded-[45px] shadow-sm border border-gray-100 cursor-pointer hover:border-black hover:shadow-md transition-all group relative"
             >
+              {/* 👇 [추가] '학급 공지' 메뉴이면서 새 공지가 있을 때 깜빡이는 빨간 점 띄우기 */}
+              {menu.title === '학급 공지' && hasNewNotice && (
+                <div className="absolute top-8 right-8 w-4 h-4 bg-red-500 rounded-full border-2 border-white shadow-md animate-pulse" />
+              )}
+              
               <div className={`w-16 h-16 ${menu.color} rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform`}>
                 {menu.icon}
               </div>
@@ -164,15 +193,33 @@ export default function StudentClassDetail() {
             <h3 className="text-xl font-black mb-6 flex items-center gap-2">
               <PlayCircle size={24} className="text-sci-blue" /> 이번 시간 학습 프로그램
             </h3>
-            <div className="space-y-4">
+            
+            <div className="grid grid-cols-1 gap-6 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
               {assignedPrograms.length > 0 ? assignedPrograms.map((prog) => (
                 <div 
                   key={prog.programs.id} 
-                  className="p-6 bg-gray-50 rounded-[30px] flex justify-between items-center group cursor-pointer hover:border-black transition-all font-black"
-                  onClick={() => router.push(`/programs/${prog.programs.id}`)}
+                  onClick={() => prog.programs.path_url ? router.push(prog.programs.path_url) : alert('아직 준비 중인 프로그램입니다.')}
+                  className="bg-white border border-gray-100 rounded-[35px] overflow-hidden shadow-sm hover:shadow-xl transition-all group cursor-pointer flex flex-col relative"
                 >
-                  <span className="font-black group-hover:text-sci-blue transition-colors text-base">{prog.programs?.title}</span>
-                  <PlayCircle className="text-gray-200 group-hover:text-black" size={24} />
+                  {/* 썸네일 이미지 영역 */}
+                  <div className="w-full h-36 bg-gray-100 relative overflow-hidden">
+                    {prog.programs.thumbnail_url ? (
+                      <img src={prog.programs.thumbnail_url} alt={prog.programs.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-300 bg-gray-50"><ImageIcon size={40} opacity={0.5} /></div>
+                    )}
+                  </div>
+                  
+                  {/* 텍스트 정보 영역 */}
+                  <div className="p-6 flex flex-col flex-1 bg-white relative z-0">
+                    <span className="text-sci-blue/70 font-black text-[10px] uppercase tracking-widest mb-2">
+                      {prog.programs.subject || '공통'}
+                    </span>
+                    <h4 className="text-xl font-black mb-2 text-gray-800 group-hover:text-sci-blue transition-colors line-clamp-1">{prog.programs.title}</h4>
+                    <p className="text-gray-500 text-sm font-bold leading-relaxed line-clamp-2">
+                      {prog.programs.description || '프로그램 설명이 없습니다.'}
+                    </p>
+                  </div>
                 </div>
               )) : <div className="py-12 text-center border-2 border-dashed border-gray-100 text-gray-300 rounded-[30px] font-black uppercase text-base">배정 프로그램 없음</div>}
             </div>

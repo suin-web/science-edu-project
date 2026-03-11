@@ -81,24 +81,24 @@ export default function TeacherNoticeWrite() {
       <div className="max-w-2xl mx-auto">
         <button 
           onClick={() => router.back()} 
-          className="flex items-center gap-2 text-gray-400 font-black hover:text-black mb-10 transition-all uppercase text-[10px] tracking-widest"
+          className="flex items-center gap-2 text-gray-400 font-black hover:text-black mb-5 transition-all uppercase text-sm tracking-widest"
         >
           <ArrowLeft size={16} /> 돌아가기
         </button>
 
         <div className="bg-gray-50 p-12 rounded-[45px] border border-gray-100 shadow-sm">
-          <h2 className="text-3xl font-black mb-10 italic uppercase tracking-tighter flex items-center gap-3">
+          <h2 className="text-3xl font-black mb-10 uppercase tracking-tighter flex items-center gap-3">
             <Send size={28} className="text-sci-blue" /> 공지사항 등록
           </h2>
           
-          <form onSubmit={handleSubmit} className="space-y-8">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black ml-1 uppercase text-gray-400 tracking-widest">학급 선택</label>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+            <div className="flex flex-col">
+              <label className="text-sm font-black ml-1 uppercase text-gray-400 tracking-widest mb-3">학급 선택</label>
               <div className="relative">
                 <select 
                   value={formData.classroom_id}
                   onChange={e => setFormData({...formData, classroom_id: e.target.value})}
-                  className="w-full p-5 bg-white rounded-[25px] font-black text-sm outline-none appearance-none border border-gray-100 focus:ring-4 focus:ring-black/5 transition-all cursor-pointer text-black"
+                  className="w-full p-5 bg-white rounded-[15px] font-black text-sm outline-none appearance-none border border-gray-100 focus:ring-2 focus:ring-black/5 transition-all cursor-pointer text-black"
                 >
                   {myClasses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
@@ -120,22 +120,22 @@ export default function TeacherNoticeWrite() {
               </label>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-black ml-1 uppercase text-gray-400 tracking-widest">Notice Title</label>
+            <div className="flex flex-col">
+              <label className="text-sm font-black ml-1 uppercase text-gray-400 tracking-widest mb-2">공지 제목</label>
               <input 
                 type="text" placeholder="제목을 입력하세요" required
                 value={formData.title}
-                className="w-full bg-transparent border-b-2 border-gray-200 p-2 outline-none font-black text-2xl focus:border-black transition-all placeholder:text-gray-200 text-black"
+                className="w-full bg-transparent border-b-2 border-gray-200 p-2 outline-none font-black text-2xl focus:border-black transition-all placeholder:text-gray-300 text-black"
                 onChange={e => setFormData({...formData, title: e.target.value})}
               />
             </div>
             
-            <div className="space-y-2">
-              <label className="text-[10px] font-black ml-1 uppercase text-gray-400 tracking-widest">Content</label>
+            <div className="flex flex-col">
+              <label className="text-sm font-black ml-1 uppercase text-gray-400 tracking-widest mb-3">공지 내용</label>
               <textarea 
-                placeholder="공지 내용을 상세히 작성하세요." rows={8} required
+                placeholder="공지 내용을 작성하세요." rows={8} required
                 value={formData.content}
-                className="w-full p-8 bg-white rounded-[35px] border-none outline-none font-bold text-base focus:ring-4 focus:ring-black/5 shadow-inner leading-relaxed text-black"
+                className="w-full p-5 bg-white rounded-[15px] border-none outline-none font-bold text-base focus:ring-2 focus:ring-black/5 placeholder:text-gray-300 shadow-inner leading-relaxed text-black"
                 onChange={e => setFormData({...formData, content: e.target.value})}
               />
             </div>
@@ -145,7 +145,7 @@ export default function TeacherNoticeWrite() {
               disabled={loading}
               className="w-full bg-black text-white py-6 rounded-[25px] font-black text-lg hover:bg-sci-blue transition-all active:scale-[0.98] disabled:bg-gray-200 uppercase tracking-tighter flex items-center justify-center gap-2 shadow-xl"
             >
-              {loading ? 'Publishing...' : 'Confirm & Post Notice'}
+              {loading ? '게시중...' : '공지사항 등록하기'}
             </button>
           </form>
         </div>

@@ -59,10 +59,10 @@ export default function TeacherClassDetail() {
     }
   };
 
-  const fetchAssignedPrograms = async () => {
+const fetchAssignedPrograms = async () => {
     const { data } = await supabase
       .from('class_programs')
-      .select(`assigned_at, programs (id, title)`)
+      .select(`assigned_at, programs (id, title, thumbnail_url, subject, description, path_url)`) 
       .eq('classroom_id', id)
       .order('assigned_at', { ascending: false });
     if (data) setAssignedPrograms(data);
@@ -137,7 +137,6 @@ export default function TeacherClassDetail() {
               </div>
             </div>
 
-            {/* 언니가 좋아했던 그 화이트 버튼 스타일! */}
             <button 
               onClick={() => router.push(`/dashboard/teacher/class-space/${id}/hall-of-fame`)}
               className="px-10 py-5 bg-white text-black rounded-3xl font-black text-base hover:bg-yellow-400 transition-all active:scale-95 shadow-lg uppercase"
@@ -154,11 +153,45 @@ export default function TeacherClassDetail() {
           <h3 className="text-xl font-black mb-6 flex items-center gap-2 text-black text-base">
             <PlayCircle size={24} className="text-blue-600" /> 학급 배정 학습 프로그램
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
             {assignedPrograms.length > 0 ? assignedPrograms.map((prog) => (
-              <div key={prog.programs.id} className="bg-white p-8 rounded-[40px] border border-gray-100 shadow-sm flex justify-between items-center group transition-all">
-                <span className="font-black text-black group-hover:text-blue-600 transition-colors text-base">{prog.programs?.title}</span>
-                <button onClick={() => unassignProgram(prog.programs.id)} className="text-gray-200 hover:text-red-500 transition-colors" title="배정 취소"><XCircle size={24} /></button>
+              // 👇 카드 전체를 클릭 가능하게 만들고 cursor-pointer 추가, onClick 이벤트 설정
+              <div 
+                key={prog.programs.id} 
+                onClick={() => prog.programs.path_url ? router.push(prog.programs.path_url) : alert('아직 준비 중인 프로그램입니다.')}
+                className="bg-white border border-gray-100 rounded-[35px] overflow-hidden shadow-sm hover:shadow-xl transition-all group cursor-pointer flex flex-col h-full relative"
+              >
+                {/* 우측 상단 배정 취소 버튼 (절대 위치로 띄움) */}
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    unassignProgram(prog.programs.id);
+                  }} 
+                  className="absolute top-4 right-4 z-10 p-2 bg-white/80 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors shadow-sm backdrop-blur-sm" 
+                  title="배정 취소"
+                >
+                  <XCircle size={24} />
+                </button>
+
+                {/* 썸네일 이미지 영역 */}
+                <div className="w-full h-40 bg-gray-100 relative overflow-hidden">
+                  {prog.programs.thumbnail_url ? (
+                    <img src={prog.programs.thumbnail_url} alt={prog.programs.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-300 bg-gray-50"><ImageIcon size={40} opacity={0.5} /></div>
+                  )}
+                </div>
+                
+                {/* 텍스트 정보 영역 */}
+                <div className="p-6 flex flex-col flex-1 bg-white relative z-0">
+                  <span className="text-blue-600/70 font-black text-[10px] uppercase tracking-widest mb-2">
+                    {prog.programs.subject || '공통'}
+                  </span>
+                  <h4 className="text-xl font-black mb-2 text-gray-800 group-hover:text-blue-600 transition-colors line-clamp-1">{prog.programs.title}</h4>
+                  <p className="text-gray-500 text-sm font-bold leading-relaxed line-clamp-2">
+                    {prog.programs.description || '프로그램 설명이 없습니다.'}
+                  </p>
+                </div>
               </div>
             )) : <div className="col-span-full py-12 bg-white rounded-[40px] text-center border-2 border-dashed border-gray-100 text-gray-300 font-bold uppercase tracking-widest text-sm text-black">배정된 프로그램이 없습니다.</div>}
           </div>

@@ -12,14 +12,14 @@ export default function AdminProgramCreate() {
   const [loading, setLoading] = useState(false);
   const [fetchLoading, setFetchLoading] = useState(true);
 
-  // bc2219 오류 해결: school_level의 타입을 any로 지정하여 string 호환성 문제 해결
+  // [수정 포인트 1] category와 type의 기본값을 빈 배열([])로 변경!
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     subject: '',         
     school_level: '' as any, 
-    category: '',        
-    type: '',            
+    category: [] as string[], // 글자 하나가 아니라 배열로 저장
+    type: [] as string[],     // 글자 하나가 아니라 배열로 저장
     unit_id: '',                
     thumbnail_url: '',          
     path_url: '',               
@@ -51,7 +51,6 @@ export default function AdminProgramCreate() {
     }
 
     async function loadUnits() {
-      // bacc81 오류 해결: unitData를 any[]로 취급
       const unitData: any[] = await getUnitHierarchy(formData.subject);
       setUnits(unitData || []);
       setSelectedMainUnit('전체');
@@ -80,23 +79,38 @@ export default function AdminProgramCreate() {
     return units.filter(u => u.parent_id === mainUnitObj?.id);
   }, [units, selectedMainUnit]);
 
+  // [수정 포인트 2] 체크박스 중복 선택/해제를 처리해주는 함수 추가!
+  const handleCheckboxToggle = (field: 'category' | 'type', value: string) => {
+    setFormData((prev) => {
+      const currentArray = prev[field];
+      if (currentArray.includes(value)) {
+        // 이미 선택되어 있으면 배열에서 빼기 (선택 해제)
+        return { ...prev, [field]: currentArray.filter((item) => item !== value) };
+      } else {
+        // 안 선택되어 있으면 배열에 넣기 (선택 추가)
+        return { ...prev, [field]: [...currentArray, value] };
+      }
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!formData.subject || formData.subject === '전체') return alert('과목을 선택해주세요.');
     if (!formData.school_level || formData.school_level === '전체') return alert('학교급을 선택해주세요.');
-    if (!formData.category) return alert('카테고리를 선택해주세요.');
-    if (!formData.type) return alert('프로그램 유형을 선택해주세요.');
+    // [수정 포인트 3] 배열이 비어있는지(.length === 0) 확인
+    if (formData.category.length === 0) return alert('분류(카테고리)를 최소 1개 이상 선택해주세요.');
+    if (formData.type.length === 0) return alert('유형(프로그램 타입)을 최소 1개 이상 선택해주세요.');
     if (!formData.unit_id) return alert('단원을 선택해주세요.');
 
     setLoading(true);
     try {
-      // image_bc2219 오류가 발생하던 부분
       await createProgram(formData);
       alert('성공적으로 등록되었습니다!');
       router.push('/admin/programs');
     } catch (err) {
       alert('등록 중 오류가 발생했습니다.');
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -104,12 +118,9 @@ export default function AdminProgramCreate() {
 
   if (fetchLoading) return <div className="p-20 text-center font-black">데이터 로드 중...</div>;
 
-return (
-    // 전체 배경과 상단 여백 설정 (inventory 페이지와 동일하게 pt-28)
+  return (
     <div className="min-h-screen bg-[#F8F9FA] pt-28 pb-12 px-6 text-black font-sans">
       <div className="max-w-4xl mx-auto">
-        
-        {/* 헤더 영역: inventory 페이지와 동일한 구성 */}
         <div className="flex justify-between items-end mb-12">
           <div>
             <h1 className="text-4xl font-black tracking-tighter uppercase mb-3">신규 프로그램 등록</h1>
@@ -165,7 +176,13 @@ return (
               {categories.map((cat) => (
                 <label key={cat} className="flex items-center gap-3 cursor-pointer group">
                   <div className="relative flex items-center">
-                    <input type="radio" name="category" checked={formData.category === cat} onChange={() => setFormData({...formData, category: cat})} className="peer appearance-none w-6 h-6 border-2 border-gray-300 rounded-md checked:bg-black checked:border-black transition-all" />
+                    {/* [수정 포인트 4] type을 checkbox로 변경, 배열 includes()로 체크 확인 */}
+                    <input 
+                      type="checkbox" 
+                      checked={formData.category.includes(cat)} 
+                      onChange={() => handleCheckboxToggle('category', cat)} 
+                      className="peer appearance-none w-6 h-6 border-2 border-gray-300 rounded-md checked:bg-black checked:border-black transition-all" 
+                    />
                     <Check className="absolute text-white opacity-0 peer-checked:opacity-100 left-1" size={18} />
                   </div>
                   <span className="text-black font-black text-sm">{cat}</span>
@@ -179,7 +196,13 @@ return (
               {types.map((type) => (
                 <label key={type} className="flex items-center gap-3 cursor-pointer group">
                   <div className="relative flex items-center">
-                    <input type="radio" name="type" checked={formData.type === type} onChange={() => setFormData({...formData, type: type})} className="peer appearance-none w-6 h-6 border-2 border-gray-300 rounded-md checked:bg-black checked:border-black transition-all" />
+                    {/* [수정 포인트 4] type을 checkbox로 변경, 배열 includes()로 체크 확인 */}
+                    <input 
+                      type="checkbox" 
+                      checked={formData.type.includes(type)} 
+                      onChange={() => handleCheckboxToggle('type', type)} 
+                      className="peer appearance-none w-6 h-6 border-2 border-gray-300 rounded-md checked:bg-black checked:border-black transition-all" 
+                    />
                     <Check className="absolute text-white opacity-0 peer-checked:opacity-100 left-1" size={18} />
                   </div>
                   <span className="text-black font-black text-sm">{type}</span>
@@ -204,7 +227,6 @@ return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex flex-col gap-2">
               <label className="text-gray-400 text-sm font-black ml-1 uppercase">실행 경로 (URL)</label>
-              {/* image_afe017 오류 해결: null 방지 */}
               <input value={formData.path_url || ''} placeholder="경로를 입력하세요" required className="w-full p-4 bg-gray-50 rounded-2xl font-bold text-sm outline-none border-2 border-transparent focus:border-black transition-all" onChange={e => setFormData({...formData, path_url: e.target.value})} />
             </div>
             <div className="flex flex-col gap-2">

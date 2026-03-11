@@ -1,7 +1,5 @@
 'use client';
 
-
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
@@ -118,36 +116,26 @@ export default function StudentProgramSearchPage() {
 
 
 
-  const filteredPrograms = useMemo(() => {
-
+const filteredPrograms = useMemo(() => {
     return allPrograms.filter(p => {
-
       const matchSchool = selectedSchool === '전체' || p.school_level === selectedSchool;
-
       const matchSubject = selectedSubject === '전체' || p.subject === selectedSubject;
-
       const matchKeyword = p.title.toLowerCase().includes(appliedKeyword.toLowerCase()) || (p.description?.toLowerCase().includes(appliedKeyword.toLowerCase()) ?? false);
-
-      const matchCategory = selectedCategories.length === 0 || (p.category && selectedCategories.includes(p.category));
-
-      const matchType = selectedTypes.length === 0 || (p.type && selectedTypes.includes(p.type));
-
-     
-
+      
+      // [수정됨] category와 type이 배열이므로 .some()을 사용하여 교집합 확인
+      const matchCategory = selectedCategories.length === 0 || 
+        (p.category && Array.isArray(p.category) && p.category.some(c => selectedCategories.includes(c)));
+      
+      const matchType = selectedTypes.length === 0 || 
+        (p.type && Array.isArray(p.type) && p.type.some(t => selectedTypes.includes(t)));
+      
       const matchUnit = selectedSubUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedSubUnit)?.id
-
                         : selectedMainUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedMainUnit)?.id || units.filter(u => u.parent_id === units.find(mu => mu.title === selectedMainUnit)?.id).some(su => su.id === p.unit_id)
-
                         : true;
 
-
-
       return matchSchool && matchSubject && matchKeyword && matchCategory && matchType && matchUnit;
-
     });
-
   }, [allPrograms, selectedSchool, selectedSubject, appliedKeyword, selectedCategories, selectedTypes, selectedMainUnit, selectedSubUnit, units]);
-
 
 
   const handleCheckboxChange = (value: string, state: string[], setState: React.Dispatch<React.SetStateAction<string[]>>) => {
@@ -389,8 +377,9 @@ const handleProgramClick = (pathUrl: string | null) => {
 
                   )}
 
-                  <div className="absolute top-5 left-5 bg-black/40 backdrop-blur-md text-white text-[10px] px-3 py-1.5 rounded-full font-bold uppercase">{item.type}</div>
-
+                  <div className="absolute top-5 left-5 bg-black/40 backdrop-blur-md text-white text-[10px] px-3 py-1.5 rounded-full font-bold uppercase">
+                    {Array.isArray(item.type) ? item.type.join(', ') : item.type}
+                  </div>
                 </div>
 
                

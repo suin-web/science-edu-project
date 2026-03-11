@@ -9,9 +9,9 @@ const MEASUREMENT_CATEGORIES = [
     id: 'volume',
     label: '부피',
     tools: [
-      { id: 'flask', name: '부피 플라스크', description: '용액의 부피를 정확하게 측정할 때 사용하는 도구' },
+      { id: 'flask', name: '매스실린더', description: '용액의 부피를 정확하게 측정할 때 사용하는 도구' },
       { id: 'dropper', name: '스포이드', description: '적은 양의 액체를 옮길 때 사용하는 도구입니다.' },
-      { id: 'pipette', name: '피펫', description: '액체의 부피를 아주 정밀하게 측정하여 옮기는 도구입니다.' },
+      { id: 'pipette', name: '마이크로피펫', description: '액체의 부피를 아주 정밀하게 측정하여 옮기는 도구입니다.' },
     ]
   },
   {
@@ -19,7 +19,7 @@ const MEASUREMENT_CATEGORIES = [
     label: '질량',
     tools: [
       { id: 'electronic_scale', name: '전자저울' },
-      { id: 'spring_scale', name: '용수철저울' },
+      { id: 'spring_scale', name: '??' },
     ]
   },
   {

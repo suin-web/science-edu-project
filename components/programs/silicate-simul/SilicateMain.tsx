@@ -8,6 +8,7 @@ export default function SilicateMain() {
   const [currentMineral, setCurrentMineral] = useState('olivine');
   const [isSmashed, setIsSmashed] = useState(false);
   const [showMacro, setShowMacro] = useState(false);
+  const [showGuide, setShowGuide] = useState(true);
 
   const steps = [
     { id: 'olivine', label: '독립형', sub: '감람석' },
@@ -27,8 +28,30 @@ export default function SilicateMain() {
   
   return (
     // [반응형 레이아웃] 모바일에서는 세로로, PC에서는 가로로 배치
-    <div className="w-screen min-h-screen pt-23 pb-10 px-2 sm:px-4 lg:px-10 bg-gradient-to-br from-slate-200 to-slate-400 font-sans flex items-start justify-center overflow-x-hidden overflow-y-auto">
+    <div className="w-screen min-h-screen pt-23 pb-10 px-2 sm:px-4 lg:px-10 bg-gradient-to-br from-slate-200 to-slate-200 font-sans flex flex-col items-center justify-center overflow-x-hidden overflow-y-auto">
       
+      <div className="w-full max-w-[1400px] flex justify-between items-start mb-6 px-2 lg:px-6">
+        <div className="text-left">
+          <h1 className="text-4xl font-black text-slate-800 drop-shadow-sm mb-2">
+            규산염 광물 관찰하기
+          </h1>
+          <p className="text-lg font-bold text-slate-600 opacity-90">
+            규산염 사면체의 결합 형태에 따른 광물의 구조와 성질을 관찰해보세요.
+          </p>
+        </div>
+        
+        {/* 도움말 버튼 */}
+        <button 
+          onClick={() => setShowGuide(true)}
+          className="flex items-center gap-1.5 px-4 py-2 bg-white rounded-2xl border-2 border-slate-200 shadow-sm hover:bg-slate-50 transition-colors text-slate-700 font-bold text-sm lg:text-base"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+          </svg>
+          도움말
+        </button>
+      </div>
+
       <div className="w-full max-w-[1400px] flex flex-col lg:flex-row bg-white rounded-[30px] lg:rounded-[40px] shadow-2xl overflow-hidden border-4 border-white">
         
         {/* [왼쪽/상단 영역] 3D 시뮬레이터 - 모바일에서는 높이 고정 */}
@@ -121,16 +144,70 @@ export default function SilicateMain() {
               onTouchEnd={() => setIsSmashed(false)}
               className="w-full py-4 lg:py-7 bg-gradient-to-r from-red-600 to-orange-500 active:scale-[0.97] text-white rounded-xl lg:rounded-2xl font-black text-lg lg:text-xl shadow-xl select-none cursor-pointer"
             >
-                <span className="block">망치로 타격하기</span>
+                <span className="block">망치로 광물 타격하기</span>
                 <span className="block text-sm lg:text-sm font-medium opacity-80 mt-1">
                     (버튼을 꾹 누르세요)
                 </span>
             </button>
-            <p className="text-sm lg:text-sm text-slate-500 text-center font-medium">결합 구조에 따른 물리적 성질을 관찰하세요.</p>
           </div>
-
         </div>
       </div>
+
+    {showGuide && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            
+            <div className="p-8 pb-6">
+              <div className="text-center mb-8">
+                <span className="inline-block px-3 py-1 bg-blue-50 text-blue-600 font-black text-[10px] sm:text-xs rounded-full tracking-widest mb-3 border border-blue-100">
+                  USER GUIDE
+                </span>
+                <h2 className="text-2xl font-black text-slate-800">
+                  규산염 광물 관찰 시뮬레이션 가이드
+                </h2>
+              </div>
+              
+              <div className="space-y-6 text-left">
+                <div className="flex gap-4 items-start">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-orange-100 text-orange-500 font-black flex items-center justify-center text-sm mt-0.5">1</div>
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-base mb-1">규산염 사면체의 결합 유형 선택</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">관찰하고자 하는 광물의 규산염 사면체 결합 유형(독립형, 단사슬 등)을 선택하세요.</p>
+                  </div>
+                </div>
+                
+                <div className="flex gap-4 items-start">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-blue-100 text-blue-500 font-black flex items-center justify-center text-sm mt-0.5">2</div>
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-base mb-1">결합 구조 관찰하기</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed mb-1">규산염 사면체의 결합 형태를 다양한 각도에서 관찰해보세요.</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">(광물 형태 겹쳐보기 버튼을 눌러 실제 광물의 형태를 볼 수 있어요.)</p>
+                  </div>
+                </div>
+                
+                <div className="flex gap-4 items-start">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-green-100 text-green-500 font-black flex items-center justify-center text-sm mt-0.5">3</div>
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-base mb-1">망치로 광물 타격하기</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">망치로 타격하기 버튼을 꾹 눌러 쪼개지거나 깨지는 형태를 관찰해보세요.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="p-6 bg-slate-50 flex justify-center border-t border-slate-100">
+              <button 
+                onClick={() => setShowGuide(false)}
+                className="px-8 py-4 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] transition-all text-white font-bold rounded-xl shadow-lg w-full sm:w-auto min-w-[240px]"
+              >
+                시뮬레이션 시작하기
+              </button>
+            </div>
+            
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
