@@ -80,9 +80,13 @@ export default function AdminProgramListPage() {
       const matchSchool = selectedSchool === '전체' || p.school_level === selectedSchool;
       const matchSubject = selectedSubject === '전체' || p.subject === selectedSubject;
       const matchKeyword = p.title.toLowerCase().includes(appliedKeyword.toLowerCase());
-      const matchCategory = selectedCategories.length === 0 || (p.category && selectedCategories.includes(p.category));
-      const matchType = selectedTypes.length === 0 || (p.type && selectedTypes.includes(p.type));
-      const matchUnit = selectedSubUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedSubUnit)?.id 
+  const matchCategory = selectedCategories.length === 0 || 
+    (p.category && Array.isArray(p.category) && p.category.some(c => selectedCategories.includes(c)));
+
+  const matchType = selectedTypes.length === 0 || 
+    (p.type && Array.isArray(p.type) && p.type.some(t => selectedTypes.includes(t)));
+
+  const matchUnit = selectedSubUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedSubUnit)?.id 
                         : selectedMainUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedMainUnit)?.id || units.filter(u => u.parent_id === units.find(mu => mu.title === selectedMainUnit)?.id).some(su => su.id === p.unit_id)
                         : true;
       return matchSchool && matchSubject && matchKeyword && matchCategory && matchType && matchUnit;
