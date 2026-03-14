@@ -1,9 +1,11 @@
+//입자 물리 시스템, 기질 특이성 로직, 반응 후 분해 시스템
+
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { Enzyme, Substrate, FloatingEnzyme } from "./types";
+import {  Enzyme, Substrate, FloatingEnzyme, EnzymeType } from "./types";
 
 interface LabTableProps {
   focusedSubstrateId: string | null;
@@ -12,7 +14,8 @@ interface LabTableProps {
   activeSubstrate: Substrate | null;
   setActiveSubstrate: (s: Substrate | null) => void;
   isReacted: boolean;
-  onSpecificityError: () => void; // ✅ 부모로부터 에러 처리 함수 수신
+  //onSpecificityError: () => void; // 부모로부터 에러 처리 함수 수신
+  //onLimitError: (name: string) => void;
 }
 
 const LabTable = ({ 
@@ -22,7 +25,8 @@ const LabTable = ({
   activeSubstrate, 
   setActiveSubstrate, 
   isReacted,
-  onSpecificityError 
+  //onSpecificityError,
+  //onLimitError
 }: LabTableProps) => {
   const [particles, setParticles] = useState<Substrate[]>([]);
   const [floatingEnzymes, setFloatingEnzymes] = useState<FloatingEnzyme[]>([]);
@@ -30,118 +34,192 @@ const LabTable = ({
   const animationRef = useRef<number | null>(null);
   const focusTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const resetFocusTimer = useCallback(() => {
-    if (focusTimeoutRef.current) clearTimeout(focusTimeoutRef.current);
-    if (!isReacted) {
-      focusTimeoutRef.current = setTimeout(() => {
-        setFocusedSubstrateId(null);
-        setActiveSubstrate(null);
-      }, 3000); // 넉넉하게 3초로 조정
-    }
-  }, [isReacted, setFocusedSubstrateId, setActiveSubstrate]);
+  const [draggedEnzymeId, setDraggedEnzymeId] = useState<string | null>(null);
 
-  // ✅ 결합 로직 통합 (기질 특이성 검증 포함)
+  const BASE_PATH = "/images/programs/enzyme-simulation";
+
+  // ✅ 1. 실험실 전용 안내 메시지 상태 추가
+  const [localMessage, setLocalMessage] = useState<{ text: string; type: 'warn' | 'info' } | null>(null);
+  const localMessageTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const showLocalMessage = (text: string, type: 'warn' | 'info') => {
+    if (localMessageTimerRef.current) clearTimeout(localMessageTimerRef.current);
+    setLocalMessage({ text, type });
+    localMessageTimerRef.current = setTimeout(() => setLocalMessage(null), 3500);
+  };
+
+  // ✅ 2. 세트별 개수 제한 설정
+  const LIMITS = {
+    '1': { substrate: 5, enzyme: 2 },
+    '2': { substrate: 4, enzyme: 3 },
+    '3': { substrate: 3, enzyme: 1 },
+  };
+
+  //초기 반응물 생성 로직
+  useEffect(() => {
+    const baseEas = { '1': 120, '2': 160, '3': 200 };
+
+    let initial: Substrate[] = [];
+
+    (['1', '2', '3'] as EnzymeType[]).forEach(type => {
+      for (let i = 0; i < LIMITS[type].substrate; i++) {
+        initial.push({
+          id: `s-${type}-${i}`,
+          type,
+          status: 'reactant' as const,
+          x: 15 + Math.random() * 70,
+          y: 15 + Math.random() * 50,
+          vx: (Math.random() - 0.5) * 0.1,
+          vy: (Math.random() - 0.5) * 0.11,
+          boundEnzyme: null,
+          image: `${BASE_PATH}/substrate${type}.svg`,
+          products: [`${BASE_PATH}/product${type}_A.svg`, `${BASE_PATH}/product${type}_B.svg`],
+          baseEa: baseEas[type]
+        });
+      }
+    });
+    setParticles(initial);
+  }, []);
+
+  // 기질 특이성 및 결합 로직
   const checkBinding = (enzyme: any, point: { x: number, y: number }) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return false;
     
     const dropX = ((point.x - rect.left) / rect.width) * 100;
     const dropY = ((point.y - rect.top) / rect.height) * 100;
+
+    const BINDING_RADIUS = 15;
     
-    // 1. 드롭 위치 근처에 있는 '아무' 반응물을 먼저 찾습니다.
-    const nearestTarget = particles.find(p => 
-      p.status === 'reactant' && 
-      !p.boundEnzyme && 
-      Math.abs(p.x - dropX) < 15 && 
-      Math.abs(p.y - dropY) < 15
-    );
+    const nearestTarget = particles.find(p => {
+      if (p.status !== 'reactant' || p.boundEnzyme) return false;
+      
+      // 피타고라스 정리를 이용한 실제 거리 계산
+      const distance = Math.sqrt(
+        Math.pow(p.x - dropX, 2) + Math.pow(p.y - dropY, 2)
+      );
+      return distance < BINDING_RADIUS;
+    });
 
     if (nearestTarget) {
-      // 2. 기질 특이성 체크 (핵심 로직)
-      // 여기서 enzyme.shape와 p.type을 비교합니다.
-      const isCompatible = enzyme.shape === nearestTarget.type;
-
-      if (isCompatible) {
-        // ✅ 결합 성공
+      if (enzyme.type === nearestTarget.type) {
         setParticles(prev => prev.map(p => p.id === nearestTarget.id ? { ...p, boundEnzyme: enzyme } : p));
         setActiveSubstrate({ ...nearestTarget, boundEnzyme: enzyme });
         setFocusedSubstrateId(nearestTarget.id);
-        resetFocusTimer();
+        setDraggedEnzymeId(null); // 결합 성공 시 드래그 상태 해제
         return true;
       } else {
-        // ❌ 기질 특이성 불일치: 에러 메시지 호출
-        onSpecificityError();
+        showLocalMessage("❌ 기질 특이성 불일치: 이 효소는 해당 반응물과 결합할 수 없습니다.", "warn");
         return false;
       }
     }
     return false;
   };
 
-  // 초기 반응물 생성 로직 (기존 유지)
-  useEffect(() => {
-    const types: ('square' | 'star' | 'triangle')[] = ['square', 'star', 'triangle'];
-    const initial = Array.from({ length: 12 }).map((_, i) => {
-      const type = types[i % 3];
-      const prodImages = type === 'star' ? ['piece1', 'piece2', 'piece3'] : ['piece1', 'piece2'];
-      return {
-        id: `s-${i}`, type, status: 'reactant' as const,
-        x: 10 + Math.random() * 80, y: 10 + Math.random() * 60,
-        vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.15,
-        boundEnzyme: null, image: `/images/programs/enzyme-simulation/substrate-${type}.png`,
-        products: prodImages.map(p => `/images/programs/enzyme-simulation/product-${type}-${p}.png`)
-      };
-    });
-    setParticles(initial);
-  }, []); // 초기화 시 재생성
+  const resetFocusTimer = useCallback(() => {
+    if (focusTimeoutRef.current) clearTimeout(focusTimeoutRef.current);
+    if (!isReacted) {
+      focusTimeoutRef.current = setTimeout(() => {
+        setFocusedSubstrateId(null);
+        setActiveSubstrate(null);
+      }, 3000);
+    }
+  }, [isReacted, setFocusedSubstrateId, setActiveSubstrate]);
 
-  // 유영 애니메이션 루프 (기존 유지)
+  // 유영 애니메이션 루프 (열운동)
   useEffect(() => {
     const move = () => {
       setParticles(prev => prev.map(p => {
         if (p.id === focusedSubstrateId || p.boundEnzyme) return p;
         let nx = p.x + p.vx, ny = p.y + p.vy;
-        let nvx = (nx < 5 || nx > 95) ? p.vx * -1 : p.vx;
-        let nvy = (ny < 5 || ny > 85) ? p.vy * -1 : p.vy;
+        let nvx = (nx < 5 || nx > 92) ? p.vx * -1 : p.vx;
+        let nvy = (ny < 5 || ny > 80) ? p.vy * -1 : p.vy;
         return { ...p, x: nx, y: ny, vx: nvx, vy: nvy };
       }));
+
+      setFloatingEnzymes(prev => prev.map(fe => {
+        if (fe.instanceId === draggedEnzymeId) return fe;
+
+        let nx = fe.x + fe.vx, ny = fe.y + fe.vy;
+        let nvx = (nx < 5 || nx > 92) ? fe.vx * -1 : fe.vx;
+        let nvy = (ny < 5 || ny > 80) ? fe.vy * -1 : fe.vy;
+        return { ...fe, x: nx, y: ny, vx: nvx, vy: nvy };
+      }));
+      
       animationRef.current = requestAnimationFrame(move);
     };
     animationRef.current = requestAnimationFrame(move);
     return () => { if (animationRef.current !== null) cancelAnimationFrame(animationRef.current); };
-  }, [focusedSubstrateId]);
+  }, [focusedSubstrateId, draggedEnzymeId]);
 
-  // 반응 완료 시 쪼개기 로직 (기존 유지)
+  // 반응 완료 시 쪼개기 및 효소 방출
   useEffect(() => {
-    if (isReacted && activeSubstrate) {
-      if (focusTimeoutRef.current) clearTimeout(focusTimeoutRef.current);
+    if (isReacted && activeSubstrate && activeSubstrate.boundEnzyme) {
       const enzyme = activeSubstrate.boundEnzyme;
+      
       setParticles(prev => {
         const others = prev.filter(p => p.id !== activeSubstrate.id);
         const newProducts = activeSubstrate.products.map((img, i) => ({
-          id: `p-${Date.now()}-${i}`, type: activeSubstrate.type, status: 'product' as const,
-          image: img, x: activeSubstrate.x + (i * 4), y: activeSubstrate.y + (i * 4),
-          vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5,
-          boundEnzyme: null, products: []
+          id: `p-${Date.now()}-${i}`,
+          type: activeSubstrate.type,
+          status: 'product' as const,
+          image: img,
+          x: activeSubstrate.x,
+          y: activeSubstrate.y,
+          vx: i === 0 ? -0.1 : 0.1,
+          vy: (Math.random() - 0.5) * 0.1,
+          boundEnzyme: null,
+          products: [],
+          baseEa: 0
         }));
         return [...others, ...newProducts];
       });
-      // 효소는 다시 자유 상태가 됨
-      if (enzyme) {
-        setFloatingEnzymes(prev => [...prev, { ...enzyme, instanceId: `fe-${Date.now()}`, x: activeSubstrate.x, y: activeSubstrate.y, vx: 0.2, vy: 0.2 }]);
-      }
+
+      // 효소 재사용 루프: 다시 자유로운 상태로 방출
+      setFloatingEnzymes(prev => [...prev, { 
+        ...enzyme, 
+        instanceId: `fe-${Date.now()}`, 
+        x: activeSubstrate.x, 
+        y: activeSubstrate.y,
+        vx: (Math.random() - 0.5) * 0.1, 
+        vy: (Math.random() - 0.5) * 0.1 
+      }]);
+
+      setTimeout(() => {
+        setFocusedSubstrateId(null);
+        setActiveSubstrate(null);
+      }, 500);
     }
   }, [isReacted]);
 
+  //반응물, 생성물, 효소, 결합 UI
   return (
-    <div ref={containerRef} className="relative w-full h-full bg-slate-50 overflow-hidden select-none">
-      <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">Molecular Environment</div>
+    <div ref={containerRef} className="relative w-full h-full min-h-[600px] bg-slate-50 overflow-hidden select-none">
+      <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">반응 시도 및 관찰 구역</div>
+
+      {/* ✅ 실험실 내부 로컬 메시지 레이어 */}
+      <AnimatePresence>
+        {localMessage && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="absolute top-10 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"
+          >
+            <div className={`px-5 py-2.5 rounded-xl shadow-2xl border text-sm font-bold whitespace-nowrap ${
+              localMessage.type === 'warn' ? 'bg-red-50 border-red-200 text-red-600' : 'bg-blue-50 border-blue-200 text-blue-600'
+            }`}>
+              {localMessage.text}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* 반응물 및 생성물 렌더링 */}
       {particles.map((p) => (
         <motion.div 
           key={p.id} 
-          style={{ left: `${p.x}%`, top: `${p.y}%`, width: 40, height: 40 }}
-          initial={false}
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: 80, height: 80 }}
           animate={{ x: "-50%", y: "-50%" }}
           className={`absolute flex items-center justify-center cursor-pointer ${focusedSubstrateId === p.id ? 'z-20' : 'z-10'}`}
           onClick={() => { 
@@ -155,15 +233,15 @@ const LabTable = ({
         >
           {/* 포커스 링 효과 */}
           {focusedSubstrateId === p.id && (
-            <motion.div layoutId="focusRing" className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-50" />
+            <motion.div layoutId="focusRing" className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-30" />
           )}
           
-          <div className="relative w-full h-full flex items-center justify-center">
-            <Image src={p.image} alt="S" fill className="object-contain drop-shadow-sm" draggable={false} />
-            {p.boundEnzyme && (
-              <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                className="absolute flex items-center justify-center" style={{ width: 70, height: 70 }}>
-                 <Image src={p.boundEnzyme.image} alt="E" fill className="object-contain" draggable={false} />
+          <div className="relative w-full h-full">
+            {p.image && <Image src={p.image} alt="S" fill className="object-contain" draggable={false} />}
+            {p.boundEnzyme && p.boundEnzyme.image && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                className="absolute inset-0">
+                 <Image src={`${BASE_PATH}/${p.boundEnzyme.image}`} alt="E" fill className="object-contain" draggable={false} />
               </motion.div>
             )}
           </div>
@@ -172,32 +250,67 @@ const LabTable = ({
 
       {/* 유영하는 효소 (반응 후 방출된 효소들) */}
       {floatingEnzymes.map((fe) => (
-        <motion.div key={fe.instanceId} drag dragSnapToOrigin style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: 65, height: 65 }}
+        <motion.div key={fe.instanceId} drag dragSnapToOrigin style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: 80, height: 80 }}
           className="absolute z-30 cursor-grab active:cursor-grabbing"
+          onDragStart={() => setDraggedEnzymeId(fe.instanceId)}
           onDragEnd={(_, info) => { 
-            if (checkBinding(fe, info.point)) {
+            const bound = checkBinding(fe, info.point);
+            if (bound) {
               setFloatingEnzymes(prev => prev.filter(e => e.instanceId !== fe.instanceId));
-            } 
-          }}>
-          <Image src={fe.image} alt="FE" fill className="object-contain filter drop-shadow-md" draggable={false} />
+            }
+            setDraggedEnzymeId(null);
+          }}
+        >
+          {fe.image ? (<Image src={`${BASE_PATH}/${fe.image}`} alt="FE" fill className="object-contain filter drop-shadow-md" draggable={false} />
+          ) : ( <div className="w-full h-full bg-slate-300 rounded-full opacity-50" /> )}
         </motion.div>
       ))}
 
       {/* 하단 효소 저장소 (인벤토리) */}
-      <div className="absolute bottom-0 w-full h-24 bg-white/60 backdrop-blur-md border-t border-slate-200 flex justify-center gap-12 items-center z-40">
+      <div className="absolute bottom-0 w-full h-24 bg-white/40 backdrop-blur-md border-t border-slate-200 flex justify-center gap-17 items-center z-40">
         {[
-          { id: 'e-sq', shape: 'square', name: '아밀레이스', image: '/images/programs/enzyme-simulation/enzyme-square.png' },
-          { id: 'e-st', shape: 'star', name: '카탈레이스', image: '/images/programs/enzyme-simulation/enzyme-star.png' },
-          { id: 'e-tr', shape: 'triangle', name: '펩신', image: '/images/programs/enzyme-simulation/enzyme-triangle.png' }
-        ].map((e) => (
-          <div key={e.id} className="group relative flex flex-col items-center">
-            <motion.div drag dragSnapToOrigin className="w-16 h-16 relative cursor-grab active:cursor-grabbing flex items-center justify-center z-50"
-              onDragEnd={(_, info) => checkBinding(e as any, info.point)}>
-              <Image src={e.image} alt={e.name} fill className="object-contain group-hover:scale-110 transition-transform" draggable={false} />
-            </motion.div>
-            <span className="absolute -bottom-2 text-[9px] font-bold text-slate-400 group-hover:text-blue-500 transition-colors uppercase tracking-tighter">{e.name}</span>
-          </div>
-        ))}
+          { type: '1', name: '카탈레이스', image: 'enzyme1.svg' },
+          { type: '2', name: '아밀레이스', image: 'enzyme2.svg' },
+          { type: '3', name: '펩신', image: 'enzyme3.svg' }
+        ].map((e) => {
+          const currentCount = 
+            particles.filter(p => p.boundEnzyme?.type === e.type).length +
+            floatingEnzymes.filter(fe => fe.type === e.type).length;
+          const limit = LIMITS[e.type as EnzymeType].enzyme;
+
+          return (
+            <div key={e.type} className="group relative flex flex-col items-center">
+              <span className={`text-[10px] font-black mb-1 ${currentCount >= limit ? 'text-red-500' : 'text-slate-400'}`}>
+                {currentCount} / {limit}
+              </span>
+
+              <motion.div 
+                drag dragSnapToOrigin className="w-16 h-16 relative cursor-grab active:cursor-grabbing"
+                onDragStart={() => setDraggedEnzymeId('inventory')}
+                onDragEnd={(_, info) => {
+                  if (currentCount >= limit) {
+                    showLocalMessage(`⚠️ 해당 효소는 더 이상 추가할 수 없습니다. 효소는 재사용 가능합니다.`, "warn");
+                    setDraggedEnzymeId(null);
+                    return; // 결합 체크를 하지 않고 종료 (snap)
+                  }
+
+                  checkBinding(e as any, info.point);
+                  setDraggedEnzymeId(null);
+                }}
+              >
+                <div className="absolute inset-0 scale-[1.3] -top-6"> 
+                  <Image 
+                    src={`${BASE_PATH}/${e.image}`} 
+                    alt={e.name} 
+                    fill 
+                    className="object-contain group-hover:scale-110 transition-transform" 
+                    draggable={false} 
+                  />
+                </div>
+              </motion.div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
