@@ -1,3 +1,5 @@
+//온보딩 화면
+
 "use client";
 
 import React from "react";
