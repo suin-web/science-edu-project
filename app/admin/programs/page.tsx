@@ -209,8 +209,10 @@ export default function AdminProgramListPage() {
                 {/* 썸네일 영역 */}
                 <div className="w-full md:w-[280px] bg-gray-50 relative shrink-0">
                   {item.thumbnail_url && <img src={item.thumbnail_url} alt="" className="w-full h-full object-cover" />}
-                  <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-[10px] px-3 py-1.5 rounded-full font-bold uppercase">{item.type}</div>
+                  <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-[10px] px-3 py-1.5 rounded-full font-bold uppercase">
+                  {Array.isArray(item.type) ? item.type.join(', ') : item.type}
                 </div>
+              </div>
                 
                 {/* 정보 영역 */}
                 <div className="p-10 flex flex-col justify-center flex-1">
