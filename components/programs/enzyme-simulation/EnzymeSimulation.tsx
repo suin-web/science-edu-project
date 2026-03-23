@@ -194,7 +194,6 @@ const EnzymeSimulation = () => {
             activeSubstrate={activeSubstrate}
             setActiveSubstrate={setActiveSubstrate}
             isReacted={isReacted}
-            onSpecificityError={() => showMessage("❌ 기질 특이성 불일치: 이 효소는 해당 반응물과 결합할 수 없습니다.", "warn")}
           />
         </div>
       </div>

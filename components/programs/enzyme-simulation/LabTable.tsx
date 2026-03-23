@@ -14,7 +14,8 @@ interface LabTableProps {
   activeSubstrate: Substrate | null;
   setActiveSubstrate: (s: Substrate | null) => void;
   isReacted: boolean;
-  onSpecificityError: () => void; // 부모로부터 에러 처리 함수 수신
+  //onSpecificityError: () => void; // 부모로부터 에러 처리 함수 수신
+  //onLimitError: (name: string) => void;
 }
 
 const LabTable = ({ 
@@ -24,7 +25,8 @@ const LabTable = ({
   activeSubstrate, 
   setActiveSubstrate, 
   isReacted,
-  onSpecificityError 
+  //onSpecificityError,
+  //onLimitError
 }: LabTableProps) => {
   const [particles, setParticles] = useState<Substrate[]>([]);
   const [floatingEnzymes, setFloatingEnzymes] = useState<FloatingEnzyme[]>([]);
@@ -36,26 +38,45 @@ const LabTable = ({
 
   const BASE_PATH = "/images/programs/enzyme-simulation";
 
+  // ✅ 1. 실험실 전용 안내 메시지 상태 추가
+  const [localMessage, setLocalMessage] = useState<{ text: string; type: 'warn' | 'info' } | null>(null);
+  const localMessageTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const showLocalMessage = (text: string, type: 'warn' | 'info') => {
+    if (localMessageTimerRef.current) clearTimeout(localMessageTimerRef.current);
+    setLocalMessage({ text, type });
+    localMessageTimerRef.current = setTimeout(() => setLocalMessage(null), 3500);
+  };
+
+  // ✅ 2. 세트별 개수 제한 설정
+  const LIMITS = {
+    '1': { substrate: 5, enzyme: 2 },
+    '2': { substrate: 4, enzyme: 3 },
+    '3': { substrate: 3, enzyme: 1 },
+  };
+
   //초기 반응물 생성 로직
   useEffect(() => {
-    const types: EnzymeType[] = ['1', '2', '3'];
     const baseEas = { '1': 120, '2': 160, '3': 200 };
 
-    const initial = Array.from({ length: 12 }).map((_, i) => {
-      const type = types[i % 3];
-      return {
-        id: `s-${i}`,
-        type,
-        status: 'reactant' as const,
-        x: 15 + Math.random() * 70,
-        y: 15 + Math.random() * 50,
-        vx: (Math.random() - 0.5) * 0.1,
-        vy: (Math.random() - 0.5) * 0.11,
-        boundEnzyme: null,
-        image: `${BASE_PATH}/substrate${type}.svg`,
-        products: [`${BASE_PATH}/product${type}_A.svg`, `${BASE_PATH}/product${type}_B.svg`],
-        baseEa: baseEas[type]
-      };
+    let initial: Substrate[] = [];
+
+    (['1', '2', '3'] as EnzymeType[]).forEach(type => {
+      for (let i = 0; i < LIMITS[type].substrate; i++) {
+        initial.push({
+          id: `s-${type}-${i}`,
+          type,
+          status: 'reactant' as const,
+          x: 15 + Math.random() * 70,
+          y: 15 + Math.random() * 50,
+          vx: (Math.random() - 0.5) * 0.1,
+          vy: (Math.random() - 0.5) * 0.11,
+          boundEnzyme: null,
+          image: `${BASE_PATH}/substrate${type}.svg`,
+          products: [`${BASE_PATH}/product${type}_A.svg`, `${BASE_PATH}/product${type}_B.svg`],
+          baseEa: baseEas[type]
+        });
+      }
     });
     setParticles(initial);
   }, []);
@@ -88,7 +109,7 @@ const LabTable = ({
         setDraggedEnzymeId(null); // 결합 성공 시 드래그 상태 해제
         return true;
       } else {
-        onSpecificityError();
+        showLocalMessage("❌ 기질 특이성 불일치: 이 효소는 해당 반응물과 결합할 수 없습니다.", "warn");
         return false;
       }
     }
@@ -173,8 +194,26 @@ const LabTable = ({
 
   //반응물, 생성물, 효소, 결합 UI
   return (
-    <div ref={containerRef} className="relative w-full h-full bg-slate-50 overflow-hidden select-none">
+    <div ref={containerRef} className="relative w-full h-full min-h-[600px] bg-slate-50 overflow-hidden select-none">
       <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">반응 시도 및 관찰 구역</div>
+
+      {/* ✅ 실험실 내부 로컬 메시지 레이어 */}
+      <AnimatePresence>
+        {localMessage && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="absolute top-10 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"
+          >
+            <div className={`px-5 py-2.5 rounded-xl shadow-2xl border text-sm font-bold whitespace-nowrap ${
+              localMessage.type === 'warn' ? 'bg-red-50 border-red-200 text-red-600' : 'bg-blue-50 border-blue-200 text-blue-600'
+            }`}>
+              {localMessage.text}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* 반응물 및 생성물 렌더링 */}
       {particles.map((p) => (
@@ -233,28 +272,45 @@ const LabTable = ({
           { type: '1', name: '카탈레이스', image: 'enzyme1.svg' },
           { type: '2', name: '아밀레이스', image: 'enzyme2.svg' },
           { type: '3', name: '펩신', image: 'enzyme3.svg' }
-        ].map((e) => (
-          <div key={e.type} className="group relative flex flex-col items-center">
-            <motion.div 
-              drag dragSnapToOrigin className="w-16 h-16 relative cursor-grab active:cursor-grabbing"
-              onDragStart={() => setDraggedEnzymeId('inventory')}
-              onDragEnd={(_, info) => {
-              checkBinding(e as any, info.point);
-              setDraggedEnzymeId(null);
-              }}
-            >
-              <div className="absolute inset-0 scale-[1.3] -top-6"> 
-                <Image 
-                  src={`${BASE_PATH}/${e.image}`} 
-                  alt={e.name} 
-                  fill 
-                  className="object-contain group-hover:scale-110 transition-transform" 
-                  draggable={false} 
-                />
-              </div>
-            </motion.div>
-          </div>
-        ))}
+        ].map((e) => {
+          const currentCount = 
+            particles.filter(p => p.boundEnzyme?.type === e.type).length +
+            floatingEnzymes.filter(fe => fe.type === e.type).length;
+          const limit = LIMITS[e.type as EnzymeType].enzyme;
+
+          return (
+            <div key={e.type} className="group relative flex flex-col items-center">
+              <span className={`text-[10px] font-black mb-1 ${currentCount >= limit ? 'text-red-500' : 'text-slate-400'}`}>
+                {currentCount} / {limit}
+              </span>
+
+              <motion.div 
+                drag dragSnapToOrigin className="w-16 h-16 relative cursor-grab active:cursor-grabbing"
+                onDragStart={() => setDraggedEnzymeId('inventory')}
+                onDragEnd={(_, info) => {
+                  if (currentCount >= limit) {
+                    showLocalMessage(`⚠️ 해당 효소는 더 이상 추가할 수 없습니다. 효소는 재사용 가능합니다.`, "warn");
+                    setDraggedEnzymeId(null);
+                    return; // 결합 체크를 하지 않고 종료 (snap)
+                  }
+
+                  checkBinding(e as any, info.point);
+                  setDraggedEnzymeId(null);
+                }}
+              >
+                <div className="absolute inset-0 scale-[1.3] -top-6"> 
+                  <Image 
+                    src={`${BASE_PATH}/${e.image}`} 
+                    alt={e.name} 
+                    fill 
+                    className="object-contain group-hover:scale-110 transition-transform" 
+                    draggable={false} 
+                  />
+                </div>
+              </motion.div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
