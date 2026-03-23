@@ -1,3 +1,5 @@
+//AI api new 생성 및 연결 필요 + UI 통합 필요
+
 'use client';
 
 import { useChat } from '@ai-sdk/react';

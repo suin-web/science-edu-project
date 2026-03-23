@@ -117,7 +117,7 @@ const ActivationEnergyGraph = ({ type='1', baseEa=80, energyLevel=0, isBound=fal
 
       <g style={{ opacity: isBound ? 0.3 : 1, transition: 'opacity 0.5s' }}>
         <line x1={arrowX} y1={reactantY} x2={arrowX} y2={peakY_High} stroke={AXIS_COLOR} strokeWidth="2" markerEnd="url(#arrow-ea-end)" markerStart="url(#arrow-ea-start)" />
-        <text x={arrowX + 10} y={(reactantY + peakY_High) / 2} fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinejoin="round" fontSize="10" fontWeight="900" className="select-none">효소가 없을 때 활성화에너지</text>
+        <text x={arrowX + 10} y={(reactantY + peakY_High) / 2} fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinejoin="round" fontSize="10" fontWeight="900" className="select-none">효소가 없을 때의 활성화에너지</text>
         <text 
           x={arrowX + 10} 
           y={(reactantY + peakY_High) / 2} 
@@ -126,14 +126,14 @@ const ActivationEnergyGraph = ({ type='1', baseEa=80, energyLevel=0, isBound=fal
           fontWeight="900" 
           className="select-none"
         >
-          효소가 없을 때 활성화에너지
+          효소가 없을 때의 활성화에너지
         </text>
       </g>
 
       {isBound && (
         <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <line x1={arrowX} y1={reactantY} x2={arrowX} y2={peakY_Low} stroke={AXIS_COLOR} strokeWidth="2.5" markerEnd="url(#arrow-ea-end)" markerStart="url(#arrow-ea-start)" />
-          <text x={arrowX + 10} y={(reactantY + peakY_Low) / 2} fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinejoin="round" fontSize="10" fontWeight="900" className="select-none">효소가 있을 때 활성화에너지</text>
+          <text x={arrowX + 10} y={(reactantY + peakY_Low) / 2} fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinejoin="round" fontSize="10" fontWeight="900" className="select-none">효소가 있을 때의 활성화에너지</text>
           <text 
             x={arrowX + 10} 
             y={(reactantY + peakY_Low) / 2} 
@@ -142,7 +142,7 @@ const ActivationEnergyGraph = ({ type='1', baseEa=80, energyLevel=0, isBound=fal
             fontWeight="900" 
             className="select-none"
           >
-            효소가 있을 때 활성화에너지
+            효소가 있을 때의 활성화에너지
           </text>
         </motion.g>
       )}
