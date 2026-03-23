@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { Enzyme, Substrate, FloatingEnzyme, EnzymeType } from "./types";
+import {  Enzyme, Substrate, FloatingEnzyme, EnzymeType } from "./types";
 
 interface LabTableProps {
   focusedSubstrateId: string | null;
@@ -31,36 +31,6 @@ const LabTable = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<number | null>(null);
   const focusTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // 드롭된 위치에서 새로운 유영 효소를 생성하는 함수 추가
-  const spawnFloatingEnzyme = (enzyme: any, point: { x: number, y: number }) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
-    // 마우스 좌표를 컨테이너 기준 %(0~100)로 변환
-    const dropX = ((point.x - rect.left) / rect.width) * 100;
-    const dropY = ((point.y - rect.top) / rect.height) * 100;
-
-    setFloatingEnzymes(prev => [...prev, {
-      ...enzyme,
-      instanceId: `fe-spawned-${Date.now()}`, // 고유 ID 생성
-      x: dropX,
-      y: dropY,
-      vx: (Math.random() - 0.5) * 0.1,
-      vy: (Math.random() - 0.5) * 0.1
-    }]);
-  };
-
-  // 보관소 전용 드롭 핸들러: 결합 시도 후 실패 시 유영 효소로 생성
-  const handleInventoryDrop = (enzyme: any, info: any) => {
-    const isBound = checkBinding(enzyme, info.point);
-    
-    // 결합에 성공하지 않았다면 (기질 특이성이 틀렸거나, 빈 공간에 놓았을 때)
-    if (!isBound) {
-      spawnFloatingEnzyme(enzyme, info.point);
-    }
-    setDraggedEnzymeId(null);
-  };
 
   const [draggedEnzymeId, setDraggedEnzymeId] = useState<string | null>(null);
 
@@ -115,6 +85,7 @@ const LabTable = ({
         setParticles(prev => prev.map(p => p.id === nearestTarget.id ? { ...p, boundEnzyme: enzyme } : p));
         setActiveSubstrate({ ...nearestTarget, boundEnzyme: enzyme });
         setFocusedSubstrateId(nearestTarget.id);
+        setDraggedEnzymeId(null); // 결합 성공 시 드래그 상태 해제
         return true;
       } else {
         onSpecificityError();
@@ -174,11 +145,11 @@ const LabTable = ({
           image: img,
           x: activeSubstrate.x,
           y: activeSubstrate.y,
-          vx: i === 0 ? -0.1 : 0.1, // 양옆으로 튕겨나감
+          vx: i === 0 ? -0.1 : 0.1,
           vy: (Math.random() - 0.5) * 0.1,
           boundEnzyme: null,
           products: [],
-          baseEa: 0 // 생성물은 장벽이 없음
+          baseEa: 0
         }));
         return [...others, ...newProducts];
       });
@@ -188,9 +159,9 @@ const LabTable = ({
         ...enzyme, 
         instanceId: `fe-${Date.now()}`, 
         x: activeSubstrate.x, 
-        y: activeSubstrate.y, 
+        y: activeSubstrate.y,
         vx: (Math.random() - 0.5) * 0.1, 
-        vy: (Math.random() - 0.5) * 0.1
+        vy: (Math.random() - 0.5) * 0.1 
       }]);
 
       setTimeout(() => {
@@ -203,7 +174,7 @@ const LabTable = ({
   //반응물, 생성물, 효소, 결합 UI
   return (
     <div ref={containerRef} className="relative w-full h-full bg-slate-50 overflow-hidden select-none">
-      <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">여러 종류의 반응물</div>
+      <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">반응 시도 및 관찰 구역</div>
 
       {/* 반응물 및 생성물 렌더링 */}
       {particles.map((p) => (
@@ -268,7 +239,7 @@ const LabTable = ({
               drag dragSnapToOrigin className="w-16 h-16 relative cursor-grab active:cursor-grabbing"
               onDragStart={() => setDraggedEnzymeId('inventory')}
               onDragEnd={(_, info) => {
-              handleInventoryDrop(e, info);
+              checkBinding(e as any, info.point);
               setDraggedEnzymeId(null);
               }}
             >

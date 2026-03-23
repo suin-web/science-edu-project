@@ -30,14 +30,14 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
             </div>
 
             <div className="space-y-6 mb-10">
-              <GuideStep num={1} color="bg-orange-100 text-orange-500" title="반응물 선택 및 에너지 수집">
-                유영하는 반응물을 클릭해 고정하고, **연속 클릭**하여 에너지를 모으세요.
+              <GuideStep num={1} color="bg-orange-100 text-orange-500" title="반응물 선택 및 반응 시도">
+                유영하는 반응물을 연속으로 클릭하여 반응을 시도해보세요.
               </GuideStep>
               <GuideStep num={2} color="bg-blue-100 text-blue-500" title="효소 결합 (촉매 반응)">
-                하단 보관소의 효소를 드래그하여 반응물에 붙이세요. **활성화 에너지**가 낮아집니다.
+                하단 효소를 드래그하여 반응물에 붙이고, 활성화에너지 변화에 주목해보세요.
               </GuideStep>
               <GuideStep num={3} color="bg-emerald-100 text-emerald-500" title="생성물 확인">
-                에너지가 100%가 되면 반응물이 생성물로 **분해**됩니다.
+                반응 활성 100%가 되면 반응물이 생성물로 분해됩니다.
               </GuideStep>
             </div>
 
@@ -45,7 +45,7 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
               onClick={onClose}
               className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-lg shadow-lg hover:bg-slate-800 transition-all active:scale-[0.98]"
             >
-              실험 시작하기
+              시작하기
             </button>
           </motion.div>
         </motion.div>

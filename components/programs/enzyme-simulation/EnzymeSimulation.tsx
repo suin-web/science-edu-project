@@ -19,13 +19,14 @@ const EnzymeSimulation = () => {
   const lastBoundSubstrateId = useRef<string | null>(null);
   const lastSubstrateId = useRef<string | null>(null);
   const lastIsBound = useRef<boolean>(false);
+  const animationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const lastStateKey = useRef<string>("");
 
   const [graphState, setGraphState] = useState({
     type: '1' as EnzymeType,
     baseEa: 120,
     reduction: 0.38
   });
-
   const [visualIsBound, setVisualIsBound] = useState(false);
 
   const [statusMessage, setStatusMessage] = useState<{text: string, type: 'info' | 'warn' | 'success' | null}>({
@@ -58,50 +59,42 @@ const EnzymeSimulation = () => {
     setClickCount(0);
     setResetKey(prev => prev + 1);
     setStatusMessage({ text: "", type: null });
+
+    lastStateKey.current = ""; 
     lastSubstrateId.current = null;
     lastIsBound.current = false;
     setVisualIsBound(false);
   };
 
   useEffect(() => {
-    if (!activeSubstrate) {
-      // 아무것도 선택되지 않았을 때 (초기화 상태)
-      lastSubstrateId.current = null;
-      lastIsBound.current = false;
-      return;
-    }
+    if (activeSubstrate) {
+      // 1. 우선 그래프의 타입과 기본 Ea를 현재 기질에 맞게 즉시 변경
+      setGraphState({
+        type: activeSubstrate.type,
+        baseEa: activeSubstrate.baseEa,
+        reduction: activeSubstrate.boundEnzyme?.reduction || 0.38
+      });
 
-    const currentId = activeSubstrate.id;
-    const currentIsBound = !!activeSubstrate.boundEnzyme;
+      const currentBoundId = activeSubstrate.boundEnzyme ? activeSubstrate.id : null;
 
-    // [A] 그래프 데이터 업데이트 (산의 모양 결정)
-    setGraphState({
-      type: activeSubstrate.type,
-      baseEa: activeSubstrate.baseEa,
-      reduction: activeSubstrate.boundEnzyme?.reduction || 0.38
-    });
-
-    if (lastSubstrateId.current !== currentId || (currentIsBound && !lastIsBound.current)) {
-    
-      // 즉시 높은 산(무효소 상태)으로 리셋하여 '흔적(가이드)'을 먼저 보여줌
-      setVisualIsBound(false);
-
-      if (currentIsBound) {
-        // 0.3초 뒤에 산이 낮아지는 애니메이션 실행
-        const timer = setTimeout(() => {
-          setVisualIsBound(true);
-        }, 300);
-        
-        lastSubstrateId.current = currentId;
-        lastIsBound.current = true;
-        return () => clearTimeout(timer);
+      // 2. 만약 효소가 결합되어 있는 상태라면
+      if (activeSubstrate.boundEnzyme) {
+        if (lastBoundSubstrateId.current !== currentBoundId) {
+          setVisualIsBound(false); // 일단 높은 산으로 리셋
+          const timer = setTimeout(() => {
+            setVisualIsBound(true);
+          }, 300);
+          lastBoundSubstrateId.current = currentBoundId; // 현재 상태 기억
+          return () => clearTimeout(timer);
+        }
+      } else {
+        // 효소가 없다면 당연히 높은 산 유지
+        setVisualIsBound(false);
+        lastBoundSubstrateId.current = null;
       }
     }
-
-    lastSubstrateId.current = currentId;
-    lastIsBound.current = currentIsBound;
-    // activeSubstrate가 null이 되어도(고정 해제) graphState는 업데이트하지 않으므로 마지막 상태 유지
-  }, [activeSubstrate]);
+    // activeSubstrate가 null이 되어도 graphState는 유지되므로 상태 유지는 계속 작동합니다.
+  }, [activeSubstrate, activeSubstrate?.boundEnzyme]);
 
   useEffect(() => {
     return () => {
@@ -173,7 +166,7 @@ const EnzymeSimulation = () => {
         <div className="flex justify-between items-start mb-6">
           <div>
             <h2 className="text-2xl font-black text-slate-800 mb-1 flex items-center gap-2">효소 작용의 원리 알아보기</h2>
-            <p className="text-slate-500 font-medium text-sm">반응물을 클릭하여 에너지를 모아 물질을 분해시켜 봅시다.</p>
+            <p className="text-slate-500 font-medium text-sm">반응물을 클릭하여 반응을 시도해 봅시다.</p>
           </div>
           <button 
             onClick={handleReset}
@@ -249,7 +242,7 @@ const EnzymeSimulation = () => {
 
         <div className="w-full mt-auto">
           <div className="flex justify-between items-end px-2 mb-3 text-slate-400">
-              <span className="text-[11px] font-black uppercase tracking-widest">반응 진행도</span>
+              <span className="text-[11px] font-black uppercase tracking-widest">반응 활성</span>
               <span className="text-emerald-400 font-mono font-bold text-2xl">{Math.floor(energyLevel)}%</span>
           </div>
 
