@@ -1,3 +1,5 @@
+//AI: 언어 해석 -> 정제된 데이터로 변환
+
 import { google } from '@ai-sdk/google';
 import { streamText, convertToModelMessages, Output } from 'ai';
 import { z } from 'zod';
@@ -18,7 +20,8 @@ export async function POST(req: Request) {
       messages: await convertToModelMessages(messages as any),
       output: Output.object({
         schema: z.object({
-          selectedMaterials: z.array(z.string()).describe("사용자가 언급한 보호 재료 목록 (예: sponge, straw, bubble_wrap, cotton)"),
+          floorMaterials: z.array(z.string()).describe("바닥에 설치한 재료 (예: sponge, cotton)"),
+          eggWrappings: z.array(z.string()).describe("계란 자체를 감싸거나 보호하는 재료 (예: bubble_wrap, straw)"),
           explanation: z.string().describe("현재 설계의 물리적 특징에 대한 격려와 설명"),
           scaffolding: z.string().describe("실패 시 학생이 시간을 늘려야 함을 깨닫게 하는 유도 질문")
         })
