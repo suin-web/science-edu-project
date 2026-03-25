@@ -45,8 +45,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
     // 1. 태양 전지판 (Solar)
     // =================================================================================
     if (type === 'solar') {
-      const electrodePositions = [6, 17, 29, 41, 53, 64, 76]; 
-      const gapPositions = [11.5, 23, 35, 47, 58.5, 70];
+      const electrodePositions = [6, 17, 28, 39, 50, 61, 72]; 
+      const gapPositions = [11.5, 22.5, 33.5, 46.5, 55.5, 66.5];
 
       // [ON 상태]
       if (isEnergyOn) {
@@ -59,7 +59,7 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             
             let startLeft, returnLeft, targetShift = '0px';
             if (groupType === 'flow') {
-                startLeft = 76 + (Math.random() - 0.5) * 2;
+                startLeft = 72 + (Math.random() - 0.5) * 2;
                 returnLeft = Math.random() * 80 + 5;
                 newParticles.push({ id: i, style: { '--pos-x': `${startLeft}%`, '--return-x': `${returnLeft}%`, animationDelay: `-${Math.random() * 2.5}s` }, className: 'solar-circuit-loop' });
             } else if (groupType === 'collect') {
@@ -84,8 +84,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
                  newParticles.push({
                     id: pId++,
                     style: { 
-                        left: `${pos + (Math.random() - 0.5) * 1.5}%`, 
-                        top: `${randomRange(18, 24)}%`, 
+                        left: `${pos + (Math.random() - 0.5) * 3}%`, 
+                        top: `${randomRange(19, 25)}%`, 
                         '--vib-speed': SPEED_CONDUCTOR, 
                         '--bg-color': COLOR_OFF,
                         animationDelay: `-${Math.random()}s` 
@@ -100,8 +100,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             newParticles.push({
                 id: pId++,
                 style: { 
-                    left: `${randomRange(2, 78)}%`, 
-                    top: `${randomRange(86, 95)}%`, 
+                    left: `${randomRange(3, 75)}%`, 
+                    top: `${randomRange(84, 94)}%`, 
                     '--vib-speed': SPEED_CONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -115,8 +115,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             newParticles.push({
                 id: pId++,
                 style: { 
-                    left: `${randomRange(2, 78)}%`, 
-                    top: `${randomRange(27, 50)}%`, 
+                    left: `${randomRange(3, 75)}%`, 
+                    top: `${randomRange(28, 48)}%`, 
                     '--vib-speed': SPEED_SEMICONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -126,12 +126,12 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
          }
 
           // 3-2. 반도체 영역 (p형) -> 2개
-         for(let i=0; i<2; i++) {
+         for(let i=0; i<20; i++) {
             newParticles.push({
                 id: pId++,
                 style: { 
-                    left: `${randomRange(2, 78)}%`, 
-                    top: `${randomRange(50, 82)}%`, 
+                    left: `${randomRange(3, 74)}%`, 
+                    top: `${randomRange(50, 81)}%`, 
                     '--vib-speed': SPEED_SEMICONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -145,8 +145,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             newParticles.push({
                 id: pId++,
                 style: { 
-                    left: `${randomRange(2, 78)}%`, 
-                    top: `${randomRange(3, 13)}%`, 
+                    left: `${randomRange(3, 75)}%`, 
+                    top: `${randomRange(4, 16)}%`, 
                     '--vib-speed': SPEED_INSULATOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -182,8 +182,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             newParticles.push({
                 id: pId++,
                 style: { 
-                    left: `${randomRange(16, 30)}%`, 
-                    top: `${randomRange(38, 62)}%`, 
+                    left: `${randomRange(9, 27)}%`, 
+                    top: `${randomRange(33, 65)}%`, 
                     '--vib-speed': SPEED_CONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -197,8 +197,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
             newParticles.push({
                 id: pId++,
                 style: { 
-                    left: `${randomRange(48, 64)}%`, 
-                    top: `${randomRange(45, 55)}%`, 
+                    left: `${randomRange(48, 67)}%`, 
+                    top: `${randomRange(43, 56)}%`, 
                     '--vib-speed': SPEED_SEMICONDUCTOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -211,13 +211,13 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
         for(let i=0; i<5; i++) {
             let left;
             if (Math.random() > 0.5) left = randomRange(31, 45);
-            else left = randomRange(67, 80);
+            else left = randomRange(71, 85);
 
             newParticles.push({
                 id: pId++,
                 style: { 
                     left: `${left}%`, 
-                    top: `${randomRange(38, 62)}%`, 
+                    top: `${randomRange(35, 64)}%`, 
                     '--vib-speed': SPEED_INSULATOR, 
                     '--bg-color': COLOR_OFF,
                     animationDelay: `-${Math.random()}s` 
@@ -246,8 +246,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              newParticles.push({
                  id: pId++,
                  style: { 
-                     left: `${randomRange(38, 43)}%`, 
-                     top: `${randomRange(62.5, 63.5)}%`, 
+                     left: `${randomRange(36, 42)}%`, 
+                     top: `${randomRange(64.5, 66)}%`, 
                      '--vib-speed': SPEED_CONDUCTOR, 
                      '--bg-color': COLOR_OFF,
                      animationDelay: `-${Math.random()}s` 
@@ -261,8 +261,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              newParticles.push({
                  id: pId++,
                  style: { 
-                     left: `${randomRange(56.3, 61.7)}%`, 
-                     top: `${randomRange(62.5, 63.5)}%`, 
+                     left: `${randomRange(56.5, 63)}%`, 
+                     top: `${randomRange(64.5, 66)}%`, 
                      '--vib-speed': SPEED_CONDUCTOR, 
                      '--bg-color': COLOR_OFF,
                      animationDelay: `-${Math.random()}s` 
@@ -276,8 +276,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              newParticles.push({
                  id: pId++,
                  style: { 
-                     left: `${randomRange(47, 53)}%`, 
-                     top: `${randomRange(45, 52)}%`, 
+                     left: `${randomRange(46, 53.5)}%`, 
+                     top: `${randomRange(44, 53.5)}%`, 
                      '--vib-speed': SPEED_SEMICONDUCTOR, 
                      '--bg-color': COLOR_OFF,
                      animationDelay: `-${Math.random()}s` 
@@ -291,8 +291,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              newParticles.push({
                  id: pId++,
                  style: { 
-                     left: `${randomRange(6, 35)}%`, 
-                     top: `${randomRange(62, 64)}%`, 
+                     left: `${randomRange(1, 34)}%`, 
+                     top: `${randomRange(63.5, 66.5)}%`, 
                      '--vib-speed': SPEED_INSULATOR, 
                      '--bg-color': COLOR_OFF,
                      animationDelay: `-${Math.random()}s` 
@@ -306,8 +306,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              newParticles.push({
                  id: pId++,
                  style: { 
-                     left: `${randomRange(65, 94)}%`,
-                     top: `${randomRange(62, 64)}%`, 
+                     left: `${randomRange(65, 98)}%`,
+                     top: `${randomRange(63.5, 66.5)}%`, 
                      '--vib-speed': SPEED_INSULATOR, 
                      '--bg-color': COLOR_OFF,
                      animationDelay: `-${Math.random()}s` 
@@ -321,8 +321,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
              newParticles.push({
                  id: pId++,
                  style: { 
-                     left: `${randomRange(44, 56)}%`, 
-                     top: `${randomRange(35, 38)}%`, 
+                     left: `${randomRange(42, 56.5)}%`, 
+                     top: `${randomRange(34.5, 39.5)}%`, 
                      '--vib-speed': SPEED_INSULATOR, 
                      '--bg-color': COLOR_OFF,
                      animationDelay: `-${Math.random()}s` 
@@ -377,8 +377,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
           0% { opacity: 0; transform: scale(0.5); margin-left: 0; }
           20% { opacity: 1; transform: scale(1); background-color: #22d3ee; } /* cyan-400 */
           60% { top: 35%; margin-left: 0; opacity: 1; }
-          90% { top: 17%; margin-left: var(--target-shift); opacity: 1; transform: scale(1); background-color: #22d3ee; }
-          100% { top: 17%; margin-left: var(--target-shift); opacity: 0; transform: scale(1.5); background-color: #67e8f9; } /* cyan-300 */
+          90% { top: 18%; margin-left: var(--target-shift); opacity: 1; transform: scale(1); background-color: #22d3ee; }
+          100% { top: 18%; margin-left: var(--target-shift); opacity: 0; transform: scale(1.5); background-color: #67e8f9; } /* cyan-300 */
         }
         .solar-gap-attract {
           position: absolute; width: 7px; height: 7px; border-radius: 50%; 
@@ -389,8 +389,8 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
         @keyframes solarLoop {
           0% { top: 70%; left: var(--pos-x); opacity: 0; transform: scale(0.5); }
           40% { top: 30%; left: var(--pos-x); opacity: 1; transform: scale(1); background-color: #22d3ee; } /* cyan-400 */
-          45% { top: 20%; left: var(--pos-x); background-color: #60a5fa; } /* blue-400 도선 색 */
-          55% { top: 20%; left: calc(100% - 90px); } 
+          45% { top: 22%; left: var(--pos-x); background-color: #60a5fa; } /* blue-400 도선 색 */
+          55% { top: 22%; left: calc(100% - 90px); } 
           70% { top: 50%; left: calc(100% - 90px); background-color: #67e8f9; box-shadow: 0 0 10px #22d3ee; transform: scale(1.5); } /* 모터 지날 때 빛남 (cyan) */
           75% { top: 60%; left: calc(100% - 90px); background-color: #60a5fa; box-shadow: none; transform: scale(1); } /* 다시 도선 색 */
           85% { top: 88%; left: calc(100% - 90px); }
@@ -426,12 +426,12 @@ const ElectronAnimation = ({ type, isEnergyOn }: Props) => {
         }
 
         @keyframes ledFlowRight {
-          0% { left: -5%; top: 63%; opacity: 1; } 30% { left: 45%; top: 63%; }
-          40% { left: 45%; top: 45%; background-color: #60a5fa; box-shadow: none; }
+          0% { left: -5%; top: 65%; opacity: 1; } 30% { left: 43%; top: 65%; }
+          40% { left: 43%; top: 47%; background-color: #60a5fa; box-shadow: none; }
           /* LED 발광 시 노란색 대신 형광 하늘색 */
-          45% { left: 50%; top: 45%; background-color: #67e8f9; box-shadow: 0 0 15px #22d3ee; transform: scale(1.8); } 
-          50% { left: 55%; top: 45%; background-color: #60a5fa; box-shadow: none; transform: scale(1); }
-          60% { left: 55%; top: 63%; } 100% { left: 105%; top: 63%; opacity: 1; }
+          45% { left: 50%; top: 47%; background-color: #67e8f9; box-shadow: 0 0 15px #22d3ee; transform: scale(1.8); } 
+          50% { left: 55%; top: 47%; background-color: #60a5fa; box-shadow: none; transform: scale(1); }
+          60% { left: 55%; top: 65%; } 100% { left: 105%; top: 65%; opacity: 1; }
         }
         .led-power-flow {
           position: absolute; width: 9px; height: 9px; border-radius: 50%; 

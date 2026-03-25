@@ -126,25 +126,6 @@ export default function StageOne({ onSuccess, notify }: any) {
   const [activeObject, setActiveObject] = useState<any>(null);
   const [feedback, setFeedback] = useState<{ x: number, y: number, type: 'true' | 'false' } | null>(null);
 
-  // 컨테이너 크기 비례 폰트 스케일링
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [scaleFactor, setScaleFactor] = useState(1);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    
-    const observer = new ResizeObserver((entries) => {
-      // 노트북 가로 절반 사이즈(약 750px 내외)에서 작업하셨음을 감안하여 기준값을 750으로 맞췄습니다.
-      // 💡 만약 전체 화면으로 키웠을 때 글씨가 너무 크다면 750을 900이나 1000으로 올려주세요!
-      const BASE_WIDTH = 750; 
-      const currentWidth = entries[0].contentRect.width;
-      setScaleFactor(currentWidth / BASE_WIDTH);
-    });
-    
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
-  }, [activeObject]); // activeObject가 켜질 때마다 다시 계산하도록 의존성 추가
-
   useEffect(() => {
     if (feedback && feedback.type === 'false') {
       const timer = setTimeout(() => setFeedback(null), 2000);
@@ -240,7 +221,6 @@ export default function StageOne({ onSuccess, notify }: any) {
                 {/* 수정 포인트 2: 이 영역(containerRef)을 완벽한 16:9 비율(aspect-video)로 자물쇠처럼 고정시킵니다. */}
                 <div className="w-full bg-black flex justify-center items-center">
                   <div 
-                    ref={containerRef} 
                     className="relative w-full aspect-video cursor-crosshair overflow-hidden" 
                     onClick={(e) => handleAreaClick(e, null, activeObject.units)}
                   >
@@ -248,24 +228,19 @@ export default function StageOne({ onSuccess, notify }: any) {
                     <img src={activeObject.image} className="absolute inset-0 w-full h-full object-cover pointer-events-none" alt="zoom" />
                     
                     {/* 텍스트 렌더링 - 비율에 맞춰 스케일링 */}
-                    {activeObject.texts.map((t: any, idx: number) => {
-                      const originalSize = parseFloat(t.size);
-                      const scaledSize = `${originalSize * scaleFactor}px`;
-                      
-                      return (
-                        <span 
-                          key={idx} 
-                          className={`absolute pointer-events-none whitespace-pre-wrap ${t.color}`} 
-                          style={{ 
-                            top: t.top, left: t.left, 
-                            fontSize: scaledSize, 
-                            transform: `rotate(${t.rotate})` 
-                          }}
-                        >
-                          {t.text}
-                        </span>
-                      )
-                    })}
+                    {activeObject.texts.map((t: any, idx: number) => (
+                      <span 
+                        key={idx} 
+                        className={`absolute pointer-events-none whitespace-pre-wrap ${t.color}`} 
+                        style={{ 
+                          top: t.top, left: t.left, 
+                          fontSize: t.size, // <- scaleFactor 지우고 t.size 그대로 사용
+                          transform: `rotate(${t.rotate})` 
+                        }}
+                      >
+                        {t.text}
+                      </span>
+                    ))}
 
                     {/* 히트박스 영역 */}
                     {activeObject.units.map((u: any) => (
@@ -287,7 +262,7 @@ export default function StageOne({ onSuccess, notify }: any) {
                           className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-40"
                           style={{ 
                             left: `${feedback.x}%`, top: `${feedback.y}%`,
-                            width: `${40 * scaleFactor}px`, height: `${40 * scaleFactor}px`
+                            width: '40px', height: '40px'
                           }}
                         />
                       )}
@@ -303,7 +278,7 @@ export default function StageOne({ onSuccess, notify }: any) {
                           className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30 opacity-80"
                           style={{ 
                             left: `${centerX}%`, top: `${centerY}%`,
-                            width: `${40 * scaleFactor}px`, height: `${40 * scaleFactor}px`
+                            width: '40px', height: '40px'
                           }}
                           alt="수집됨"
                         />

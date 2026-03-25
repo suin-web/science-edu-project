@@ -93,14 +93,22 @@ export default function GeneFlowMain() {
   useEffect(() => {
     const handleResize = () => {
       const width = window.innerWidth;
-      const baseWidth = 896; // max-w-4xl (고정 너비)
-      const padding = 40; // 좌우 여백 확보
+      const height = window.innerHeight;
       
-      if (width < baseWidth + padding) {
-        setScale((width - padding) / baseWidth);
-      } else {
-        setScale(1);
-      }
+      const baseWidth = 896;  // 컨테이너 고정 너비
+      const baseHeight = 700; // 컨테이너 고정 높이
+      
+      const paddingX = 40; // 좌우 최소 여백
+      const paddingY = 80; // 상하 최소 여백 (위아래로 너무 꽉 차지 않게 여유를 줌)
+      
+      // 가로 비율과 세로 비율을 각각 계산
+      const scaleX = (width - paddingX) / baseWidth;
+      const scaleY = (height - paddingY) / baseHeight;
+      
+      // 가로, 세로 중 '더 많이 좁아진 쪽(더 작은 숫자)'을 기준으로 축소! (최대 1배까지만)
+      const finalScale = Math.min(scaleX, scaleY, 1);
+      
+      setScale(finalScale);
     };
 
     handleResize(); // 초기 로드 시 한 번 실행
