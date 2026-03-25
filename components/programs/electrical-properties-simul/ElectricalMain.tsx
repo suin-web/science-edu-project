@@ -420,7 +420,7 @@ const ElectricalMain = () => {
         <div className="w-full flex flex-col items-center justify-start pt-8 flex-1">
             
             <div className="w-full text-center z-20 pointer-events-none">
-                <h3 className="text-2xl font-bold text-white mb-2 flex items-center justify-center gap-2 mt-5">🔬 전자 현미경 뷰</h3>
+                <h3 className="text-2xl font-bold text-white mb-2 flex items-center justify-center gap-2 mt-5">전자 현미경 뷰</h3>
                 
                 <div className={`inline-flex items-center mt-5 gap-2 px-5 py-3 rounded-full text-lg font-bold shadow-lg transition-all
                     ${hoveredMaterial === 'conductor' ? 'bg-blue-100 text-blue-800' : 
@@ -447,7 +447,7 @@ const ElectricalMain = () => {
                 {/* 상태 메시지 */}
                 <div className="h-6 mt-4 flex items-center justify-center">
                     {hoveredMaterial?.includes('semiconductor') && isEnergyOn && (
-                        <p className="text-yellow-300 text-sm font-bold animate-pulse drop-shadow">⚡ 에너지를 받아 전자가 활발해졌어요! ⚡</p>
+                        <p className="text-yellow-300 text-sm font-bold animate-pulse drop-shadow">에너지를 받아 전자가 활발해졌어요!</p>
                     )}
                 </div>
             </div>

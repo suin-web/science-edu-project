@@ -55,7 +55,7 @@ export default function RecipeQuest({ dnaSequence, onComplete }: RecipeQuestProp
       <h2 className="text-2xl font-bold text-amber-900 mb-2">미션 1: 레시피 암호 해독</h2>
       
       <p className="text-gray-600 mb-4 text-center">
-        DNA의 짝꿍 염기를 눌러서 암호를 완성하세요!<br/>
+        DNA의 짝염기를 눌러서 암호를 완성하세요!<br/>
       </p>
 
       {/* --- 💡 힌트 버튼 영역 --- */}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, CheckCircle, ArrowRight, User } from 'lucide-react';
+import { Search, CheckCircle, User } from 'lucide-react';
 
 interface FindThiefQuestProps {
   dnaSequence: string;
@@ -11,6 +11,7 @@ export default function FindThiefQuest({ dnaSequence, rnaSequence, onComplete }:
   const [foundIndices, setFoundIndices] = useState<number[]>([]);
   const [phase, setPhase] = useState<'searching' | 'quiz' | 'done'>('searching');
   const [errorIndex, setErrorIndex] = useState<number | null>(null);
+  const [clickError, setClickError] = useState(false);
 
   const [quizAnswer, setQuizAnswer] = useState<{ from: string; to: string }>({ from: '', to: '' });
   const [quizError, setQuizError] = useState(false);
@@ -33,7 +34,12 @@ export default function FindThiefQuest({ dnaSequence, rnaSequence, onComplete }:
       }
     } else {
       setErrorIndex(index);
-      setTimeout(() => setErrorIndex(null), 500);
+      setClickError(true);
+      // --- 오답 피드백 지속 시간 조절 (현재 1.5초) ---
+      setTimeout(() => {
+        setErrorIndex(null);
+        setClickError(false);
+      }, 2000); 
     }
   };
 
@@ -41,9 +47,9 @@ export default function FindThiefQuest({ dnaSequence, rnaSequence, onComplete }:
     if (quizAnswer.from === 'T' && quizAnswer.to === 'U') {
       setPhase('done');
     } else {
-      // 오답일 때 에러 메시지 표시
       setQuizError(true);
-      setTimeout(() => setQuizError(false), 3500);
+      // --- 퀴즈 오답 메시지 지속 시간 조절 (현재 2.5초) ---
+      setTimeout(() => setQuizError(false), 2500);
     }
   };
 
@@ -56,66 +62,69 @@ export default function FindThiefQuest({ dnaSequence, rnaSequence, onComplete }:
       </h2>
       
       {phase === 'searching' && (
-        <div className="bg-amber-50 p-4 rounded-lg border border-amber-200 text-center mb-6 max-w-2xl">
+        <div className="bg-amber-50 p-4 rounded-lg border border-amber-200 text-center mb-6 max-w-2xl relative">
            <p className="text-gray-700 font-medium">
-             아래 두 줄을 세로 알파벳끼리 비교해서 <span className="text-red-600 font-bold bg-red-100 px-1 rounded">다른 알파벳</span>을 모두 찾아주세요.
+             아래 두 줄에서 같은 세로줄의 알파벳끼리 비교해서 <span className="text-red-600 font-bold bg-red-100 px-1 rounded">다른 알파벳</span>을 모두 찾아주세요.
              <br/>(총 <span className="font-bold text-amber-600">{diffIndices.length}개</span>)
            </p>
+           {clickError && (
+             <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 bg-red-600 text-white text-sm px-3 py-1 rounded-full shadow-lg animate-bounce font-bold whitespace-nowrap z-50">
+               다시 생각해보세요! 두 알파벳이 같지 않나요?
+             </div>
+           )}
         </div>
       )}
 
       {/* --- 비교 게임 영역 --- */}
-      <div className="w-full overflow-x-auto p-4 border-x-2 border-amber-100/50 mb-6 scrollbar-hide relative">
-        <div className="flex gap-3 min-w-max px-4 mt-6">
-          
-          {/* [수정 포인트] 왼쪽 라벨 고정 및 가림 처리
-             1. sticky left-0: 스크롤해도 왼쪽에 고정
-             2. z-20: 다른 글자들보다 위에 뜸
-             3. bg-white: 배경을 흰색으로 칠해서 뒤로 지나가는 글자를 가림
-             4. shadow-r: 오른쪽 경계선에 그림자를 줘서 구분감 줌
-          */}
-          <div className="flex flex-col gap-2 pt-8 sticky left-0 top-0 z-20 bg-white pr-4 -mt-6 border-r border-gray-100 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.05)]">
-            <div className="h-12 flex items-center font-bold text-gray-500 text-sm whitespace-nowrap">해석한 레시피</div>
-            <div className="h-12 flex items-center font-bold text-red-500 text-sm whitespace-nowrap">도둑의 쪽지</div>
-          </div>
+      <div className="w-full border-x-2 border-amber-100/50 mb-6 relative bg-white/30 rounded-lg shadow-inner flex overflow-hidden">
+        
+        {/* [수정 포인트 1] 왼쪽 고정 라벨 영역 - 스크롤 영역 밖으로 완전히 분리 */}
+        <div className="flex flex-col gap-2 pt-10 pb-4 z-30 bg-[#fdfaf5] pr-6 pl-4 border-r-2 border-amber-100 shadow-[4px_0_10px_rgba(0,0,0,0.05)] shrink-0">
+          <div className="h-12 flex items-center font-bold text-gray-500 text-sm whitespace-nowrap">해석한 레시피</div>
+          <div className="h-12 flex items-center font-bold text-red-500 text-sm whitespace-nowrap">도둑의 쪽지</div>
+        </div>
 
-          {dnaSequence.split('').map((dnaBase, index) => {
-            const rnaBase = rnaSequence[index];
-            const isFound = foundIndices.includes(index);
-            const isError = errorIndex === index;
+        {/* [수정 포인트 2] 실제 스크롤되는 영역 - 패딩 제거 및 여백 조정 */}
+        <div className="overflow-x-auto flex-1 p-4 pt-10 scrollbar-hide">
+          <div className="flex gap-3 min-w-max">
+            {dnaSequence.split('').map((dnaBase, index) => {
+              const rnaBase = rnaSequence[index];
+              const isFound = foundIndices.includes(index);
+              const isError = errorIndex === index;
 
-            return (
-              <div 
-                key={index} 
-                onClick={() => handleBlockClick(index)}
-                className={`
-                  flex flex-col gap-2 cursor-pointer transition-all duration-200 rounded-lg p-1 group relative z-10
-                  ${isFound ? 'bg-green-100 ring-2 ring-green-400' : 'hover:bg-gray-100'}
-                  ${isError ? 'animate-shake bg-red-100' : ''}
-                `}
-              >
-                <div className={`
-                  w-10 h-12 flex items-center justify-center rounded font-bold text-lg border-2
-                  ${isFound ? 'border-green-300 text-gray-500 bg-white' : 'border-gray-200 bg-white text-gray-600'}
-                `}>
-                  {dnaBase}
-                </div>
-
-                <div className={`
-                  w-10 h-12 flex items-center justify-center rounded font-bold text-lg border-2 shadow-sm
-                  ${isFound ? 'bg-red-500 text-white border-red-600 font-black' : 'bg-gray-50 border-gray-300 text-gray-800'}
-                `}>
-                  {rnaBase}
-                </div>
-
-                {isFound && (
-                  <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white rounded-full p-0.5 shadow-md z-20">
-                    <CheckCircle className="w-5 h-5 text-green-600" />
+              return (
+                <div 
+                  key={index} 
+                  onClick={() => handleBlockClick(index)}
+                  className={`
+                    flex flex-col gap-2 cursor-pointer transition-all duration-200 rounded-lg p-1 group relative z-10
+                    ${isFound ? 'bg-green-100 ring-2 ring-green-400' : 'hover:bg-gray-100/50'}
+                    ${isError ? 'animate-shake bg-red-100' : ''}
+                  `}
+                >
+                  <div className={`
+                    w-10 h-12 flex items-center justify-center rounded font-bold text-lg border-2
+                    ${isFound ? 'border-green-300 text-gray-500 bg-white' : 'border-gray-200 bg-white text-gray-600'}
+                  `}>
+                    {dnaBase}
                   </div>
-                )}
-              </div>
-            );
-          })}
+
+                  <div className={`
+                    w-10 h-12 flex items-center justify-center rounded font-bold text-lg border-2 shadow-sm
+                    ${isFound ? 'bg-red-500 text-white border-red-600 font-black' : 'bg-gray-50 border-gray-300 text-gray-800'}
+                  `}>
+                    {rnaBase}
+                  </div>
+
+                  {isFound && (
+                    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white rounded-full p-0.5 shadow-md z-20">
+                      <CheckCircle className="w-5 h-5 text-green-600" />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -164,7 +173,6 @@ export default function FindThiefQuest({ dnaSequence, rnaSequence, onComplete }:
             정답 확인
           </button>
           
-          {/* [수정 포인트] 오답 시 메시지 표시 */}
           {quizError && (
             <p className="text-red-500 font-bold mt-3 animate-bounce">
               다시 생각해보세요! (힌트: 아까 찾은 다른 부분을 떠올려보세요)
