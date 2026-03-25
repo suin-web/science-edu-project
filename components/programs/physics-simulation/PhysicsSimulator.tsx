@@ -15,11 +15,10 @@ const impulse = PHYSICS.m * Math.sqrt(2 * PHYSICS.g * PHYSICS.h); // 고정된 �
 export default function PhysicsSimulator() {
   const [simData, setSimData] = useState<any>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { messages, sendMessage, status } = useChat({ 
-    transport: new DefaultChatTransport({
-      api: '/api/chat',
-    }),
-  });
+  const { messages, sendMessage, status } = useChat();
+
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => setIsMounted(true), []);
 
   const isWorking = status === 'streaming' || status === 'submitted';
 
@@ -148,65 +147,67 @@ export default function PhysicsSimulator() {
               </div>
             </div>
             
-            <div className="flex-1 w-full transition-all duration-500">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart 
-                  data={getGraphData(simData?.dt || 0.008, simData?.force || 95)} 
-                  margin={{ top: 20, right: 20, left: -13, bottom: -5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#475569" />
-
-                  <XAxis 
-                    dataKey="time"  
-                    type="number"
-                    hide={false}
-                    tick={false} 
-                    axisLine={{ stroke: '#64748b', strokeWidth: 2 }}
-                    domain={[0, 0.1]} // 시간 도메인 확보
+            <div className="flex-1 w-full min-h-[350px] h-[350px] transition-all duration-500 relative">
+              {isMounted && (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart 
+                    data={getGraphData(simData?.dt || 0.008, simData?.force || 95)} 
+                    margin={{ top: 20, right: 20, left: -13, bottom: -5 }}
                   >
-                    <Label 
-                      value="시간 (s)" 
-                      position="right" 
-                      dx={-40}
-                      dy={3} 
-                      fill="#e2e8f0" // slate-300 상당
-                      fontSize={12} 
-                      fontWeight="bold" 
-                    />
-                  </XAxis>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#475569" />
 
-                  <YAxis 
-                    domain={[0, 110]} 
-                    hide={false}
-                    tick={false} 
-                    axisLine={{ stroke: '#64748b', strokeWidth: 2 }}
-                  >
-                    <Label 
-                      value="힘 (N)" 
-                      position="top"
-                      dy={15}
-                      dx={0}
-                      fill="#e2e8f0"
-                      fontSize={12} 
-                      fontWeight="bold"
-                    />
-                  </YAxis>
+                    <XAxis 
+                      dataKey="time"  
+                      type="number"
+                      hide={false}
+                      tick={false} 
+                      axisLine={{ stroke: '#64748b', strokeWidth: 2 }}
+                      domain={[0, 0.1]} // 시간 도메인 확보
+                    >
+                      <Label 
+                        value="시간 (s)" 
+                        position="right" 
+                        dx={-40}
+                        dy={3} 
+                        fill="#e2e8f0" // slate-300 상당
+                        fontSize={12} 
+                        fontWeight="bold" 
+                      />
+                    </XAxis>
 
-                  <Area type="monotone" dataKey="baseForce" stroke="#475569" fill="#334155" isAnimationActive={false} />
-                  <Area type="monotone" dataKey="currentForce" stroke={simData?.success ? "#10b981" : "#f43f5e"} fill={simData?.success ? "#10b98111" : "#f43f5e11"} strokeWidth={4} />
+                    <YAxis 
+                      domain={[0, 110]} 
+                      hide={false}
+                      tick={false} 
+                      axisLine={{ stroke: '#64748b', strokeWidth: 2 }}
+                    >
+                      <Label 
+                        value="힘 (N)" 
+                        position="top"
+                        dy={15}
+                        dx={0}
+                        fill="#e2e8f0"
+                        fontSize={12} 
+                        fontWeight="bold"
+                      />
+                    </YAxis>
 
-                  <Tooltip content={({ active, payload }) => {
-                    if (active && payload && payload.length) return (
-                      <div className="bg-slate-700 border border-slate-600 p-3 rounded-xl shadow-2xl">
-                        <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Impact Force</p>
-                        <p className="text-xl font-bold text-white">{payload[1]?.value?.toFixed(1)} N</p>
-                      </div>
-                    ); return null;
-                  }} />
+                    <Area type="monotone" dataKey="baseForce" stroke="#475569" fill="#334155" isAnimationActive={false} />
+                    <Area type="monotone" dataKey="currentForce" stroke={simData?.success ? "#10b981" : "#f43f5e"} fill={simData?.success ? "#10b98111" : "#f43f5e11"} strokeWidth={4} />
 
-                  <ReferenceLine y={PHYSICS.f_limit} stroke="#ef4444" strokeDasharray="5 5" strokeWidth={2.5} />
-                </AreaChart>
-              </ResponsiveContainer>
+                    <Tooltip content={({ active, payload }) => {
+                      if (active && payload && payload.length) return (
+                        <div className="bg-slate-700 border border-slate-600 p-3 rounded-xl shadow-2xl">
+                          <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Impact Force</p>
+                          <p className="text-xl font-bold text-white">{payload[1]?.value?.toFixed(1)} N</p>
+                        </div>
+                      ); return null;
+                    }} />
+
+                    <ReferenceLine y={PHYSICS.f_limit} stroke="#ef4444" strokeDasharray="5 5" strokeWidth={2.5} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </div>
 
