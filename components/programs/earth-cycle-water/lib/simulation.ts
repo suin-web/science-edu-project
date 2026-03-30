@@ -87,7 +87,7 @@ export function makeParticle(
 
   return {
     x, y, state, zone: z, vx, vy,
-    r: state === STATE.VAPOR ? 2.5 : state === STATE.ICE ? 3 : 2,
+    r: state === STATE.VAPOR ? 2.5 : (state as ParticleState) === STATE.ICE ? 3 : 2,
     alpha: state === STATE.VAPOR ? 0.80 : 0.92,
     trail: [], age: Math.random() * 200,
     inCloud: false, cloudTimer: 0,
