@@ -1,6 +1,6 @@
 "use client";
 
-import MotionMain from '@/components/programs/motion-analyzer/MotionMain';
+import MotionMain from '@/components/programs/motion-analyzer/MotionTrackerMain';
 
 export default function TestGamePage() {
   return (

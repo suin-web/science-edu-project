@@ -90,15 +90,26 @@ const SimulatorContent = ({ currentMineral, isSmashed, showMacro }: any) => {
 
 export default function MineralSimulator(props: any) {
   return (
-    <div className="w-full h-full bg-slate-800 rounded-l-3xl shadow-inner overflow-hidden">
-      <Canvas camera={{ position: [0, 8, 35], fov: 45 }}>
+    // 1. 하드코딩된 w-[780px] h-[800px] 대신 absolute inset-0 으로 부모 flex 영역 꽉 채우기
+    // 2. [&_canvas]:!w-full [&_canvas]:!h-full 클래스로 내부 canvas 크기가 무조건 100%를 유지하도록 강제
+    <div className="absolute inset-0 bg-slate-800 shadow-inner overflow-hidden [&_canvas]:!w-full [&_canvas]:!h-full">
+      
+      <Canvas camera={{ position: [0, 0, 30], fov: 50 }}>
         <ambientLight intensity={1.5} />
         <pointLight position={[10, 15, 10]} intensity={2.0} />
         <Suspense fallback={null}>
           <SimulatorContent {...props} />
         </Suspense>
         <Environment preset="city" />
-        <OrbitControls makeDefault autoRotate={!props.isSmashed} autoRotateSpeed={0.8} minDistance={10} maxDistance={50} />
+        
+        <OrbitControls 
+          target={[0, -2, 0]} 
+          makeDefault 
+          autoRotate={!props.isSmashed} 
+          autoRotateSpeed={0.8} 
+          minDistance={10} 
+          maxDistance={100} 
+        />
       </Canvas>
     </div>
   );

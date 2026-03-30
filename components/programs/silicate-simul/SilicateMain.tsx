@@ -197,7 +197,7 @@ export default function SilicateMain() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
           <div 
             style={{ transform: `scale(${scale})` }}
-            className="shrink-0 bg-white rounded-3xl shadow-2xl w-[500px] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+            className="shrink-0 bg-white rounded-3xl shadow-2xl w-[640px] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
           >
             <div className="p-8 pb-6">
               <div className="text-center mb-8">
@@ -213,25 +213,25 @@ export default function SilicateMain() {
                 <div className="flex gap-4 items-start">
                   <div className="flex-shrink-0 w-7 h-7 rounded-full bg-orange-100 text-orange-500 font-black flex items-center justify-center text-sm mt-0.5">1</div>
                   <div>
-                    <h3 className="font-bold text-slate-800 text-base mb-1">규산염 사면체의 결합 유형 선택</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">관찰하고자 하는 광물의 규산염 사면체 결합 유형(독립형, 단사슬 등)을 선택하세요.</p>
+                    <h3 className="font-bold text-slate-800 text-lg mb-1">규산염 사면체의 결합 유형 선택</h3>
+                    <p className="text-s text-slate-600 leading-relaxed">관찰하고자 하는 광물의 규산염 사면체 결합 유형(독립형, 단사슬 등)을<br/>선택하세요.</p>
                   </div>
                 </div>
                 
                 <div className="flex gap-4 items-start">
                   <div className="flex-shrink-0 w-7 h-7 rounded-full bg-blue-100 text-blue-500 font-black flex items-center justify-center text-sm mt-0.5">2</div>
                   <div>
-                    <h3 className="font-bold text-slate-800 text-base mb-1">결합 구조 관찰하기</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed mb-1">규산염 사면체의 결합 형태를 다양한 각도에서 관찰해보세요.</p>
-                    <p className="text-xs text-slate-400 leading-relaxed">(광물 형태 겹쳐보기 버튼을 눌러 실제 광물의 형태를 볼 수 있어요.)</p>
+                    <h3 className="font-bold text-slate-800 text-lg mb-1">결합 구조 관찰하기</h3>
+                    <p className="text-s text-slate-600 leading-relaxed mb-1">규산염 사면체의 결합 형태를 다양한 각도에서 관찰해보세요.</p>
+                    <p className="text-sm text-slate-400 leading-relaxed">(광물 형태 겹쳐보기 버튼을 눌러 실제 광물의 형태를 볼 수 있어요.)</p>
                   </div>
                 </div>
                 
                 <div className="flex gap-4 items-start">
                   <div className="flex-shrink-0 w-7 h-7 rounded-full bg-green-100 text-green-500 font-black flex items-center justify-center text-sm mt-0.5">3</div>
                   <div>
-                    <h3 className="font-bold text-slate-800 text-base mb-1">망치로 광물 타격하기</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">망치로 타격하기 버튼을 꾹 눌러 쪼개지거나 깨지는 형태를 관찰해보세요.</p>
+                    <h3 className="font-bold text-slate-800 text-lg mb-1">망치로 광물 타격하기</h3>
+                    <p className="text-s text-slate-600 leading-relaxed">망치로 타격하기 버튼을 꾹 눌러 쪼개지거나 깨지는 형태를 관찰해보세요.</p>
                   </div>
                 </div>
               </div>
