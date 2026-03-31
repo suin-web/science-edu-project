@@ -132,34 +132,42 @@ export default function GeneFlowMain() {
   const bgImage = getBackgroundImage();
 
   return (
-    // 바깥쪽 래퍼: 스케일 비율에 맞춰 공간(높이)도 함께 줄어들도록 설정
-    <div className="w-full flex justify-center mt-10 mb-20" style={{ height: `${700 * scale}px` }}>
+    // 1. 최상단 컨테이너: 그냥 가운데 정렬만 해주는 역할 (기존에 줬던 margin-top 유지)
+    <div className="w-full flex justify-center pt-13">
       
-      {/* 실제 게임 컨테이너: 896x700 고정 후 transform: scale() 로 통째로 축소시킴 */}
+      {/* 2. [마법의 래퍼] 스케일(비율)에 맞춰 너비와 높이가 정확히 계산되는 투명 박스 */}
       <div 
-        className="w-[896px] h-[800px] shrink-0 origin-top font-sans rounded-2xl shadow-2xl border border-amber-950 bg-[#FFF8E7] flex flex-col relative overflow-hidden"
-        style={{ transform: `scale(${scale})` }}
+        style={{ 
+          width: `${896 * scale}px`, 
+          height: `${700 * scale}px`, 
+          position: 'relative' 
+        }}
       >
-        <header className="relative z-20 flex items-center justify-between border-b border-amber-900/10 px-6 py-3 bg-amber-950 shadow-md shrink-0">
-          <h1 className="text-lg font-bold text-amber-100 flex items-center gap-3">
-            <BookOpen className="w-5 h-5 text-amber-700" />
-            {gameData.title}
-          </h1>
-          <div className="px-5 py-1.5 bg-amber-100 border border-amber-200 text-amber-900 rounded-full text-sm font-bold shadow-sm transition-all">
-            {step === 'conclusion' ? '학습 정리' : step.startsWith('intro') ? '프롤로그' : '미션 진행 중'}
-          </div>
-        </header>
-
-        <main 
-          className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-8 overflow-y-auto"
-          style={bgImage ? {
-            backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url(${getBackgroundImage()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-            backgroundAttachment: 'scroll'
-          } : {}}
+        {/* 3. 실제 게임 화면: origin-top-left(왼쪽 위 모서리)를 기준으로 고정시키고 줄어듦 */}
+        <div 
+          className="absolute top-0 left-0 w-[896px] h-[700px] shrink-0 origin-top-left font-sans rounded-2xl shadow-2xl border border-amber-950 bg-[#FFF8E7] flex flex-col overflow-hidden"
+          style={{ transform: `scale(${scale})` }}
         >
+          <header className="relative z-20 flex items-center justify-between border-b border-amber-900/10 px-6 py-3 bg-amber-950 shadow-md shrink-0">
+            <h1 className="text-lg font-bold text-amber-100 flex items-center gap-3">
+              <BookOpen className="w-5 h-5 text-amber-700" />
+              {gameData.title}
+            </h1>
+            <div className="px-5 py-1.5 bg-amber-100 border border-amber-200 text-amber-900 rounded-full text-sm font-bold shadow-sm transition-all">
+              {step === 'conclusion' ? '학습 정리' : step.startsWith('intro') ? '프롤로그' : '미션 진행 중'}
+            </div>
+          </header>
+
+          <main 
+            className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-8 overflow-y-auto"
+            style={bgImage ? {
+              backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url(${getBackgroundImage()})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+              backgroundAttachment: 'scroll'
+            } : {}}
+          >
           {step === 'intro_welcome' && (
             <div className="animate-fade-in flex flex-col items-center w-full max-w-2xl py-10"> 
                 <div className="bg-white p-10 rounded-3xl shadow-xl border border-amber-900 w-full text-center">
@@ -485,6 +493,7 @@ export default function GeneFlowMain() {
 
         </main>
       </div>
+    </div>
     </div>
   );
 }

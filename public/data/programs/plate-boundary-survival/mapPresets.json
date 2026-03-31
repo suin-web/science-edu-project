@@ -1,0 +1,37 @@
+{
+  "maps": [
+    {
+      "id": "map_a",
+      "name": "대양의 격돌",
+      "recommendedPlayers": 4,
+      "theme": "바다를 공유하는 4개의 각기 다른 대륙. 지진 해일(수권)의 연쇄 작용이 핵심.",
+      "players": [
+        { "id": "P1", "boundaryType": "해양판-대륙판 수렴형 (해구/습곡산맥)", "hazards": ["volcano", "earthquake", "tsunami"], "difficulty": "최상", "description": "난이도 최상. 화산과 지진 해일 콤보가 쏟아지지만, 온천/지열 발전 효율이 가장 높은 포지션." },
+        { "id": "P2", "boundaryType": "해양판-해양판 발산형 (해령)", "hazards": ["earthquake", "tsunami"], "difficulty": "상", "description": "난이도 상. 바다 한가운데라 지진 해일의 발원지가 됨. 무역 항구를 지어 돈을 벌기 좋음." },
+        { "id": "P3", "boundaryType": "대륙판-대륙판 수렴형 (거대 산맥)", "hazards": ["earthquake"], "difficulty": "하", "description": "난이도 하. 화산 없음! 지진만 방어하면 됨. 든든한 기술 연구 담당." },
+        { "id": "P4", "boundaryType": "보존형 경계 (변환 단층)", "hazards": ["earthquake"], "difficulty": "하", "description": "난이도 하. 화산 없음. 천발 지진만 잦게 일어남. 초반 성장이 가장 안정적." }
+      ]
+    },
+    {
+      "id": "map_b",
+      "name": "갈라지는 대륙",
+      "recommendedPlayers": 3,
+      "theme": "거대한 하나의 대륙을 3명이 나눠 쓴 상태. 화산재(기권)로 인한 농작물 피해가 핵심.",
+      "players": [
+        { "id": "P1", "boundaryType": "대륙판-대륙판 발산형 (열곡대)", "hazards": ["volcano", "earthquake"], "difficulty": "중", "description": "화산과 지진 발생. 지열 발전 가능." },
+        { "id": "P2", "boundaryType": "해양판-해양판 수렴형 (호상 열도)", "hazards": ["volcano", "earthquake", "tsunami"], "difficulty": "상", "description": "화산, 지진, 지진 해일 발생. 해산물(식량) 특화 지역." },
+        { "id": "P3", "boundaryType": "대륙판-대륙판 수렴형 (거대 산맥)", "hazards": ["earthquake"], "difficulty": "하", "description": "화산 없음. 내륙 깊숙한 곳이라 해일 위험도 없음." }
+      ]
+    },
+    {
+      "id": "map_c",
+      "name": "불의 고리 듀얼",
+      "recommendedPlayers": 2,
+      "theme": "극한의 1:1 대립과 공생.",
+      "players": [
+        { "id": "P1", "boundaryType": "해양판-대륙판 수렴형 (안데스 산맥형)", "hazards": ["volcano", "earthquake", "tsunami"], "difficulty": "상", "description": "모든 재난이 발생하지만 자원이 압도적으로 넘침." },
+        { "id": "P2", "boundaryType": "보존형 경계 (산안드레아스형)", "hazards": ["earthquake"], "difficulty": "하", "description": "화산/해일 없이 오직 지진만 발생. 기술 연구 속도 2배." }
+      ]
+    }
+  ]
+}

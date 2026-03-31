@@ -15,17 +15,18 @@ export default function SilicateMain() {
 
   useEffect(() => {
     const handleResize = () => {
-      // 기준이 되는 가장 예쁜 PC 해상도 (여백 포함)
-      const baseWidth = 1240;
-      const baseHeight = 980;
+      const baseWidth = 1200;
+      const baseHeight = 900;
       
-      const widthRatio = window.innerWidth / baseWidth;
-      const heightRatio = window.innerHeight / baseHeight;
+      // [수정 1] 사이트 기본 헤더의 대략적인 높이 (픽셀 단위, 필요에 따라 조절하세요)
+      const headerHeight = 80; 
 
-      // 가로, 세로 중 더 작은 창 크기에 맞춰 축소 비율 결정
-      let newScale = Math.min(widthRatio, heightRatio);
+      const widthRatio = window.innerWidth / baseWidth;
       
-      // 창이 아무리 커져도 원래 크기(1배) 이상으로 늘어나지 않게 제한
+      // [수정 2] 화면 전체 높이에서 헤더 높이만큼 뺀 공간만 가용 공간으로 계산합니다.
+      const heightRatio = (window.innerHeight - headerHeight) / baseHeight;
+
+      let newScale = Math.min(widthRatio, heightRatio);
       if (newScale > 1) newScale = 1;
 
       setScale(newScale);
@@ -36,7 +37,6 @@ export default function SilicateMain() {
 
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-  // ------------------------------------------------
 
   const steps = [
     { id: 'olivine', label: '독립형', sub: '감람석' },
@@ -55,24 +55,29 @@ export default function SilicateMain() {
   const currentStep = steps.find(step => step.id === currentMineral);
   
   return (
-    // 배경은 브라우저 창 전체를 덮고 삐져나가는 부분은 숨깁니다.
-    <div className="w-screen h-screen bg-gradient-to-br from-slate-100 to-slate-200 font-sans flex items-center justify-center overflow-hidden">
+    // [수정 1] flex 관련 클래스를 지우고, 기준점이 될 수 있게 `relative`를 추가합니다.
+    <div className="w-screen h-screen bg-gradient-to-br from-slate-100 to-slate-100 font-sans relative overflow-hidden">
       
-      {/* [비율 고정 컨테이너] 
-        shrink-0 클래스를 추가하여 브라우저가 가로폭을 강제로 구겨버리는 것을 막았습니다.
+      {/* [수정 2] 비율 고정 컨테이너
+        - absolute, left, transform(translateX)를 조합해 브라우저 크기와 상관없이 '무조건' 화면 정중앙에 핀을 꽂습니다.
+        - top 속성으로 헤더 높이만큼 띄워줍니다. (가짜 헤더 div는 이제 필요 없습니다!)
       */}
       <div 
         style={{ 
-          transform: `scale(${scale})`, 
-          transformOrigin: 'center center',
+          position: 'absolute',
+          top: '80px',   // 사이트 상단 헤더의 높이만큼 띄워줍니다. (필요시 조절)
+          left: '50%',   // 화면의 가로 딱 절반 위치로 밀어냅니다.
+          // translateX(-50%)로 자신의 넓이의 절반만큼 다시 당겨와 완벽한 정중앙을 맞춘 뒤 축소(scale)합니다!
+          transform: `translateX(-50%) scale(${scale})`, 
+          transformOrigin: 'top center',
           width: '1200px',
           height: '900px' 
         }}
-        className="shrink-0 flex flex-col justify-center relative"
+        className="flex flex-col justify-start"
       >
         
         {/* 상단 제목 및 도움말 영역 */}
-        <div className="w-full flex justify-between items-start mb-6 px-6 pt-15">
+        <div className="w-full flex justify-between items-start mb-6 px-6">
           <div className="text-left">
             <h1 className="text-4xl font-black text-slate-800 drop-shadow-sm mb-2">
               규산염 광물 관찰하기

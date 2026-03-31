@@ -1,0 +1,80 @@
+{
+  "initialResources": {
+    "gold": 1000,
+    "pop": 500,
+    "tech": 0,
+    "maxTurn": 15
+  },
+  "buildings": [
+    {
+      "id": "residential",
+      "name": "주거 단지",
+      "type": "basic",
+      "cost": 150,
+      "refund": 75,
+      "production": { "pop": 50, "gold": 0, "tech": 0 },
+      "description": "매 턴 인구수 증가. 재해 발생 시 가장 먼저 파괴됨."
+    },
+    {
+      "id": "lab",
+      "name": "연구소",
+      "type": "basic",
+      "cost": 200,
+      "refund": 100,
+      "production": { "pop": 0, "gold": -10, "tech": 10 },
+      "description": "매 턴 연구 포인트 생산. 유지비로 자금이 소모됨."
+    },
+    {
+      "id": "geothermal",
+      "name": "지열 발전소",
+      "type": "special",
+      "requirement": "volcano",
+      "cost": 1500,
+      "refund": 750,
+      "production": { "pop": 0, "gold": 500, "tech": 0 },
+      "description": "막대한 자금 생산. 단, 화산 폭발 시 1순위 파괴."
+    },
+    {
+      "id": "port",
+      "name": "해안 무역항",
+      "type": "special",
+      "requirement": "coast",
+      "cost": 900,
+      "refund": 450,
+      "production": { "pop": 0, "gold": 300, "tech": 0 },
+      "description": "매 턴 자금 생산. 지진 해일 발생 시 파괴됨."
+    },
+    {
+      "id": "farm",
+      "name": "화산재 농장",
+      "type": "special",
+      "requirement": "post_volcano",
+      "cost": 600,
+      "refund": 300,
+      "production": { "pop": 150, "gold": 200, "tech": 0 },
+      "description": "화산 폭발 이후 비옥해진 토양에 건설. 인구와 자금 동시 생산."
+    }
+  ],
+  "technologies": {
+    "earthquake": [
+      { "level": 0, "name": "기술 없음", "cost": 0, "effect": "아무것도 예측할 수 없습니다. 기습 재해에 취약합니다." },
+      { "level": 1, "name": "지진계 설치", "cost": 45, "effect": "가짜 전조 판별 및 1~2턴 전 경고" },
+      { "level": 2, "name": "내진 설계", "cost": 90, "effect": "지진 발생 시 주거 단지/연구소 파괴 1회 면제" },
+      { "level": 3, "name": "해일 조기 경보망", "cost": 120, "effect": "지진 해일 발생 1턴 전 정확히 예측 및 완벽 방어" }
+    ],
+    "volcano": [
+      { "level": 0, "name": "기술 없음", "cost": 0, "effect": "아무것도 예측할 수 없습니다. 기습 재해에 취약합니다." },
+      { "level": 1, "name": "화산 가스 관측소", "cost": 45, "effect": "가짜 전조 판별 및 1~2턴 전 경고" },
+      { "level": 2, "name": "화산재 대피소", "cost": 90, "effect": "화산 폭발 시 인구 감소 완벽 방어 (건물은 파괴됨)" },
+      { "level": 3, "name": "대기 정화망", "cost": 120, "effect": "타 지역 화산재로 인한 글로벌 나비효과 완벽 차단" }
+    ]
+  },
+  "chanceCards": [
+    { "id": "card_gold", "name": "긴급 구호금", "probability": 30, "effectType": "add_gold", "value": 1000, "description": "즉시 자금 +1,000 획득." },
+    { "id": "card_pop", "name": "대규모 피난민 수용", "probability": 20, "effectType": "add_pop", "value": 200, "description": "즉시 인구 +200 획득. (다음 턴 식량 유지비 -100G)" },
+    { "id": "card_tech", "name": "천재 지질학자 영입", "probability": 15, "effectType": "add_tech", "value": 50, "description": "즉시 방어 기술 1단계 무료 업그레이드." },
+    { "id": "card_rebuild", "name": "용도 변경 특례법", "probability": 15, "effectType": "change_building", "value": 0, "description": "기존 건물을 파괴 페널티 없이 즉시 다른 건물로 변경." },
+    { "id": "card_steal", "name": "국제 구호 요청", "probability": 10, "effectType": "steal_gold", "value": 300, "description": "가장 자금이 많은 플레이어의 자금 300G 강제 징수." },
+    { "id": "card_shield", "name": "1회용 티타늄 방어막", "probability": 10, "effectType": "protect_building", "value": 1, "description": "재해 발생 시 지정한 건물 1개의 파괴 무효화." }
+  ]
+}

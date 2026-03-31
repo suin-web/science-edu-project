@@ -49,7 +49,7 @@ const ElectricalMain = () => {
       const handleResize = () => {
         // 기준이 되는 가장 예쁜 PC 해상도 (여백 포함)
         const baseWidth = 1400;
-        const baseHeight = 900;
+        const baseHeight = 1200;
         
         const widthRatio = window.innerWidth / baseWidth;
         const heightRatio = window.innerHeight / baseHeight;
@@ -213,7 +213,7 @@ const ElectricalMain = () => {
                     <div className="w-8 h-8 shrink-0 rounded-full bg-green-100 text-green-500 font-bold flex items-center justify-center text-lg mt-0.5">3</div>
                     <div>
                       <h3 className="text-lg font-bold text-slate-800 mb-1">물체 속 전자 이동 관찰</h3>
-                      <p className="text-slate-600 text-s leading-relaxed">전자 현미경 뷰 아래의 전체적인 전자 흐름 보기 버튼을 눌러 물체에서 전자가 이동하는 모습을 관찰해보세요.</p>
+                      <p className="text-slate-600 text-s leading-relaxed">전자 현미경 뷰 아래의 전체적인 전자 흐름 보기 버튼을 눌러 물체에서 전자가 이동하는<br/>모습을 관찰해보세요.</p>
                       <p className="text-slate-400 text-sm mt-1 font-medium">(물체 바로 아래의 버튼으로 에너지 유무에 따른 전자 모습도 비교해보세요.)</p>
                     </div>
                   </div>
