@@ -100,7 +100,7 @@ export default function StudentClassDetail() {
   const menus = [
     { title: '활동 게시판', desc: '실험 활동 사진 공유하기', icon: <ImageIcon size={28} />, color: 'bg-blue-50 text-blue-600', path: `activities` },
     { title: '학급 공지', desc: '선생님의 공지사항 확인', icon: <Megaphone size={28} />, color: 'bg-purple-50 text-purple-600', path: `/notices?id=${id}&tab=class` },
-    { title: '학급 질문답변', desc: '선생님께 질문하기', icon: <MessageCircle size={28} />, color: 'bg-green-50 text-green-600', path: `qa` },
+    { title: '학급 질문답변', desc: '선생님께 질문하기', icon: <MessageCircle size={28} />, color: 'bg-green-50 text-green-600', path: `/dashboard/not-yet` },
   ];
 
   return (

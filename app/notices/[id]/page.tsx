@@ -1,21 +1,27 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import React, { useEffect, useState, Suspense } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Calendar, User, Edit3, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 
-export default function NoticeDetailPage() {
-  const { id } = useParams(); // 공지사항의 고유 ID
+// 실제 내용을 렌더링하는 내부 컴포넌트
+function NoticeDetailContent() {
+  const { id } = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams(); 
   
+  // URL에서 type 파라미터 가져오기 (예: ?type=system)
+  const noticeType = searchParams.get('type');
+  const isSystem = noticeType === 'system';
+
   const [notice, setNotice] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [userProfile, setUserProfile] = useState<any>(null);
 
   useEffect(() => {
     const initPage = async () => {
-      // 1. 현재 로그인한 사용자의 세션 및 프로필(역할) 가져오기
+      // 1. 현재 로그인한 사용자의 세션 및 프로필 가져오기
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
         const { data: profile } = await supabase
@@ -26,10 +32,14 @@ export default function NoticeDetailPage() {
         setUserProfile(profile);
       }
 
-      // 2. 공지사항 상세 데이터와 연결된 학급 정보 가져오기
+      // 💡 2. 분기 처리: 시스템 공지면 notices, 아니면 class_notices 테이블 조회!
+      const tableName = isSystem ? 'notices' : 'class_notices';
+      // 시스템 공지에는 classrooms 조인이 필요 없으므로 선택 쿼리도 다르게 설정
+      const selectQuery = isSystem ? '*' : '*, classrooms(name, teacher_id)';
+
       const { data } = await supabase
-        .from('class_notices')
-        .select('*, classrooms(name, teacher_id)')
+        .from(tableName)
+        .select(selectQuery)
         .eq('id', id)
         .maybeSingle();
 
@@ -38,14 +48,17 @@ export default function NoticeDetailPage() {
     };
 
     initPage();
-  }, [id]);
+  }, [id, isSystem]);
 
   // 삭제 처리 함수
   const handleDelete = async () => {
     if (!confirm('이 공지사항을 정말로 삭제하시겠습니까?')) return;
 
+    // 삭제할 때도 어떤 테이블에서 지울지 결정
+    const tableName = isSystem ? 'notices' : 'class_notices';
+
     const { error } = await supabase
-      .from('class_notices')
+      .from(tableName)
       .delete()
       .eq('id', id);
 
@@ -53,17 +66,16 @@ export default function NoticeDetailPage() {
       alert('삭제 중 오류가 발생했습니다.');
     } else {
       alert('공지사항이 삭제되었습니다.');
-      router.push('/notices'); // 목록으로 돌아가기
+      router.push('/notices'); 
     }
   };
 
   // 권한 및 상태 판단 로직
   const isAdmin = userProfile?.role === 'admin';
   const isTeacher = userProfile?.role === 'teacher';
-  const isGlobalNotice = !notice?.classroom_id; // 학급ID가 없으면 서비스 공지
-  const isMyNotice = notice?.teacher_id === userProfile?.id; // 내가 작성한 공지인지 확인
+  const isGlobalNotice = isSystem; 
+  const isMyNotice = notice?.teacher_id === userProfile?.id; 
 
-  // 관리자이거나, 본인이 작성한 학급 공지인 경우 수정/삭제 가능
   const canManage = isAdmin || (isTeacher && isMyNotice);
 
   if (loading) return <div className="pt-32 text-center font-black">데이터를 불러오는 중입니다...</div>;
@@ -72,7 +84,6 @@ export default function NoticeDetailPage() {
   return (
     <div className="min-h-screen bg-white pt-28 pb-12 px-6 text-black font-sans">
       <div className="max-w-3xl mx-auto">
-        {/* 상단 네비게이션 및 관리 버튼 */}
         <div className="flex justify-between items-center mb-10">
           <button 
             onClick={() => router.back()} 
@@ -81,16 +92,13 @@ export default function NoticeDetailPage() {
             <ArrowLeft size={18} /> 뒤로 가기
           </button>
 
-          {/* 권한에 따른 수정/삭제 버튼 노출 */}
           {canManage && (
             <div className="flex gap-4">
               <button 
                 onClick={() => {
-                  if (isAdmin) {
-                    // 관리자: 관리자 전용 수정 경로로 이동
+                  if (isAdmin && isGlobalNotice) {
                     router.push(`/dashboard/admin/notices/edit/${id}`);
                   } else {
-                    // 교사: 해당 학급의 수정 경로로 이동
                     router.push(`/dashboard/teacher/class-space/${notice.classroom_id}/notices/edit/${notice.id}`);
                   }
                 }}
@@ -108,10 +116,9 @@ export default function NoticeDetailPage() {
           )}
         </div>
 
-        {/* 공지 헤더 영역 */}
         <div className="mb-8">
           <span className="text-sm font-black text-sci-blue bg-sci-blue/5 px-3 py-1 rounded-md mb-4 inline-block tracking-wider">
-            {notice.category === 'important' ? '필독 공지' : (isGlobalNotice ? '서비스 공지' : '학급 공지')}
+            {notice.is_important || notice.category === 'important' ? '필독 공지' : (isGlobalNotice ? '서비스 공지' : '학급 공지')}
           </span>
           <h1 className="text-4xl font-black tracking-tighter mb-6 leading-tight">{notice.title}</h1>
           <div className="flex items-center gap-6 text-gray-400 font-bold text-sm">
@@ -124,11 +131,19 @@ export default function NoticeDetailPage() {
           </div>
         </div>
 
-        {/* 공지 본문 내용 */}
         <div className="border-t border-gray-100 pt-10 text-lg leading-relaxed whitespace-pre-wrap font-medium text-gray-700">
           {notice.content}
         </div>
       </div>
     </div>
+  );
+}
+
+// Next.js 라우터 규칙에 따라 useSearchParams를 사용하는 컴포넌트는 Suspense로 감싸줍니다.
+export default function NoticeDetailPage() {
+  return (
+    <Suspense fallback={<div className="pt-32 text-center font-black">로딩 중...</div>}>
+      <NoticeDetailContent />
+    </Suspense>
   );
 }

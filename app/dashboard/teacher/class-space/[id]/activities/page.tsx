@@ -237,8 +237,8 @@ export default function TeacherActivitiesPage() {
            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
              <div className="flex justify-between items-center mb-10">
               <div>
-                <h1 className="text-4xl font-black tracking-tighter uppercase mb-2">Manage Activities</h1>
-                <p className="text-gray-500 font-bold">수업 주제를 생성하고 학생들의 활동을 관리하세요.</p>
+                <h1 className="text-4xl font-black tracking-tighter uppercase mb-2">수업 활동 게시판</h1>
+                <p className="text-gray-500 font-bold">활동 게시판을 생성하여 학생들과 활동을 공유해보세요.</p>
               </div>
               <button onClick={() => setShowForm(!showForm)} className="bg-black text-white px-8 py-4 rounded-3xl font-black flex items-center gap-2 hover:bg-blue-600 transition-all shadow-lg">
                 {showForm ? <X size={20}/> : <Plus size={20} />} {showForm ? '취소하기' : '새 수업 등록'}

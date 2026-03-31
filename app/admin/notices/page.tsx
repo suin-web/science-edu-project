@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { useRouter } from 'next/navigation';
-import { Trash2, Megaphone, Plus, ArrowLeft } from 'lucide-react';
+// 💡 [수정] Edit3 아이콘 추가!
+import { Trash2, Megaphone, Plus, ArrowLeft, Edit3 } from 'lucide-react'; 
 
 export default function AdminNoticeList() {
   const [notices, setNotices] = useState<any[]>([]);
@@ -40,7 +41,7 @@ export default function AdminNoticeList() {
     <div className="min-h-screen bg-[#F8F9FA] pt-28 pb-12 px-6 text-black font-sans">
       <div className="max-w-5xl mx-auto">
         
-        {/* 헤더 영역: 신규 등록 및 돌아가기 버튼 배치 */}
+        {/* 헤더 영역 (기존 동일) */}
         <div className="flex justify-between items-end mb-12">
           <div>
             <h1 className="text-4xl font-black tracking-tighter uppercase mb-3">공지사항 관리</h1>
@@ -62,44 +63,59 @@ export default function AdminNoticeList() {
           </div>
         </div>
 
-{/* 공지사항 리스트: 표준 글씨 크기 및 DB 스키마 로직 적용 */}
         <div className="space-y-6">
           {notices.length > 0 ? notices.map((notice) => {
-            // DB의 category 컬럼 값이 'important'인지 확인하여 필독 여부를 결정해
             const isImportant = notice.category === 'important';
 
             return (
-              <div key={notice.id} className="bg-white p-8 rounded-[40px] shadow-sm border border-gray-100 flex items-center justify-between group">
-                <div className="flex items-center gap-6">
-                  {/* 필독일 때 아이콘 박스 색상을 sci-blue 톤으로 변경 */}
+              <div key={notice.id} className="bg-white p-8 rounded-[40px] shadow-sm border border-gray-100 flex items-center justify-between group hover:border-sci-blue/30 transition-colors">
+                
+                {/* 💡 [수정] 이 부분을 클릭하면 상세 페이지로 이동하도록 묶어줌! */}
+                <div 
+                  className="flex items-center gap-6 flex-1 cursor-pointer"
+                  onClick={() => router.push(`/notices/${notice.id}?type=system`)} // type=system 꼬리표 달아서 이동!
+                >
                   <div className={`p-4 rounded-2xl ${isImportant ? 'bg-blue-50 text-sci-blue' : 'bg-gray-100 text-gray-400'}`}>
                     <Megaphone size={24} />
                   </div>
                   <div>
-                    {/* 제목: 필독일 때 [필독] 문구를 추가해 */}
-                    <h4 className="font-black text-xl mb-1">
+                    <h4 className="font-black text-xl mb-1 group-hover:text-sci-blue transition-colors">
                       {isImportant && <span className="text-sci-blue mr-2">[필독]</span>}
                       {notice.title}
                     </h4>
-                    {/* 날짜 표시 표준 크기 준수 */}
                     <p className="text-sm font-bold text-gray-400 uppercase">
                       {new Date(notice.created_at).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
                 
-                {/* 삭제 버튼 영역 */}
-                <button 
-                  onClick={() => handleDelete(notice.id)} 
-                  className="p-4 text-gray-300 hover:text-red-500 transition-all hover:bg-red-50 rounded-2xl"
-                  title="삭제"
-                >
-                  <Trash2 size={22} />
-                </button>
+                {/* 💡 [수정] 수정 버튼과 삭제 버튼을 나란히 배치 */}
+                <div className="flex items-center gap-2 ml-4">
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation(); // 클릭 이벤트가 부모(상세보기)로 번지는 것 방지
+                      router.push(`/admin/notices/edit/${notice.id}`);
+                    }} 
+                    className="p-4 text-gray-300 hover:text-sci-blue transition-all hover:bg-blue-50 rounded-2xl"
+                    title="수정"
+                  >
+                    <Edit3 size={22} />
+                  </button>
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(notice.id);
+                    }} 
+                    className="p-4 text-gray-300 hover:text-red-500 transition-all hover:bg-red-50 rounded-2xl"
+                    title="삭제"
+                  >
+                    <Trash2 size={22} />
+                  </button>
+                </div>
+
               </div>
             );
           }) : (
-            /* 데이터가 없을 때 표시되는 섹션 */
             <div className="text-center py-32 bg-white rounded-[45px] border-2 border-dashed border-gray-100">
               <p className="text-xl font-bold text-gray-300">등록된 공지사항이 없습니다.</p>
             </div>

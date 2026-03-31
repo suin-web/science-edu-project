@@ -175,15 +175,9 @@ const createClass = async () => {
 
                 {/* 학급별 퀵 메뉴 버튼 */}
                 <div className="flex gap-2 w-full md:w-auto">
+                  
                   <button 
-                    onClick={() => router.push(`/dashboard/teacher/class-space/${cls.id}/hall-of-fame`)}
-                    className="flex-1 md:flex-none p-4 bg-yellow-50 text-yellow-600 rounded-2xl hover:bg-yellow-600 hover:text-white transition-all group"
-                    title="명예의 전당 관리"
-                  >
-                    <Trophy size={20} />
-                  </button>
-                  <button 
-                    onClick={() => router.push(`/dashboard/teacher/class-space/${cls.id}/settings`)}
+                    onClick={() => router.push(`/dashboard/not-yet`)}
                     className="flex-1 md:flex-none p-4 bg-gray-50 text-gray-400 rounded-2xl hover:bg-black hover:text-white transition-all"
                     title="학급 설정"
                   >

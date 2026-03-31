@@ -14,13 +14,20 @@ export default function SupportWritePage() {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
   }, []);
 
+  const createMaskedId = (email?: string) => {
+    if (!email) return '비회원';
+    const [id, domain] = email.split('@');
+    return id.slice(0, 3) + '***@' + domain;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.is_private && !user && !formData.password) return alert('비밀번호를 입력해주세요.');
     
     try {
       await createInquiry({
-        user_id: user?.id,
+        user_id: user ? user.id : null, 
+        author_masked_id: createMaskedId(user?.email),
         ...formData
       });
       alert('문의가 성공적으로 등록되었습니다.');

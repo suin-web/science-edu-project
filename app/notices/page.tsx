@@ -138,10 +138,14 @@ function NoticesContent() {
             notices.map((notice) => {
               const isImportant = notice.category === 'important';
 
-return (
+              return (
                 <div 
                   key={notice.id} 
-                  onClick={() => router.push(`/notices/${notice.id}`)} 
+                  // 👇 현재 탭이 'global(서비스 공지)'이면 꼬리표를 달아서 보내주도록 수정!
+                  onClick={() => {
+                    const isSystem = activeTab === 'global';
+                    router.push(`/notices/${notice.id}${isSystem ? '?type=system' : ''}`);
+                  }}
                   className="p-10 border-b border-gray-50 last:border-none group hover:bg-gray-50 transition-all cursor-pointer font-sans"
                 >
                   <div className="flex justify-between items-start mb-4">

@@ -166,6 +166,7 @@ export const createInquiry = async (inquiryData: {
   content: string;
   is_private: boolean;
   password?: string;
+  author_masked_id: string;
 }) => {
   const { data, error } = await supabase
     .from('inquiries')
@@ -179,7 +180,8 @@ export const createInquiry = async (inquiryData: {
 export const getInquiries = async () => {
   const { data, error } = await supabase
     .from('inquiries')
-    .select('id, title, created_at, status, user_id, is_private')
+    // 💡 [수정] 끝에 profiles(full_name, email)을 추가해서 작성자 정보를 묶어옴!
+    .select('id, title, created_at, status, user_id, is_private, author_masked_id')
     .order('created_at', { ascending: false });
   if (error) throw error;
   return data;
@@ -187,10 +189,18 @@ export const getInquiries = async () => {
 
 /** 특정 문의글 상세 + 답변(댓글)들 한꺼번에 가져오기 */
 export const getInquiryDetail = async (id: string) => {
-  // 문의글 본문 조회
-  const inquiry = await supabase.from('inquiries').select('*').eq('id', id).maybeSingle();
+  const inquiry = await supabase
+    .from('inquiries')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+    
   // 해당 문의글에 달린 답변/재질문 리스트 조회
-  const comments = await supabase.from('inquiry_comments').select('*').eq('inquiry_id', id).order('created_at', { ascending: true });
+  const comments = await supabase
+    .from('inquiry_comments')
+    .select('*')
+    .eq('inquiry_id', id)
+    .order('created_at', { ascending: true });
   
   return { 
     data: inquiry.data, 

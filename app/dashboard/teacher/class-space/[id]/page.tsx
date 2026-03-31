@@ -105,8 +105,12 @@ const fetchAssignedPrograms = async () => {
               <span className="text-base">초대 코드: <span className="text-black font-black uppercase tracking-wider">{inviteCode || '...'}</span></span>
             </div>
           </div>
-          <button className="p-4 bg-gray-50 rounded-2xl hover:bg-black hover:text-white transition-all text-black">
-            <Settings size={24} />
+          <button 
+            onClick={() => router.push(`/dashboard/not-yet`)}
+            className="flex-1 md:flex-none p-4 bg-gray-50 text-gray-400 rounded-2xl hover:bg-black hover:text-white transition-all"
+            title="학급 설정"
+          >
+          <Settings size={20} />
           </button>
         </div>
 
@@ -209,7 +213,7 @@ const fetchAssignedPrograms = async () => {
             ))}
           </div>
 
-          <div onClick={() => router.push(`/dashboard/teacher/class-space/${id}/qa`)} className="bg-white p-9 rounded-[45px] shadow-sm border border-gray-100 cursor-pointer hover:border-black transition-all group text-black">
+          <div onClick={() => router.push(`/dashboard/not-yet`)} className="bg-white p-9 rounded-[45px] shadow-sm border border-gray-100 cursor-pointer hover:border-black transition-all group text-black">
             <div className="w-16 h-16 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform"><MessageCircle size={28} /></div>
             <h4 className="text-xl font-black mb-2">질문 답변</h4>
             <p className="text-sm text-gray-400 font-bold leading-tight">학생 질문 확인 및 답변 달기</p>
@@ -221,7 +225,7 @@ const fetchAssignedPrograms = async () => {
 
             <div className="my-4 text-center text-green-200 font-bold border-2 border-dashed border-green-400 rounded-[20px] py-6 text-sm">새로운 질문이 없습니다.</div>
 
-            <button onClick={() => router.push(`/dashboard/teacher/class-space/${id}/qa`)} className="w-full py-3 bg-white text-green-600 rounded-2xl font-black text-ms uppercase hover:bg-green-50 transition-all">질문함 가기</button>
+            <button onClick={() => router.push(`/dashboard/not-yet`)} className="w-full py-3 bg-white text-green-600 rounded-2xl font-black text-ms uppercase hover:bg-green-50 transition-all">질문함 가기</button>
 
           </div>
         </div>

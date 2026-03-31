@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 
 export default function AdminNoticeEdit() {
@@ -14,7 +14,7 @@ export default function AdminNoticeEdit() {
 
   useEffect(() => {
     const fetchNotice = async () => {
-      const { data } = await supabase.from('class_notices').select('*').eq('id', id).maybeSingle();
+      const { data } = await supabase.from('notices').select('*').eq('id', id).maybeSingle();
       if (data) setFormData({ title: data.title, content: data.content, category: data.category });
       setLoading(false);
     };
@@ -24,14 +24,17 @@ export default function AdminNoticeEdit() {
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setUpdating(true);
+    // 🚨 [수정] 업데이트도 notices 테이블에 해야 해!
     const { error } = await supabase
-      .from('class_notices')
+      .from('notices')
       .update({ title: formData.title, content: formData.content, category: formData.category } as any)
       .eq('id', id);
 
     if (!error) {
       alert('공지가 수정되었습니다.');
-      router.push(`/notices/${id}`);
+      router.push(`/admin/notices`); // 수정 완료 후 어드민 목록으로 이동
+    } else {
+      alert('수정 중 오류가 발생했습니다.');
     }
     setUpdating(false);
   };
@@ -45,7 +48,7 @@ export default function AdminNoticeEdit() {
           <ArrowLeft size={16} /> 취소하고 돌아가기
         </button>
         <div className="bg-white p-12 rounded-[45px] border border-gray-100 shadow-sm">
-          <h2 className="text-2xl font-black mb-10 uppercase text-sci-blue italic">Admin Notice Edit</h2>
+          <h2 className="text-2xl font-black mb-10 uppercase text-black">공지사항 수정</h2>
           <form onSubmit={handleUpdate} className="space-y-6">
             <select 
               value={formData.category} 
@@ -63,7 +66,7 @@ export default function AdminNoticeEdit() {
             <textarea 
               rows={10} value={formData.content} 
               onChange={e => setFormData({...formData, content: e.target.value})}
-              className="w-full p-6 bg-gray-50 rounded-[30px] outline-none font-bold"
+              className="w-full p-6 bg-gray-50 rounded-[30px] outline-none font-bold resize-none"
             />
             <button type="submit" disabled={updating} className="w-full bg-black text-white py-5 rounded-2xl font-black hover:bg-sci-blue transition-all">
               {updating ? '수정하는 중...' : '서비스 공지 수정 완료'}

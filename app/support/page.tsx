@@ -4,6 +4,17 @@ import React, { useEffect, useState } from 'react';
 import { getInquiries } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 
+// 💡 [추가] 아이디(이름/이메일)를 예쁘게 가려주는 마스킹 함수
+const maskId = (nameOrEmail?: string) => {
+  if (!nameOrEmail) return '비회원';
+  if (nameOrEmail.includes('@')) {
+    const [id, domain] = nameOrEmail.split('@');
+    return id.slice(0, 3) + '***@' + domain;
+  }
+  if (nameOrEmail.length <= 2) return nameOrEmail.charAt(0) + '*';
+  return nameOrEmail.charAt(0) + '*' + nameOrEmail.slice(-1);
+};
+
 export default function SupportPage() {
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,12 +53,21 @@ export default function SupportPage() {
                 onClick={() => router.push(`/support/${item.id}`)}
                 className="group p-6 border-b border-gray-100 flex justify-between items-center cursor-pointer hover:bg-gray-50 transition-colors"
               >
-                <div className="flex items-center gap-4">
-                  <span className={`text-[10px] font-black px-2 py-1 rounded-md uppercase ${item.status === 'pending' ? 'bg-gray-100 text-gray-400' : 'bg-sci-blue text-white'}`}>
-                    {item.status === 'pending' ? 'Pending' : 'Answered'}
-                  </span>
-                  <span className="font-bold text-gray-800 group-hover:text-sci-blue transition-colors">
-                    {item.is_private ? '🔒 비공개 문의입니다.' : item.title}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-3">
+                    <span className={`text-[10px] font-black px-2 py-1 rounded-md uppercase ${item.status === 'pending' ? 'bg-gray-100 text-gray-400' : 'bg-sci-blue text-white'}`}>
+                      {item.status === 'pending' ? '답변 대기 중' : '답변 완료'}
+                    </span>
+                    {/* 💡 [수정] 비공개글이라도 제목은 보이게! 🔒 아이콘만 추가 */}
+                    <span className="font-bold text-gray-800 group-hover:text-sci-blue transition-colors text-lg">
+                      {item.is_private && <span className="mr-2">🔒</span>}
+                      {item.title}
+                    </span>
+                  </div>
+                  {/* 💡 [추가] 마스킹 처리된 작성자 아이디 노출 */}
+                  <span className="text-xs font-bold text-gray-400">
+                    작성자: {item.author_masked_id}
+                    {/* (api.ts에서 profiles 정보를 불러오도록 설정되어 있어야 해!) */}
                   </span>
                 </div>
                 <span className="text-xs text-gray-300 font-bold">
