@@ -31,10 +31,10 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
 
             <div className="space-y-6 mb-10">
               <GuideStep num={1} color="bg-orange-100 text-orange-500" title="반응물 선택 및 반응 시도">
-                유영하는 반응물을 연속으로 클릭하여 반응을 시도해보세요.
+                유영하는 반응물을 연속 클릭하여 반응을 시도해보세요.
               </GuideStep>
               <GuideStep num={2} color="bg-blue-100 text-blue-500" title="효소 결합 (촉매 반응)">
-                하단 효소를 드래그하여 반응물에 붙이고, 활성화에너지 변화에 주목해보세요.
+                하단 효소를 드래그하여 반응물과 반응시켜, 활성화에너지 변화에 주목해보세요.
               </GuideStep>
               <GuideStep num={3} color="bg-emerald-100 text-emerald-500" title="생성물 확인">
                 반응 활성 100%가 되면 반응물이 생성물로 분해됩니다.

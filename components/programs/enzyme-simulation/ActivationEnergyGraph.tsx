@@ -87,8 +87,8 @@ const ActivationEnergyGraph = ({ type='1', baseEa=80, energyLevel=0, isBound=fal
       <line x1={axisX} y1={axisY} x2={axisX} y2="20" stroke={AXIS_COLOR} strokeWidth="2" markerEnd="url(#arrow)" />
       <line x1={axisX} y1={axisY} x2={width-10} y2={axisY} stroke={AXIS_COLOR} strokeWidth="2" markerEnd="url(#arrow)" />
 
-      <text x="30" y="35" fill={AXIS_COLOR} fontSize="12" fontWeight="bold" style={{ writingMode: 'vertical-rl' }}>에너지</text>
-      <text x={width - 80} y={axisY + 30} fill={AXIS_COLOR} fontSize="12" fontWeight="bold">반응의 진행</text>
+      <text x="30" y="35" fill={AXIS_COLOR} fontSize="14" fontWeight="bold" style={{ writingMode: 'vertical-rl' }}>에너지</text>
+      <text x={width - 80} y={axisY + 30} fill={AXIS_COLOR} fontSize="14" fontWeight="bold">반응의 진행</text>
 
       <path d={getPath(peakY_High)} fill="none" stroke="#F87171" strokeWidth="2" strokeDasharray="5,5" opacity="0.1" />
 
@@ -101,8 +101,8 @@ const ActivationEnergyGraph = ({ type='1', baseEa=80, energyLevel=0, isBound=fal
         transition={{ duration: 0.8, ease: "easeInOut" }}
       />
 
-      <text x={axisX + 10} y={reactantY - 15} fill="#475569" fontSize="11" fontWeight="bold">반응물</text>
-      <text x={width - 100} y={productY - 15} fill="#475569" fontSize="11" fontWeight="bold">생성물</text>
+      <text x={axisX + 10} y={reactantY - 15} fill="#475569" fontSize="14" fontWeight="bold">반응물</text>
+      <text x={width - 100} y={productY - 15} fill="#475569" fontSize="14" fontWeight="bold">생성물</text>
 
       <g style={{ opacity: isBound ? 0.2 : 0.5, transition: 'opacity 0.5s' }}>
         <line x1={axisX} y1={reactantY} x2={arrowX} y2={reactantY} stroke={AXIS_COLOR} strokeWidth="1" strokeDasharray="4,4" />
@@ -117,12 +117,12 @@ const ActivationEnergyGraph = ({ type='1', baseEa=80, energyLevel=0, isBound=fal
 
       <g style={{ opacity: isBound ? 0.3 : 1, transition: 'opacity 0.5s' }}>
         <line x1={arrowX} y1={reactantY} x2={arrowX} y2={peakY_High} stroke={AXIS_COLOR} strokeWidth="2" markerEnd="url(#arrow-ea-end)" markerStart="url(#arrow-ea-start)" />
-        <text x={arrowX + 10} y={(reactantY + peakY_High) / 2} fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinejoin="round" fontSize="10" fontWeight="900" className="select-none">효소가 없을 때의 활성화에너지</text>
+        <text x={arrowX + 10} y={(reactantY + peakY_High) / 2} fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinejoin="round" fontSize="15" fontWeight="900" className="select-none">효소가 없을 때의 활성화에너지</text>
         <text 
           x={arrowX + 10} 
           y={(reactantY + peakY_High) / 2} 
           fill={AXIS_COLOR} // 원래 글자 색상
-          fontSize="10" 
+          fontSize="15" 
           fontWeight="900" 
           className="select-none"
         >
@@ -133,12 +133,12 @@ const ActivationEnergyGraph = ({ type='1', baseEa=80, energyLevel=0, isBound=fal
       {isBound && (
         <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <line x1={arrowX} y1={reactantY} x2={arrowX} y2={peakY_Low} stroke={AXIS_COLOR} strokeWidth="2.5" markerEnd="url(#arrow-ea-end)" markerStart="url(#arrow-ea-start)" />
-          <text x={arrowX + 10} y={(reactantY + peakY_Low) / 2} fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinejoin="round" fontSize="10" fontWeight="900" className="select-none">효소가 있을 때의 활성화에너지</text>
+          <text x={arrowX + 10} y={(reactantY + peakY_Low) / 2} fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinejoin="round" fontSize="15" fontWeight="900" className="select-none">효소가 있을 때의 활성화에너지</text>
           <text 
             x={arrowX + 10} 
             y={(reactantY + peakY_Low) / 2} 
             fill="#3B82F6" // 파란색
-            fontSize="10" 
+            fontSize="15" 
             fontWeight="900" 
             className="select-none"
           >
