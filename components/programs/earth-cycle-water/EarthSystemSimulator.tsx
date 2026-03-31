@@ -5,7 +5,6 @@ import {
   Particle, Controls, FluxCounters, Zones,
   STATE, ZONE,
   computeZones, makeParticle, updateParticle,
-  getEvapRate, getPrecipRate,
 } from './lib/simulation'
 import { drawBackground, drawClouds, drawParticle, drawFluxArrows, buildTerrainGeometry, TerrainGeometry } from './lib/renderer'
 import { MISSIONS, Mission, SimState, MissionQuiz } from './lib/missions'
@@ -25,14 +24,15 @@ interface Stats {
 
 interface MissionRuntime {
   mission: Mission
-  startTime: number           // simTime when started
+  startTime: number
   sustainTimers: Record<string, number>
   condMet: Record<string, boolean>
-  triggeredQuizIds: Set<string>  // 이미 발동된 퀴즈 ID
+  triggeredQuizIds: Set<string>
 }
 
 interface CompletionResult {
   stars: number; score: number; elapsed: number; metCount: number
+  baseReward?: number; timeBonusScore?: number; starBonusScore?: number
 }
 
 type ModalState =
@@ -42,7 +42,6 @@ type ModalState =
   | { type: 'fail';    result: CompletionResult; mission: Mission }
   | { type: 'quiz'; quiz: MissionQuiz; missionId: string }
 
-/* ── Component ─────────────────────────────────── */
 export default function EarthSystemSimulator() {
   const canvasRef     = useRef<HTMLCanvasElement>(null)
   const wrapRef       = useRef<HTMLDivElement>(null)
@@ -51,7 +50,36 @@ export default function EarthSystemSimulator() {
   const lastTimeRef   = useRef<number>(0)
   const terrainRef    = useRef<TerrainGeometry | null>(null)
 
-  // Mutable sim refs (not triggering re-renders)
+  const [scale, setScale] = useState(1);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // ✅ 창 크기에 맞춰 scale(배율)을 계산하는 핵심 로직
+  useEffect(() => {
+    const handleResize = () => {
+      const windowWidth = window.innerWidth;
+      // 상단 네비게이션 바 등이 있다면 그 높이만큼 뺍니다 (예: 80px)
+      const windowHeight = window.innerHeight - 80; 
+
+      // 우리가 설계한 기준 해상도 (기존 grid 레이아웃의 기준 크기)
+      const baseWidth = 1400;
+      const baseHeight = 850;
+
+      // 화면에 너무 꽉 차지 않도록 0.95 정도의 여백을 둡니다.
+      const widthRatio = (windowWidth * 0.95) / baseWidth;
+      const heightRatio = (windowHeight * 0.95) / baseHeight;
+
+      setScale(Math.min(widthRatio, heightRatio));
+    };
+
+    window.addEventListener('resize', handleResize);
+    handleResize(); 
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const simRef = useRef({
     particles:    [] as Particle[],
     W: 0, H: 0,
@@ -67,9 +95,10 @@ export default function EarthSystemSimulator() {
     missionCheckTimer: 0,
     lastTempChk:  20,
     lastHumanChk: 0,
+    lastVegChk:   50,
+    lastLogMsg:   '',
   })
 
-  // React state (triggers re-renders for UI)
   const [stats, setStats]           = useState<Stats>({ atmoPct: 0, hydroPct: 70, geoPct: 20, flux: { evap: 0, prec: 0, runoff: 0, infil: 0 }, iceCount: 0, simDay: 0 })
   const [controls, setControls]     = useState<Controls>({ temp: 20, humid: 50, veg: 50, human: 0 })
   const [paused, setPaused]         = useState(false)
@@ -80,7 +109,6 @@ export default function EarthSystemSimulator() {
   const [totalScore, setTotalScore] = useState(0)
   const [events, setEvents]         = useState<{ type: string; msg: string; day: number }[]>([])
 
-  // HUD state (updated from animation loop via ref tricks)
   const [hudData, setHudData]       = useState<{
     conditionStates: { id: string; met: boolean; sustainPct?: number }[]
     progress: number
@@ -88,16 +116,14 @@ export default function EarthSystemSimulator() {
     activeMission: Mission | null
   }>({ conditionStates: [], progress: 0, remainingSeconds: 0, activeMission: null })
 
-  /* ── Helpers ── */
   const addEvent = useCallback((type: string, msg: string) => {
     const day = Math.floor(simRef.current.simTime / 60)
     setEvents(prev => {
-      const next = [{ type, msg, day }, ...prev]
-      return next.slice(0, 10)
+      const next = [...prev, { type, msg, day }]
+      return next.slice(-10)
     })
   }, [])
 
-  /* ── Init / resize ── */
   const initParticles = useCallback(() => {
     const s = simRef.current
     s.particles = Array.from({ length: PARTICLE_COUNT }, () => makeParticle(s.W, s.zones))
@@ -118,11 +144,9 @@ export default function EarthSystemSimulator() {
     canvas.style.height = H + 'px'
     const ctx = canvas.getContext('2d')
     if (ctx) ctx.scale(devicePixelRatio, devicePixelRatio)
-    // Rebuild terrain geometry whenever canvas resizes
     terrainRef.current = buildTerrainGeometry(W, H, simRef.current.zones)
   }, [])
 
-  /* ── Mission logic ── */
   const getCurrentSimState = useCallback((): SimState => {
     const s = simRef.current
     const total  = s.particles.length || 1
@@ -151,14 +175,14 @@ export default function EarthSystemSimulator() {
     let stars = 1
     if (m.starCriteria.three(elapsed)) stars = 3
     else if (m.starCriteria.two(elapsed)) stars = 2
-
     const timeBonus = Math.max(0, m.timeLimit - elapsed)
-    const score = m.reward + Math.round(timeBonus * 2) + (stars - 1) * 50
-
+    const timeBonusScore = Math.round(timeBonus * 2)
+    const starBonusScore = (stars - 1) * 50
+    const score = m.reward + timeBonusScore + starBonusScore
     setStarMap(prev => ({ ...prev, [m.id]: Math.max(prev[m.id] ?? 0, stars) }))
     setCompletedIds(prev => new Set([...prev, m.id]))
     setTotalScore(prev => prev + score)
-    setModal({ type: 'complete', result: { stars, score, elapsed, metCount: m.conditions.length }, mission: m })
+    setModal({ type: 'complete', result: { stars, score, elapsed, metCount: m.conditions.length, baseReward: m.reward, timeBonusScore, starBonusScore }, mission: m })
     simRef.current.missionRT = null
     addEvent('mission', `✅ 미션 완료: "${m.title}"`)
   }, [addEvent])
@@ -169,40 +193,88 @@ export default function EarthSystemSimulator() {
     addEvent('warn', `❌ 미션 실패: "${rt.mission.title}"`)
   }, [addEvent])
 
-  /* ── Animation loop ── */
   const loop = useCallback((ts: number) => {
     rafRef.current = requestAnimationFrame(loop)
     const s = simRef.current
     if (s.paused) return
-
     const raw = ts - lastTimeRef.current
     lastTimeRef.current = ts
     const dt = Math.min(raw / 16.67, 3) * s.simSpeed
     s.simTime += dt
-
     const canvas = canvasRef.current
     if (!canvas || !s.W || !s.H) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-
     ctx.clearRect(0, 0, s.W, s.H)
     const terrain = terrainRef.current
     if (terrain) {
-      drawBackground(ctx, s.W, s.H, s.zones, s.simTime, terrain, s.controls.temp)
+      drawBackground(ctx, s.W, s.H, s.zones, s.simTime, terrain, s.controls.temp, s.controls.veg, s.controls.human)
     }
     drawClouds(ctx, s.particles)
     for (const p of s.particles) updateParticle(p, dt, s.W, s.zones, s.controls, s.simSpeed, s.fluxCounters)
     for (const p of s.particles) drawParticle(ctx, p)
     if (terrain) drawFluxArrows(ctx, s.W, s.zones, s.controls, s.simSpeed, terrain)
 
-    // Stats update (~4 frames)
+    // ── 관찰 기록 (이벤트 로그) 자동 중계 로직 ──
+    if (Math.floor(s.simTime) % 150 === 0) { // 약 2.5초마다 한 번씩 상황 분석
+      const st = getCurrentSimState()
+      let eventAdded = false
+      
+      // 1. 사용자의 급격한 슬라이더 조작 감지 (우선순위 높음)
+      if (Math.abs(s.controls.temp - s.lastTempChk) > 8) {
+        if (s.controls.temp < 0) addEvent('freeze', '온도 급강하: 강수가 눈으로 바뀌어 얼어붙습니다')
+        else if (s.controls.temp > 35) addEvent('evap', '고온: 바다와 땅에서 수분이 빠르게 증발합니다')
+        else addEvent('melt', '온도 상승: 빙하가 녹아 수권으로 유입됩니다')
+        s.lastTempChk = s.controls.temp
+        eventAdded = true
+      }
+      if (s.controls.human - s.lastHumanChk > 15) {
+        addEvent('warn', '도시화 진행: 아스팔트로 인해 빗물이 스며들지 못합니다')
+        s.lastHumanChk = s.controls.human
+        eventAdded = true
+      }
+      if (s.controls.veg - simRef.current.lastVegChk > 20) {
+        addEvent('prec', '식생 증가: 숲이 울창해지며 수분을 강하게 뿜어냅니다')
+        simRef.current.lastVegChk = s.controls.veg
+        eventAdded = true
+      }
+
+      // 2. 조작이 없을 때는 현재 자연 현상(흐름)을 스스로 분석해서 기록
+      if (!eventAdded) {
+        const pool = []
+        
+        // 플럭스(흐름) 기반 상황 판단
+        if (st.precRate >= 4) pool.push({ t: 'prec', m: '집중 호우: 무거워진 구름에서 많은 비가 쏟아집니다' })
+        if (st.evapRate >= 4 && st.veg > 60) pool.push({ t: 'evap', m: '활발한 증산 작용: 숲이 흡수한 물을 대기로 뿜어냅니다' })
+        else if (st.evapRate >= 4) pool.push({ t: 'evap', m: '활발한 증발: 수권에서 기권으로 수증기가 대량 이동 중입니다' })
+        
+        if (st.runoffRate >= 4 && st.human > 50) pool.push({ t: 'warn', m: '홍수 경보: 콘크리트 위로 빗물이 빠르게 휩쓸려 나갑니다' })
+        else if (st.runoffRate >= 2) pool.push({ t: 'prec', m: '하천 유출: 계곡물이 강을 이루며 바다로 흘러갑니다' })
+        
+        if (st.infiltRate >= 2 && st.veg > 50) pool.push({ t: 'prec', m: '토양 침투: 나무 뿌리가 빗물을 가둬 지하수를 천천히 보충합니다' })
+
+        // 누적 비율 기반 상황 판단
+        if (st.iceCount > 25) pool.push({ t: 'freeze', m: '빙하기 현상: 많은 물이 얼음 상태로 지표에 묶여 있습니다' })
+        if (st.atmoPct > 25) pool.push({ t: 'evap', m: '다습한 대기: 대기 중에 수증기가 가득 차 구름이 두꺼워집니다' })
+
+        // 조건에 맞는 현상이 있다면 무작위로 하나 골라서 출력 (똑같은 말 반복 방지)
+        if (pool.length > 0) {
+          const pick = pool[Math.floor(Math.random() * pool.length)]
+          if (simRef.current.lastLogMsg !== pick.m) {
+            addEvent(pick.t, pick.m)
+            simRef.current.lastLogMsg = pick.m
+          }
+        }
+      }
+    }
+
     if (Math.floor(s.simTime) % 4 === 0) {
       const total  = s.particles.length
       const atmoC  = s.particles.filter(p => p.zone === ZONE.ATMO).length
       const hydroC = s.particles.filter(p => p.zone === ZONE.HYDRO).length
       const geoC   = s.particles.filter(p => p.zone === ZONE.GEO).length
       const iceC   = s.particles.filter(p => p.state === STATE.ICE).length
-
+      
       if (s.simTime - s.lastFluxUpdate >= 30) {
         const d = (s.simTime - s.lastFluxUpdate) / 60
         s.fluxDisplay = {
@@ -214,7 +286,6 @@ export default function EarthSystemSimulator() {
         s.fluxCounters = { evap: 0, prec: 0, runoff: 0, infil: 0 }
         s.lastFluxUpdate = s.simTime
       }
-
       setStats({
         atmoPct:  Math.round(atmoC  / total * 100),
         hydroPct: Math.round(hydroC / total * 100),
@@ -225,21 +296,6 @@ export default function EarthSystemSimulator() {
       })
     }
 
-    // Scenario events (~2s)
-    if (Math.floor(s.simTime) % 120 === 0) {
-      if (Math.abs(s.controls.temp - s.lastTempChk) > 8) {
-        if (s.controls.temp < 0) addEvent('freeze', '온도 급강하: 강수가 눈으로 바뀌고 있어요')
-        else if (s.controls.temp > 35) addEvent('evap', '고온: 증발량이 급격히 증가하고 있어요')
-        else addEvent('melt', '온도 상승: 빙하가 녹아 수권으로 유입돼요')
-        s.lastTempChk = s.controls.temp
-      }
-      if (s.controls.human - s.lastHumanChk > 20) {
-        addEvent('warn', '도시화 증가: 지표 침투율이 감소하고 있어요')
-        s.lastHumanChk = s.controls.human
-      }
-    }
-
-    // Mission check (~0.5s)
     s.missionCheckTimer += dt
     if (s.missionCheckTimer >= 30) {
       const rt = s.missionRT
@@ -247,7 +303,6 @@ export default function EarthSystemSimulator() {
         const elapsed = (s.simTime - rt.startTime) / 60
         const state   = getCurrentSimState()
         let metCount  = 0
-
         const conditionStates = rt.mission.conditions.map(c => {
           const raw = c.check(state)
           if (c.sustain) {
@@ -258,21 +313,11 @@ export default function EarthSystemSimulator() {
             c._met = raw
           }
           if (c._met) metCount++
-          return {
-            id: c.id,
-            met: c._met ?? false,
-            sustainPct: c.sustain
-              ? Math.round(Math.min(1, (rt.sustainTimers[c.id] ?? 0) / c.sustain) * 100)
-              : undefined,
-          }
+          return { id: c.id, met: c._met ?? false, sustainPct: c.sustain ? Math.round(Math.min(1, (rt.sustainTimers[c.id] ?? 0) / c.sustain) * 100) : undefined }
         })
-
         const progress = Math.round(metCount / rt.mission.conditions.length * 100)
         const remaining = rt.mission.timeLimit - elapsed
-
         setHudData({ conditionStates, progress, remainingSeconds: remaining, activeMission: rt.mission })
-
-        // 퀴즈 트리거: quiz.triggerConditionId가 처음 달성될 때 발동
         if (rt.mission.quiz) {
           const qId = rt.mission.quiz.triggerConditionId
           const triggerCond = rt.mission.conditions.find(c => c.id === qId)
@@ -282,18 +327,13 @@ export default function EarthSystemSimulator() {
             simRef.current.paused = true
           }
         }
-
-        if (metCount === rt.mission.conditions.length) {
-          completeMission(rt, elapsed)
-        } else if (elapsed >= rt.mission.timeLimit) {
-          failMission(rt, metCount)
-        }
+        if (metCount === rt.mission.conditions.length) completeMission(rt, elapsed)
+        else if (elapsed >= rt.mission.timeLimit) failMission(rt, metCount)
       }
       s.missionCheckTimer = 0
     }
   }, [addEvent, getCurrentSimState, completeMission, failMission])
 
-  /* ── Tooltip ── */
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
     const s = simRef.current
     const canvas = canvasRef.current
@@ -310,15 +350,12 @@ export default function EarthSystemSimulator() {
       const sk: Record<string, string> = { vapor: '수증기', liquid: '액체', ice: '얼음' }
       const zk: Record<string, string> = { atmo: '기권', hydro: '수권', geo: '지권' }
       tip.innerHTML = `<b>${sk[closest.state]}</b><br>${zk[closest.zone]}<br>속도: ${Math.hypot(closest.vx, closest.vy).toFixed(2)}`
-      tip.style.display = 'block'
-      tip.style.left = (mx + 14) + 'px'
-      tip.style.top  = (my - 8)  + 'px'
+      tip.style.display = 'block'; tip.style.left = (mx + 14) + 'px'; tip.style.top  = (my - 8)  + 'px'
     } else {
       tip.style.display = 'none'
     }
   }, [])
 
-  /* ── Control handlers ── */
   const handleControl = useCallback((key: keyof Controls, val: number) => {
     simRef.current.controls[key] = val
     setControls(prev => ({ ...prev, [key]: val }))
@@ -348,34 +385,17 @@ export default function EarthSystemSimulator() {
     addEvent('evap', '시뮬레이션이 초기화됐어요')
   }, [initParticles, addEvent])
 
-  /* ── Mission actions ── */
   const startMission = useCallback((mission: Mission) => {
     const s = simRef.current
-    // Deep copy conditions to reset _met flags
-    const mCopy: Mission = {
-      ...mission,
-      conditions: mission.conditions.map(c => ({ ...c, _met: false })),
-    }
-    s.missionRT = {
-      mission: mCopy,
-      startTime: s.simTime,
-      sustainTimers: {},
-      condMet: {},
-      triggeredQuizIds: new Set(),
-    }
+    const mCopy: Mission = { ...mission, conditions: mission.conditions.map(c => ({ ...c, _met: false })) }
+    s.missionRT = { mission: mCopy, startTime: s.simTime, sustainTimers: {}, condMet: {}, triggeredQuizIds: new Set() }
     mCopy.conditions.forEach(c => { s.missionRT!.sustainTimers[c.id] = 0 })
     setModal({ type: 'none' })
-    setHudData({
-      conditionStates: mCopy.conditions.map(c => ({ id: c.id, met: false })),
-      progress: 0,
-      remainingSeconds: mCopy.timeLimit,
-      activeMission: mCopy,
-    })
+    setHudData({ conditionStates: mCopy.conditions.map(c => ({ id: c.id, met: false })), progress: 0, remainingSeconds: mCopy.timeLimit, activeMission: mCopy })
     addEvent('mission', `미션 시작: "${mission.title}"`)
   }, [addEvent])
 
   const handleSelectMission = useCallback((mission: Mission) => {
-    // Reset sim state for fresh start
     const s = simRef.current
     s.simTime = 0; s.fluxCounters = { evap: 0, prec: 0, runoff: 0, infil: 0 }
     s.fluxDisplay = { evap: 0, prec: 0, runoff: 0, infil: 0 }; s.lastFluxUpdate = 0
@@ -396,267 +416,153 @@ export default function EarthSystemSimulator() {
     handleSelectMission(current)
   }, [modal, handleSelectMission])
 
-  /* ── Boot ── */
   useEffect(() => {
     resize()
     initParticles()
     rafRef.current = requestAnimationFrame(loop)
-    addEvent('mission', '상단 [미션] 버튼으로 학습 미션을 시작해보세요!')
-    addEvent('evap', '시뮬레이션 시작! 슬라이더를 조작해보세요')
-
+    addEvent('mission', '상단 [미션 선택]으로 탐구를 시작하세요')
     const handleResize = () => resize()
     window.addEventListener('resize', handleResize)
-    return () => {
-      cancelAnimationFrame(rafRef.current)
-      window.removeEventListener('resize', handleResize)
-    }
+    return () => { cancelAnimationFrame(rafRef.current); window.removeEventListener('resize', handleResize) }
   }, [resize, initParticles, loop, addEvent])
 
-  /* ── Zone label positions ── */
   const zones = simRef.current.zones
-  // 기권: 하늘 상단
-  const atmoLabelTop  = zones.atmo  ? zones.atmo.y  + 12 : 12
-  // 수권: 해수면 바로 아래 (오른쪽 바다 구역)
-  const hydroLabelTop = zones.hydro ? zones.hydro.y + 22 : 230
-  // 지권: 얇아진 지하층 중간
-  const geoLabelTop   = zones.geo   ? zones.geo.y   + 10 : 510
-
   const activeMissionForBadge = simRef.current.missionRT?.mission ?? null
 
   return (
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: '1fr 300px',
-      gridTemplateRows: '48px 1fr 180px',
-      height: '100vh', minHeight: 680,
-      background: '#070d18', color: '#e8f4ff',
-      fontFamily: '"Noto Sans KR", sans-serif',
-      overflow: 'hidden',
-    }}>
+    <div className="grid grid-cols-[1fr_300px] grid-rows-[48px_1fr_100px] h-[800px] mt-20 max-w-7xl mx-auto bg-[#070d18] text-[#e8f4ff] font-sans overflow-hidden border border-slate-800 rounded-3xl shadow-2xl">
 
-      {/* ── HEADER ── */}
-      <header style={{
-        gridColumn: '1 / -1',
-        display: 'flex', alignItems: 'center', gap: 14,
-        padding: '0 18px',
-        borderBottom: '1px solid rgba(255,255,255,0.08)',
-        background: 'rgba(10,22,40,0.97)', zIndex: 30,
-      }}>
-        <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#4caf8a', boxShadow: '0 0 6px #4caf8a', animation: 'pdot 2s ease-in-out infinite' }} />
-        <h1 style={{ fontSize: 13, fontWeight: 500, letterSpacing: '0.04em', color: '#4fc3f7', margin: 0 }}>
-          지구시스템 순환 시뮬레이터
+      {/* ── 1. HEADER (SI 통합 스타일) ── */}
+      <header className="col-span-full flex items-center gap-4 px-5 border-b border-white/10 bg-slate-900/90 backdrop-blur-md z-30">
+        <div className="w-2 h-2 rounded-full bg-[#4caf8a] animate-pulse shadow-[0_0_6px_#4caf8a]" />
+        <h1 className="font-mono text-sm text-slate-400 font-bold tracking-tighter uppercase">
+          지구 시스템 물의 순환 
         </h1>
 
-        {/* Mission badge */}
-        <button
-          onClick={() => setModal({ type: 'select' })}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 6,
-            background: 'rgba(255,213,79,0.1)', border: '1px solid rgba(255,213,79,0.25)',
-            borderRadius: 4, padding: '3px 10px', cursor: 'pointer',
-            transition: 'background 0.2s', color: 'inherit',
-          }}
-        >
-          <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#ffd54f', animation: 'pdot 1.5s ease-in-out infinite' }} />
-          <span style={{ fontSize: 11, color: '#ffd54f', fontWeight: 500 }}>
-            {activeMissionForBadge ? activeMissionForBadge.title : '미션 선택'}
-          </span>
-        </button>
-
-        <div style={{ display: 'flex', gap: 16, marginLeft: 'auto' }}>
+        <div className="flex gap-4 ml-auto">
           {[
             { label: '시간', value: `${stats.simDay}일` },
             { label: '입자', value: `${PARTICLE_COUNT}` },
             { label: '점수', value: `${totalScore}`, highlight: true },
           ].map(({ label, value, highlight }) => (
-            <span key={label} style={{ fontFamily: '"Space Mono", monospace', fontSize: 10, color: 'rgba(232,244,255,0.45)' }}>
-              {label}: <span style={{ color: highlight ? '#ffd54f' : '#e8f4ff' }}>{value}</span>
-            </span>
+            <div key={label} className="font-mono text-[10px] text-slate-500 uppercase tracking-tighter">
+              {label}: <span className={highlight ? 'text-[#ffd54f]' : 'text-blue-400'}>{value}</span>
+            </div>
           ))}
         </div>
       </header>
 
-      {/* ── CANVAS ── */}
-      <div ref={wrapRef} style={{ position: 'relative', overflow: 'hidden', background: '#0a1628' }}>
+      {/* ── 2. CANVAS AREA ── */}
+      <div ref={wrapRef} className="relative overflow-hidden bg-[#0a1628]">
         <canvas
           ref={canvasRef}
-          style={{ display: 'block', width: '100%', height: '100%' }}
+          className="block w-full h-full cursor-crosshair"
           onMouseMove={handleMouseMove}
           onMouseLeave={() => { if (tooltipRef.current) tooltipRef.current.style.display = 'none' }}
         />
 
-        {/* Zone labels */}
-        {([
-          { top: atmoLabelTop,  left: 14,      label: '기권 (대기권)',  color: '#7ec8e3', bg: 'rgba(126,200,227,0.08)', border: 'rgba(126,200,227,0.18)' },
-          { top: hydroLabelTop, left: '62%',   label: '수권 (해양)',    color: '#4fc3f7', bg: 'rgba(58,159,214,0.10)',  border: 'rgba(79,195,247,0.22)'  },
-          { top: geoLabelTop,   left: 14,      label: '지권 (지하층)',  color: '#c49a6c', bg: 'rgba(196,154,108,0.08)', border: 'rgba(196,154,108,0.18)' },
-        ] as const).map(({ top, left, label, color, bg, border }) => (
-          <div key={label} style={{
-            position: 'absolute', left, top,
-            fontFamily: '"Space Mono", monospace', fontSize: 9, fontWeight: 700,
-            letterSpacing: '0.12em', textTransform: 'uppercase',
-            padding: '2px 7px', borderRadius: 3, pointerEvents: 'none', zIndex: 5,
-            color, background: bg, border: `1px solid ${border}`,
-          }}>
+        {/* SI 라벨 스타일 권역 표시 */}
+        {[
+          { top: (zones.atmo?.y ?? 0) + 12,  left: 14,      label: '기권', color: '#7ec8e3' },
+          { top: (zones.hydro?.y ?? 0) + 22, left: '65%',   label: '수권', color: '#4fc3f7' },
+          { top: (zones.geo?.y ?? 0) + 10,   left: 14,      label: '지권', color: '#c49a6c' },
+        ].map(({ top, left, label, color }) => (
+          <div key={label} style={{ top, left, color }} className="absolute font-mono text-[9px] font-bold tracking-[0.15em] uppercase px-2 py-0.5 bg-black/20 border border-current/20 rounded pointer-events-none z-10">
             {label}
           </div>
         ))}
 
-        {/* Tooltip */}
-        <div ref={tooltipRef} style={{
-          position: 'absolute', pointerEvents: 'none',
-          background: 'rgba(10,22,40,0.92)', border: '1px solid rgba(255,255,255,0.08)',
-          borderRadius: 6, padding: '6px 10px', fontSize: 11,
-          color: '#e8f4ff', display: 'none', zIndex: 20,
-          backdropFilter: 'blur(4px)', maxWidth: 140, lineHeight: 1.5,
-        }} />
+        <div ref={tooltipRef} className="absolute hidden pointer-events-none bg-slate-900/95 border border-white/10 rounded-md px-3 py-2 text-xs text-white backdrop-blur-sm z-50 shadow-xl font-sans" />
 
         {/* Mission HUD */}
         {hudData.activeMission && modal.type === 'none' && (
-          <MissionHUD
-            mission={hudData.activeMission}
-            conditionStates={hudData.conditionStates}
-            progress={hudData.progress}
-            remainingSeconds={hudData.remainingSeconds}
-          />
+          <div className="absolute top-4 right-4 z-25 animate-in slide-in-from-top-4 duration-500">
+            <MissionHUD
+              mission={hudData.activeMission}
+              conditionStates={hudData.conditionStates}
+              progress={hudData.progress}
+              remainingSeconds={hudData.remainingSeconds}
+            />
+          </div>
         )}
 
-        {/* Mission Select */}
+        {/* Modals & Overlays */}
         {modal.type === 'select' && (
-          <MissionSelect
-            completedIds={completedIds}
-            starMap={starMap}
-            activeMissionId={activeMissionForBadge?.id ?? null}
-            onSelect={handleSelectMission}
-            onClose={() => setModal({ type: 'none' })}
-          />
+          <MissionSelect completedIds={completedIds} starMap={starMap} activeMissionId={activeMissionForBadge?.id ?? null} onSelect={handleSelectMission} onClose={() => setModal({ type: 'none' })} />
         )}
-
-        {/* Mission Complete */}
         {modal.type === 'complete' && (
-          <MissionComplete
-            icon={modal.mission.icon}
-            title={modal.mission.title}
-            score={modal.result.score}
-            elapsed={modal.result.elapsed}
-            stars={modal.result.stars}
-            science={modal.mission.science}
-            summary={modal.mission.summary}
-            onNext={handleNextMission}
-            onContinue={() => setModal({ type: 'none' })}
-          />
+          <MissionComplete icon={modal.mission.icon} title={modal.mission.title} score={modal.result.score} elapsed={modal.result.elapsed} stars={modal.result.stars} science={modal.mission.science} 
+          summary={modal.mission.summary || ""} 
+          baseReward={modal.result.baseReward || 0}
+          timeBonusScore={modal.result.timeBonusScore || 0}
+          starBonusScore={modal.result.starBonusScore || 0}
+          onNext={handleNextMission} onContinue={() => setModal({ type: 'none' })} />
         )}
-
-        {/* Mission Fail */}
         {modal.type === 'fail' && (
-          <MissionFail
-            metCount={modal.result.metCount}
-            totalCount={modal.mission.conditions.length}
-            science={modal.mission.science}
-            onRetry={handleRetry}
-            onClose={() => setModal({ type: 'none' })}
-          />
+          <MissionFail metCount={modal.result.metCount} totalCount={modal.mission.conditions.length} science={modal.mission.science} onRetry={handleRetry} onClose={() => setModal({ type: 'none' })} />
         )}
-
-        {/* Mission Quiz — 조건 달성 시 중간 퀴즈 */}
         {modal.type === 'quiz' && (
-          <MissionQuizOverlay
-            quiz={modal.quiz}
-            onDone={() => {
-              setModal({ type: 'none' })
-              simRef.current.paused = false
-            }}
-          />
+          <MissionQuizOverlay quiz={modal.quiz} onDone={() => { setModal({ type: 'none' }); simRef.current.paused = false }} />
         )}
       </div>
 
-      {/* ── RIGHT PANEL ── */}
+      {/* ── 3. RIGHT PANEL ── */}
       <RightPanel
-        atmoPct={stats.atmoPct}
-        hydroPct={stats.hydroPct}
-        geoPct={stats.geoPct}
-        flux={stats.flux}
-        totalScore={totalScore}
-        completedCount={completedIds.size}
-        totalMissions={MISSIONS.length}
-        starMap={starMap}
-        events={events}
+        atmoPct={stats.atmoPct} hydroPct={stats.hydroPct} geoPct={stats.geoPct} flux={stats.flux}
+        totalScore={totalScore} completedCount={completedIds.size} totalMissions={MISSIONS.length}
+        starMap={starMap} events={events}
+        activeMissionTitle={activeMissionForBadge ? activeMissionForBadge.title : null}
+        onOpenMissionSelect={() => setModal({ type: 'select' })}
       />
 
-      {/* ── CONTROLS ── */}
-      <div style={{
-        gridColumn: '1 / -1',
-        borderTop: '1px solid rgba(255,255,255,0.08)',
-        background: 'rgba(7,13,24,0.97)',
-        backdropFilter: 'blur(8px)',
-        display: 'flex', alignItems: 'stretch',
-      }}>
-        {([
-          { key: 'temp',  emoji: '🌡',  label: '온도',     display: `${controls.temp}°C`,  min: -20, max: 50,  cls: 'warm'  },
-          { key: 'humid', emoji: '☁',   label: '습도',     display: `${controls.humid}%`,  min: 0,   max: 100, cls: ''      },
-          { key: 'veg',   emoji: '🌲',  label: '식생',     display: `${controls.veg}%`,    min: 0,   max: 100, cls: 'green' },
-          { key: 'human', emoji: '🏭',  label: '인간 활동', display: `${controls.human}%`, min: 0,   max: 100, cls: 'warm'  },
-        ] as const).map(({ key, emoji, label, display, min, max, cls }) => (
-          <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '8px 14px', borderRight: '1px solid rgba(255,255,255,0.08)', gap: 5 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <span style={{ fontSize: 9, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgba(232,244,255,0.45)' }}>
+{/* ── 4. CONTROLS (Footer) ── */}
+      <footer className="col-span-full border-t-2 border-slate-700 bg-slate-800 flex items-stretch">
+        {[
+          { key: 'temp',  emoji: '🌡',  label: '온도', display: `${controls.temp}°C`,  min: -20, max: 50,  cls: 'warm'  },
+          { key: 'humid', emoji: '☁',   label: '습도',    display: `${controls.humid}%`,  min: 0,   max: 100, cls: ''      },
+          { key: 'veg',   emoji: '🌲',  label: '식물',  display: `${controls.veg}%`,    min: 0,   max: 100, cls: 'green' },
+          { key: 'human', emoji: '🏭',  label: '인간 활동',   display: `${controls.human}%`, min: 0,   max: 100, cls: 'warm'  },
+        ].map(({ key, emoji, label, display, min, max, cls }) => (
+          <div key={key} className="flex-1 flex flex-col justify-center px-6 border-r border-slate-700 space-y-1">
+            <div className="flex justify-between items-baseline">
+              <span className="font-mono text-[10px] font-bold tracking-widest text-slate-400 uppercase">
                 {emoji} {label}
               </span>
-              <span style={{ fontFamily: '"Space Mono", monospace', fontSize: 11, color: '#e8f4ff' }}>{display}</span>
+              <span className="font-mono text-sm font-bold text-blue-400">{display}</span>
             </div>
             <input
               type="range" min={min} max={max}
-              value={controls[key]}
-              onChange={e => handleControl(key, +e.target.value)}
-              className={`sim-slider${cls ? ` ${cls}` : ''}`}
-              style={{ width: '100%', height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.1)', outline: 'none', cursor: 'pointer', appearance: 'none', WebkitAppearance: 'none' }}
+              value={controls[key as keyof Controls]}
+              onChange={e => handleControl(key as keyof Controls, +e.target.value)}
+              className={`sim-slider w-full h-1 bg-slate-600 rounded-full appearance-none cursor-pointer outline-none ${cls}`}
             />
           </div>
         ))}
 
-        {/* Speed + action buttons */}
-        <div style={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '10px 14px', gap: 7 }}>
-          <div style={{ display: 'flex', gap: 5 }}>
+        {/* Action Buttons */}
+        <div className="flex flex-col justify-center px-5 gap-1 min-w-[140px]">
+          <div className="flex gap-1">
             {[1, 2, 5].map(s => (
-              <button key={s} onClick={() => handleSpeed(s)} style={{
-                padding: '4px 9px', borderRadius: 4,
-                fontFamily: '"Space Mono", monospace', fontSize: 10, cursor: 'pointer',
-                border: '1px solid rgba(255,255,255,0.08)',
-                background: simSpeed === s ? 'rgba(255,255,255,0.08)' : 'transparent',
-                color: simSpeed === s ? '#e8f4ff' : 'rgba(232,244,255,0.45)',
-                transition: 'all 0.15s',
-              }}>
-                {s}×
+              <button key={s} onClick={() => handleSpeed(s)} className={`flex-1 font-mono text-[11px] font-bold py-1 rounded transition-colors ${simSpeed === s ? 'bg-blue-500 text-white shadow-[0_0_8px_rgba(59,130,246,0.4)]' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                {s}X
               </button>
             ))}
           </div>
-          <div style={{ display: 'flex', gap: 7 }}>
-            <button onClick={() => setModal({ type: 'select' })} style={ctrlBtn('#ffd54f', 'rgba(255,213,79,0.15)', 'rgba(255,213,79,0.3)')}>미션</button>
-            <button onClick={handlePause} style={ctrlBtn(paused ? 'rgba(232,244,255,0.45)' : '#e8f4ff', paused ? 'transparent' : '#4fc3f7', paused ? 'rgba(255,255,255,0.08)' : '#4fc3f7')}>
-              {paused ? '계속 진행' : '일시정지'}
-            </button>
-            <button onClick={handleReset} style={ctrlBtn('#ff6b6b', 'transparent', 'rgba(255,107,107,0.3)')}>초기화</button>
-          </div>
+          <button onClick={handlePause} className={`w-full py-1.5 rounded text-[11px] font-bold tracking-tighter uppercase transition-all border ${paused ? 'bg-blue-500 text-white border-blue-500' : 'bg-slate-700 text-slate-300 hover:bg-slate-600 border-slate-600'}`}>
+            {paused ? '일시 정지' : '재생'}
+          </button>
+          <button onClick={handleReset} className="w-full py-1 rounded text-[9px] font-bold uppercase text-red-400 hover:bg-red-500/10 border border-red-500/30 transition-all">
+            초기화
+          </button>
         </div>
-      </div>
+      </footer>
 
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap');
-        @keyframes pdot { 0%,100%{opacity:1} 50%{opacity:.4} }
-        @keyframes mcIn { from{transform:scale(0.8) translateY(20px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
-        .sim-slider::-webkit-slider-thumb { -webkit-appearance:none; width:13px; height:13px; border-radius:50%; background:#4fc3f7; box-shadow:0 0 5px rgba(79,195,247,.5); }
-        .sim-slider.warm::-webkit-slider-thumb { background:#ffa040; box-shadow:0 0 5px rgba(255,160,64,.5); }
-        .sim-slider.green::-webkit-slider-thumb { background:#4caf8a; box-shadow:0 0 5px rgba(76,175,138,.5); }
+      {/* Global SI Styles */}
+      <style jsx global>{`
+        .sim-slider::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:#4fc3f7; box-shadow:0 0 6px rgba(79,195,247,.6); cursor:pointer; }
+        .sim-slider.warm::-webkit-slider-thumb { background:#ffa040; box-shadow:0 0 6px rgba(255,160,64,.6); }
+        .sim-slider.green::-webkit-slider-thumb { background:#4caf8a; box-shadow:0 0 6px rgba(76,175,138,.6); }
       `}</style>
     </div>
   )
-}
-
-function ctrlBtn(color: string, bg: string, border: string): React.CSSProperties {
-  return {
-    padding: '6px 12px', borderRadius: 6,
-    fontFamily: '"Noto Sans KR", sans-serif', fontSize: 11, fontWeight: 500,
-    cursor: 'pointer', border: `1px solid ${border}`,
-    background: bg, color, transition: 'all 0.2s',
-  }
 }

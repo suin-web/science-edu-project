@@ -32,13 +32,15 @@ export interface Controls {
 
 export interface FluxCounters { evap: number; prec: number; runoff: number; infil: number }
 
-const CFG = { GRAVITY: 0.08, WIND_X: 0.015 }
+const CFG = { GRAVITY: 0.08, WIND_X: -0.015 }
 
 export function computeZones(W: number, H: number): Zones {
+  // 요청: 위층↓(경계 낮추기=기권 줄이기), 중간층 유지, 아래층 ×1.5
+  // 기권 30%, 수권(중간) 55%, 지권(지하) 15%
   return {
-    atmo:  { y: 0,        h: H * 0.38 },   // 기권 (하늘)
-    hydro: { y: H * 0.38, h: H * 0.52 },   // 수권: 더 넓어짐 (해양 비중 증가)
-    geo:   { y: H * 0.90, h: H * 0.10 },   // 지권: 더 얇아짐 (지하 단면만)
+    atmo:  { y: 0,        h: H * 0.45 },
+    hydro: { y: H * 0.45, h: H * 0.40 },
+    geo:   { y: H * 0.85, h: H * 0.15 },
   }
 }
 
@@ -51,7 +53,22 @@ export function makeParticle(
   zone?: ParticleZone,
   surfaceY?: Float32Array,   // terrain surface for geo/hydro boundary check
 ): Particle {
-  const z: ParticleZone = zone ?? (Math.random() < 0.65 ? ZONE.HYDRO : Math.random() < 0.55 ? ZONE.ATMO : ZONE.GEO)
+  
+  // 1. 전체 입자 분포 비율 조정 및 토양(산) 여부 판별
+  let z: ParticleZone = zone as ParticleZone;
+  let isSoil = false;
+  
+  if (!z) {
+    const r = Math.random()
+    if (r < 0.45) z = ZONE.HYDRO      // 45% 바다
+    else if (r < 0.70) z = ZONE.ATMO  // 25% 하늘
+    else {
+      z = ZONE.GEO
+      if (r < 0.85) isSoil = true     // 15% 산/토양 (지권 상단)
+      // 나머지 15%는 깊은 지하 (지권 하단)
+    }
+  }
+
   let x: number, y: number, state: ParticleState, vx: number, vy: number
 
   if (z === ZONE.ATMO) {
@@ -62,27 +79,36 @@ export function makeParticle(
 
   } else if (z === ZONE.HYDRO) {
     // 수권 입자: 대각선 해안선 오른쪽 영역에만 생성
-    // shoreTopX(해수면) ~ shoreBottomX(지권 상단)를 잇는 대각선 경계 반영
     const shoreTopX    = W * SHORE_X_RATIO
     const shoreBottomX = W * (SHORE_X_RATIO + 0.14)
     const seaLevel     = zones.hydro.y
     const geoTop       = zones.geo.y
     const hydroH       = zones.hydro.h
-    // 랜덤 y 먼저 결정
+    
     y = seaLevel + 8 + Math.random() * (hydroH - 16)
-    // 해당 y에서의 대각선 왼쪽 경계 x 계산
-    const slopeFrac    = (y - seaLevel) / (geoTop - seaLevel)  // 0(해수면) → 1(지권)
+    const slopeFrac    = (y - seaLevel) / (geoTop - seaLevel)
     const leftBoundX   = shoreTopX + (shoreBottomX - shoreTopX) * slopeFrac
     x = leftBoundX + Math.random() * (W - leftBoundX)
     state = STATE.LIQUID
     vx = (Math.random() - .5) * .3; vy = (Math.random() - .5) * .2
 
   } else {
-    // 지권 입자는 geo 존 안에서만 (지하층)
-    x = Math.random() * W
-    y = zones.geo.y + 8 + Math.random() * (zones.geo.h - 16)
+    // 2. 지권 입자를 '토양 수분(산)'과 '지하수'로 나누어 배치
     state = STATE.LIQUID
-    vx = (Math.random() - .5) * .1; vy = Math.random() * .1
+    if (isSoil) {
+      // 산/토양 영역 (왼쪽 대각선 해안선 안쪽, 해수면~지하 사이)
+      const shoreX = W * SHORE_X_RATIO
+      x = Math.random() * shoreX
+      // 산 표면 아래부터 지하 경계 위까지 무작위 배치
+      y = zones.hydro.y + Math.random() * (zones.geo.y - zones.hydro.y)
+      vx = 0.1 + Math.random() * 0.1 // 바다 쪽(오른쪽)으로 천천히 흐르도록 설정 (지표 유출 유도)
+      vy = 0.1 + Math.random() * 0.1 // 아래(지하)로 천천히 스며들도록 설정 (침투 유도)
+    } else {
+      // 기존 깊은 지하층
+      x = Math.random() * W
+      y = zones.geo.y + 8 + Math.random() * (zones.geo.h - 16)
+      vx = (Math.random() - .5) * .1; vy = Math.random() * .1
+    }
   }
 
   return {
@@ -126,41 +152,81 @@ export function updateParticle(
   const shoreX = W * SHORE_X_RATIO
 
   if (p.zone === ZONE.ATMO) {
-    p.vx += (CFG.WIND_X + (Math.random() - .5) * .005) * dt
-    p.vy += (Math.random() - .5) * .007 * dt
-    if (controls.temp > 15) p.vy -= .006 * dt
-    p.vx = Math.max(-.8, Math.min(.8, p.vx * .988))
-    p.vy = Math.max(-.45, Math.min(.45, p.vy * .982))
-    p.x += p.vx * dt; p.y += p.vy * dt
-    if (p.x < 0) p.x += W; if (p.x > W) p.x -= W
-    if (p.y < 4) { p.y = 4; p.vy = Math.abs(p.vy) * .5 }
+    if (p.state === STATE.VAPOR) {
+      // ── 1. 수증기 상태 (온도에 따른 해륙풍/계절풍 동적 적용) ──
+      
+      // [핵심] 기준 온도(15도)를 기점으로 바람의 방향과 세기가 바뀝니다.
+      // 따뜻할 때 (>15도): 육지가 빨리 뜨거워져 바다에서 산으로 부는 해풍 (-x 방향)
+      // 추울 때 (<15도): 육지가 빨리 식어 산에서 바다로 부는 육풍 (+x 방향)
+      const windStrength = (15 - controls.temp) * 0.0015;
+      const dynamicWindX = Math.max(-0.025, Math.min(0.025, windStrength));
 
-    // 강수 트리거: 습도에 따라 기권 하단부(해수면 위 일정 고도)부터 발동
-    // 습도가 높을수록 더 높은 고도에서도 강수 가능 (구름 하단 효과)
-    const precipZoneTop = zones.hydro.y - (controls.humid / 100) * zones.atmo.h * 0.45
-    if (p.y > precipZoneTop && Math.random() < getPrecipRate(controls, simSpeed)) {
-      // 산 위(왼쪽)에 내리는 비는 지표 유출로 처리 (수권 입자로 만들되, 해안 이동)
-      if (p.x < shoreX) {
-        // 산 위 강수 → 지표 토양 수분으로 (지권 입자, 현재 강수 위치 그대로)
-        p.zone = ZONE.GEO; p.state = STATE.LIQUID
-        // 산 표면에 가깝게 배치 (geo.y까지 내려보내지 않고 현재 y 근처 유지)
-        p.y = Math.max(p.y, zones.hydro.y - 10)  // 해수면 약간 위
-        p.vy = 0.15 + Math.random() * 0.1        // 천천히 아래로 (유출 흐름)
-        p.vx = 0.2 + Math.random() * 0.15        // 오른쪽으로 흘러 해안 방향
-        p.r = 2; p.alpha = .75
-        counters.prec++
+      p.vx += (dynamicWindX + (Math.random() - .5) * .005) * dt;
+      
+      // 지형성 상승 기류: 산에 있으면서, 바람이 '산 쪽으로(-x)' 불 때만 밀려 올라감!
+      if (p.x < shoreX && dynamicWindX < 0) {
+        const lift = 1.0 - (p.x / shoreX);
+        p.vy -= lift * 0.018 * dt; 
       } else {
-        // 바다 위 강수 → 수권 입자
-        p.zone = ZONE.HYDRO; p.state = isIce ? STATE.ICE : STATE.LIQUID
-        p.vy = .5; p.r = p.state === STATE.ICE ? 3 : 2; p.alpha = .88
-        counters.prec++
+        p.vy += (Math.random() - .5) * .007 * dt;
+        if (controls.temp > 15) p.vy -= .006 * dt; // 바다 위 대류 현상
       }
-      return
-    }
-    p.cloudTimer += dt
-    if (p.cloudTimer > 80 + Math.random() * 60) { p.inCloud = !p.inCloud; p.cloudTimer = 0 }
+      
+      p.vx = Math.max(-.8, Math.min(.8, p.vx * .988));
+      p.vy = Math.max(-.45, Math.min(.45, p.vy * .982));
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      
+      // 화면 밖으로 나가면 반대편에서 나타남 (지구의 둥근 순환 표현)
+      if (p.x < 0) p.x += W; if (p.x > W) p.x -= W;
 
-  } else if (p.zone === ZONE.HYDRO) {
+      const cloudCeiling = zones.atmo.y + zones.atmo.h * 0.35;
+      if (p.y < cloudCeiling) { p.y = cloudCeiling; p.vy = Math.abs(p.vy) * .5; }
+
+      let localPrecipRate = getPrecipRate(controls, simSpeed);
+      
+      // 지형성 강수 보너스: 바람이 산맥에 부딪힐 때만(해풍) 산 정상에 비를 뿌림
+      if (p.x < shoreX && dynamicWindX < 0) {
+        const mountainFactor = 1.0 - (p.x / shoreX);
+        localPrecipRate += mountainFactor * 0.02 * simSpeed; 
+      }
+
+      const cloudBase = zones.hydro.y - (controls.humid / 100) * zones.atmo.h * 0.7;
+
+      if (p.y < cloudBase && Math.random() < localPrecipRate) {
+        p.state = isIce ? STATE.ICE : STATE.LIQUID;
+        p.r = p.state === STATE.ICE ? 3 : 2;
+        p.alpha = 0.88;
+        p.vy = 0.5 + Math.random() * 0.5; // 비나 눈이 되어 떨어짐
+        counters.prec++;
+      } else {
+        p.cloudTimer += dt;
+        if (p.cloudTimer > 80 + Math.random() * 60) { p.inCloud = !p.inCloud; p.cloudTimer = 0; }
+      }
+    } else {
+      // ── 2. 비/눈 상태 (물방울이 되어 바닥으로 떨어지는 애니메이션 로직) ──
+      p.vy += CFG.GRAVITY * 0.6 * dt // 중력 가속도를 받아 점점 빠르게 떨어짐
+      p.x += p.vx * dt; p.y += p.vy * dt
+      if (p.x < 0) p.x += W; if (p.x > W) p.x -= W
+
+      const isOcean = p.x >= shoreX
+      // 입자가 닿아야 할 지표면 대략적 추정 (바다는 해수면 높이, 산은 대각선 경사)
+      const terrainY = isOcean ? zones.hydro.y : zones.hydro.y - ((shoreX - p.x) / shoreX) * (zones.atmo.h * 0.4)
+
+      // 지표면에 도달했을 때 비로소 지권/수권으로 편입
+      if (p.y >= terrainY) {
+        if (isOcean) {
+          p.zone = ZONE.HYDRO
+          p.vy = 0.5 // 바다에 퐁당
+        } else {
+          p.zone = ZONE.GEO
+          p.y = terrainY // 산 표면에 안착
+          p.vx = 0.2 + Math.random() * 0.15 // 바다 쪽으로 흘러내림 (지표 유출)
+          p.vy = 0.1 + Math.random() * 0.1  // 스며듦 (침투)
+        }
+      }
+    }
+
+  } else if (p.zone === ZONE.HYDRO) { // <-- 기존 수권 로직 이어짐
     p.vx += (Math.random() - .5) * .02 * dt; p.vy += CFG.GRAVITY * .3 * dt
     p.vx *= .97; p.vy *= .94
     p.x += p.vx * dt; p.y += p.vy * dt
@@ -202,38 +268,79 @@ export function updateParticle(
     }
 
   } else {
-    // ZONE.GEO — 지하층
-    p.vx += (Math.random() - .5) * .008 * dt; p.vy += CFG.GRAVITY * .08 * dt
-    p.vx *= .96; p.vy *= .93
-    p.x += p.vx * dt; p.y += p.vy * dt
-    if (p.x < 0) p.x += W; if (p.x > W) p.x -= W
+    // ── 3. ZONE.GEO — 지권 (토양 수분 및 지하수) ──
+    const isSoil = p.y < zones.geo.y; // 지권 상단선보다 위면 산/토양 (얕은 흙)
+    
+    if (isSoil) {
+      // 🌿 [1] 현실적인 지표/하천 유출 (Baseflow & Surface Runoff)
+      const baseFlow = 0.035; // 기본 하천 유속 (항상 바다로 향하는 힘 보장)
+      const vegSlowdown = (controls.veg / 100) * 0.025; // 숲이 물을 머금어 속도를 늦춤 (하지만 0이 되진 않음)
+      const humanAccel = (controls.human / 100) * 0.25; // 콘크리트 포장으로 인한 엄청난 가속 (홍수 유발)
+      
+      p.vx += (baseFlow - vegSlowdown + humanAccel) * dt; // 바다(오른쪽)를 향해 흐름
+      p.vy += 0.015 * dt; // 중력 침투
 
-    const geoBot = zones.geo.y + zones.geo.h
-    if (p.y > geoBot - 4) { p.y = geoBot - 4; p.vy *= -.3 }
-    // 산 위 토양 수분은 geo.y보다 위에 있을 수 있음 — hydro.y를 넘으면 증발/유출로 전환
-    if (p.y < zones.hydro.y - 4) { p.y = zones.hydro.y - 4; p.vy = Math.abs(p.vy) * .2 }
+      // 🌿 [2] 증산 작용 (Transpiration) 밸런스 패치
+      // 물이 바다로 가기 전에 전부 마르지 않도록 확률을 현실적으로 조정
+      if (controls.veg > 0 && Math.random() < (controls.veg / 100) * 0.0012 * simSpeed) {
+        p.zone = ZONE.ATMO; 
+        p.state = STATE.VAPOR;
+        p.vy = -(0.5 + Math.random() * 0.4); 
+        p.r = 2.5; p.alpha = 0.7;
+        counters.evap++; 
+        return;
+      }
+    } else {
+      // [3] 깊은 지하수 순환
+      p.vx += 0.01 * dt; // 지하수도 멈추지 않고 바다를 향해 꾸준히 이동
+      p.vy += (Math.random() - 0.5) * 0.01 * dt; 
+    }
 
-    // 지표 유출: 해안 쪽으로 흘러 수권으로
-    // 산 위 토양 수분(y < geo.y)은 오른쪽으로 흘러 shoreX 넘으면 자동 유출
-    if (p.x >= shoreX && p.y < zones.geo.y) {
-      p.zone = ZONE.HYDRO; p.state = STATE.LIQUID
-      p.y = zones.hydro.y + 8; p.vy = 0.2; p.r = 2; p.alpha = .88
-      counters.runoff++; return
+    // 🚨 [4] 불투수면 마찰력 감소 효과 (핵심)
+    // 인간 활동(아스팔트/콘크리트)이 많아지면 지표면 마찰이 사라져 물이 쏜살같이 미끄러짐
+    const frictionX = isSoil ? Math.min(0.99, 0.90 + (controls.human / 100) * 0.09) : 0.88;
+    p.vx *= frictionX; 
+    p.vy *= isSoil ? 0.94 : 0.88; 
+    
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.x < 0) p.x += W; 
+
+    const geoBot = zones.geo.y + zones.geo.h;
+    if (p.y > geoBot - 4) { p.y = geoBot - 4; p.vy *= -0.3; }
+    if (p.y < zones.hydro.y - 4) { p.y = zones.hydro.y - 4; p.vy = Math.abs(p.vy) * 0.2; }
+
+    // ── 바다(수권)와 만나는 순간 ──
+    if (p.x >= shoreX) {
+      p.zone = ZONE.HYDRO; 
+      p.state = STATE.LIQUID;
+      
+      if (isSoil) {
+        // 🌊 하천 유출: 홍수 시각화
+        p.y = zones.hydro.y + 2 + Math.random() * 6;
+        
+        // 인간 활동이 높으면 바다로 진입할 때 튕겨 나가는 관성(가속도)을 강하게 부여
+        const floodKick = (controls.human / 100) * 2.0; 
+        p.vx = 0.4 + floodKick; // 바다 쪽으로 강력하게 팍 치고 나감
+        p.vy = 0.3; 
+        counters.runoff++;
+      } else {
+        // 해저 지하수 유출
+        p.y = zones.geo.y - 5 - Math.random() * 20; 
+        p.vx = 0.2; // 지하수는 조용히 스며나옴
+        p.vy = -0.1; 
+      }
+      p.r = 2; p.alpha = 0.88;
+      return;
     }
-    if (Math.random() < getRunoffRate(controls, simSpeed)) {
-      p.zone = ZONE.HYDRO; p.state = STATE.LIQUID
-      p.x = shoreX + Math.random() * (W - shoreX) * 0.3
-      p.y = zones.hydro.y + zones.hydro.h * .5
-      p.vy = -.2; p.r = 2; p.alpha = .88
-      counters.runoff++; return
-    }
-    if (Math.random() < .00004 * simSpeed && !isIce) {
-      p.zone = ZONE.HYDRO
-      p.x = shoreX + Math.random() * (W - shoreX) * 0.2
-      p.y = zones.hydro.y + 6; p.vy = -.15; p.r = 2
+
+    // 고여있는 입자 보조 방출
+    if (Math.random() < getRunoffRate(controls, simSpeed) * 0.15) { 
+      p.zone = ZONE.HYDRO; p.state = STATE.LIQUID;
+      p.x = shoreX + Math.random() * (W - shoreX) * 0.2;
+      p.y = zones.hydro.y + zones.hydro.h * 0.5;
+      p.vy = -0.1; p.r = 2; p.alpha = 0.88;
+      counters.runoff++; 
+      return;
     }
   }
-
-  p.trail.push({ x: p.x, y: p.y })
-  if (p.trail.length > 12) p.trail.shift()
 }

@@ -50,25 +50,18 @@ export const MISSIONS: Mission[] = [
     science: '<b>증발(evaporation)</b>은 액체 표면의 물 분자가 충분한 운동 에너지를 얻어 기체 상태로 바뀌는 현상이에요. 온도가 높을수록 에너지가 큰 분자가 많아져 증발이 빨라집니다.',
     conditions: [
       { id: 'temp_high', label: '온도 30°C 이상 설정',        check: (s) => s.temp >= 30 },
-      { id: 'atmo_inc',  label: '기권 물 분포 20% 이상',       check: (s) => s.atmoPct >= 20 },
+      // 💡 수정: 초기값이 25%이므로, 증발을 통해 35%까지 끌어올리도록 난이도 상향
+      { id: 'atmo_inc',  label: '기권 물 분포 35% 이상',       check: (s) => s.atmoPct >= 35 },
       { id: 'evap_rate', label: '증발 흐름 3 이상 유지 (3초)', check: (s) => s.evapRate >= 3, sustain: 3 },
     ],
     quiz: {
-      id: 'q_m01',
-      triggerConditionId: 'atmo_inc',
+      id: 'q_m01', triggerConditionId: 'atmo_inc',
       question: '기권의 수분이 늘어난 이유는 무엇일까요?',
-      options: [
-        '온도가 높아져 물 분자의 운동 에너지가 커졌기 때문',
-        '바람이 강해져 물을 위로 올려보냈기 때문',
-        '습도 슬라이더를 조정했기 때문',
-      ],
-      correctIndex: 0,
+      options: [ '바람이 강해져 물을 위로 올려보냈기 때문', '온도가 높아져 물 분자의 운동 에너지가 커졌기 때문', '습도 슬라이더를 조정했기 때문' ],
+      correctIndex: 1, 
       explanation: '온도가 높아지면 물 분자가 더 빠르게 운동하여 액체 표면을 탈출해 기체(수증기)가 돼요. 이것이 바로 증발이에요!'
     },
-    summary: {
-      chain: ['온도 상승', '물 분자 에너지 증가', '증발 활성화', '기권 수분 증가'],
-      insight: '온도가 높을수록 수권의 물이 기권으로 더 많이 이동해요'
-    },
+    summary: { chain: ['온도 상승', '물 분자 에너지 증가', '증발 활성화', '기권 수분 증가'], insight: '온도가 높을수록 수권의 물이 기권으로 더 많이 이동해요' },
     starCriteria: { three: (t) => t < 30, two: (t) => t < 60 },
     reward: 150,
   },
@@ -79,26 +72,19 @@ export const MISSIONS: Mission[] = [
     timeLimit: 120,
     science: '<b>강수(precipitation)</b>는 대기 중의 수증기가 냉각되거나 포화 상태가 되어 물방울이나 얼음 결정으로 변해 떨어지는 현상이에요.',
     conditions: [
-      { id: 'atmo_loaded', label: '기권 물 분포 25% 이상',       check: (s) => s.atmoPct >= 25 },
+      // 💡 수정: 구름이 꽉 찬 느낌을 주도록 40%로 목표 상향
+      { id: 'atmo_loaded', label: '기권 물 분포 40% 이상',       check: (s) => s.atmoPct >= 40 },
       { id: 'humid_up',    label: '습도 70% 이상 설정',          check: (s) => s.humid >= 70 },
       { id: 'prec_rate',   label: '강수 흐름 4 이상 유지 (3초)', check: (s) => s.precRate >= 4, sustain: 3 },
     ],
     quiz: {
-      id: 'q_m02',
-      triggerConditionId: 'humid_up',
+      id: 'q_m02', triggerConditionId: 'humid_up',
       question: '습도가 높아지면 왜 비가 내리기 쉬워질까요?',
-      options: [
-        '대기 중 수증기가 충분해져 물방울로 응결되기 쉬워지기 때문',
-        '습도가 높으면 구름이 더 빠르게 움직이기 때문',
-        '습도와 강수는 서로 관계가 없기 때문',
-      ],
-      correctIndex: 0,
+      options: [ '습도가 높으면 구름이 더 빠르게 움직이기 때문', '습도와 강수는 서로 관계가 없기 때문', '대기 중 수증기가 충분해져 물방울로 응결되기 쉬워지기 때문' ],
+      correctIndex: 2,
       explanation: '대기가 수증기를 품을 수 있는 한계(포화 수증기량)를 넘으면 초과분이 물방울로 응결돼요. 습도가 높을수록 이 한계에 더 빨리 도달하는 거예요!'
     },
-    summary: {
-      chain: ['기권 수분 축적', '습도 포화', '수증기 응결', '강수 발생', '수권으로 복귀'],
-      insight: '수증기가 기권에 충분히 쌓이면 응결되어 다시 수권으로 돌아와요'
-    },
+    summary: { chain: ['기권 수분 축적', '습도 포화', '수증기 응결', '강수 발생', '수권으로 복귀'], insight: '수증기가 기권에 충분히 쌓이면 응결되어 다시 수권으로 돌아와요' },
     starCriteria: { three: (t) => t < 50, two: (t) => t < 90 },
     reward: 150,
   },
@@ -114,21 +100,13 @@ export const MISSIONS: Mission[] = [
       { id: 'snow_falls', label: '눈(강수) 흐름 2 이상 유지 (5초)', check: (s) => s.precRate >= 2 && s.temp < 0, sustain: 5 },
     ],
     quiz: {
-      id: 'q_m03',
-      triggerConditionId: 'ice_exists',
+      id: 'q_m03', triggerConditionId: 'ice_exists',
       question: '같은 물인데 얼음이 되면 물 순환에서 어떤 변화가 생길까요?',
-      options: [
-        '얼음은 증발이 거의 안 되어 기권과의 물 교환이 줄어들어요',
-        '얼음은 더 빨리 증발해서 기권에 수증기가 많아져요',
-        '얼음과 물은 순환에서 똑같이 작동해요',
-      ],
-      correctIndex: 0,
+      options: [ '얼음은 더 빨리 증발해서 기권에 수증기가 많아져요', '얼음은 증발이 거의 안 되어 기권과의 물 교환이 줄어들어요', '얼음과 물은 순환에서 똑같이 작동해요' ],
+      correctIndex: 1,
       explanation: '얼음 상태에서는 분자 운동이 매우 느려 증발(승화)이 거의 일어나지 않아요. 빙하기에 많은 물이 얼음으로 묶이면 해수면이 낮아지는 것도 이 때문이에요!'
     },
-    summary: {
-      chain: ['기온 하강', '물 분자 에너지 감소', '결빙 진행', '순환 속도 둔화'],
-      insight: '온도가 낮아지면 물이 얼음으로 묶여 순환이 느려져요'
-    },
+    summary: { chain: ['기온 하강', '물 분자 에너지 감소', '결빙 진행', '순환 속도 둔화'], insight: '온도가 낮아지면 물이 얼음으로 묶여 순환이 느려져요' },
     starCriteria: { three: (t) => t < 60, two: (t) => t < 110 },
     reward: 200,
   },
@@ -141,25 +119,18 @@ export const MISSIONS: Mission[] = [
     conditions: [
       { id: 'veg_max',    label: '식생 80% 이상 설정',             check: (s) => s.veg >= 80 },
       { id: 'temp_warm',  label: '온도 15°C 이상',                 check: (s) => s.temp >= 15 },
-      { id: 'atmo_high',  label: '기권 물 분포 30% 이상 달성',     check: (s) => s.atmoPct >= 30 },
+      // 💡 수정: 증산 작용 버프를 받았으므로 45%로 상향
+      { id: 'atmo_high',  label: '기권 물 분포 45% 이상 달성',     check: (s) => s.atmoPct >= 45 },
       { id: 'evap_boost', label: '증발 흐름 5 이상 유지 (5초)',    check: (s) => s.evapRate >= 5, sustain: 5 },
     ],
     quiz: {
-      id: 'q_m04',
-      triggerConditionId: 'atmo_high',
+      id: 'q_m04', triggerConditionId: 'atmo_high',
       question: '식생이 많아졌을 때 기권 수분이 늘어난 두 가지 경로는?',
-      options: [
-        '토양 침투 증가 + 식물 증산 작용',
-        '강수 증가 + 해양 증발 증가',
-        '기온 상승 + 바람 감소',
-      ],
-      correctIndex: 0,
+      options: [ '강수 증가 + 해양 증발 증가', '기온 상승 + 바람 감소', '토양 침투 증가 + 식물 증산 작용' ],
+      correctIndex: 2,
       explanation: '식물은 ① 뿌리로 지하수를 빨아들여 잎에서 증산시키고, ② 뿌리가 토양을 느슨하게 해 침투율을 높여요. 두 경로 모두 물이 지권→기권으로 이동하는 걸 도와줘요!'
     },
-    summary: {
-      chain: ['식생 증가', '증산 작용 활발', '지권→기권 이동 증가', '강수량 증가'],
-      insight: '숲은 물을 땅에서 하늘로 퍼 올리는 자연의 펌프예요'
-    },
+    summary: { chain: ['식생 증가', '증산 작용 활발', '지권→기권 이동 증가', '강수량 증가'], insight: '숲은 물을 땅에서 하늘로 퍼 올리는 자연의 펌프예요' },
     starCriteria: { three: (t) => t < 70, two: (t) => t < 120 },
     reward: 250,
   },
@@ -171,25 +142,18 @@ export const MISSIONS: Mission[] = [
     science: '<b>불투수면(impervious surface)</b>이 증가하면 빗물이 토양으로 스며들지 못하고 지표를 따라 흘러 하천으로 유입돼요. 이는 홍수 위험을 높이고 지하수 보충을 방해해요.',
     conditions: [
       { id: 'human_max',   label: '인간 활동 80% 이상 설정',         check: (s) => s.human >= 80 },
-      { id: 'infil_drop',  label: '지권 물 분포 8% 이하로 감소',     check: (s) => s.geoPct <= 8 },
+      // 💡 핵심 수정: 깊은 지하수(약 15%)를 감안하여 달성 조건을 8% -> 18% 이하로 완화 (얕은 토양의 수분만 쓸려가도 성공)
+      { id: 'infil_drop',  label: '지권 물 분포 18% 이하로 감소',    check: (s) => s.geoPct <= 18 },
       { id: 'runoff_high', label: '지표유출 흐름 6 이상 유지 (5초)', check: (s) => s.runoffRate >= 6, sustain: 5 },
     ],
     quiz: {
-      id: 'q_m05',
-      triggerConditionId: 'infil_drop',
+      id: 'q_m05', triggerConditionId: 'infil_drop',
       question: '도시화로 지권 수분이 줄어들면 어떤 문제가 생길까요?',
-      options: [
-        '지하수가 고갈되어 가뭄에 취약해지고, 동시에 지표 유출로 홍수 위험도 커져요',
-        '지권 수분이 줄면 증발도 줄어 오히려 가뭄만 생겨요',
-        '도시화는 물 순환에 큰 영향을 주지 않아요',
-      ],
+      options: [ '지하수가 고갈되어 가뭄에 취약해지고, 동시에 지표 유출로 홍수 위험도 커져요', '지권 수분이 줄면 증발도 줄어 오히려 가뭄만 생겨요', '도시화는 물 순환에 큰 영향을 주지 않아요' ],
       correctIndex: 0,
       explanation: '도시화의 역설이에요. 비가 오면 땅에 스며들지 못해 홍수가 나지만, 평상시엔 지하수 보충이 안 돼 가뭄이 생겨요. 가뭄과 홍수가 동시에 심해지는 거예요!'
     },
-    summary: {
-      chain: ['도시화(불투수면 증가)', '침투 차단', '지하수 감소 + 유출 폭증', '홍수·가뭄 동시 심화'],
-      insight: '콘크리트는 물이 땅속으로 스며드는 길을 막아 순환을 망가뜨려요'
-    },
+    summary: { chain: ['도시화(불투수면 증가)', '침투 차단', '지하수 감소 + 유출 폭증', '홍수·가뭄 동시 심화'], insight: '콘크리트는 물이 땅속으로 스며드는 길을 막아 순환을 망가뜨려요' },
     starCriteria: { three: (t) => t < 50, two: (t) => t < 90 },
     reward: 300,
   },
@@ -211,21 +175,13 @@ export const MISSIONS: Mission[] = [
       },
     ],
     quiz: {
-      id: 'q_m06',
-      triggerConditionId: 'sustained',
+      id: 'q_m06', triggerConditionId: 'sustained',
       question: '물 순환이 균형 잡혔다는 것은 어떤 의미일까요?',
-      options: [
-        '각 권역 사이의 물 이동이 지속적으로 일어나 어느 한 곳에 물이 쌓이지 않는 상태',
-        '모든 슬라이더가 50%에 맞춰진 상태',
-        '기권에 물이 가장 많이 모인 상태',
-      ],
-      correctIndex: 0,
+      options: [ '모든 슬라이더가 50%에 맞춰진 상태', '각 권역 사이의 물 이동이 지속적으로 일어나 어느 한 곳에 물이 쌓이지 않는 상태', '기권에 물이 가장 많이 모인 상태' ],
+      correctIndex: 1,
       explanation: '균형이란 한 방향으로 흐르다 멈추는 게 아니라, 기권↔수권↔지권 사이를 물이 쉬지 않고 순환하는 동적 평형 상태예요. 지구의 물은 이 균형 덕분에 수십억 년째 순환하고 있어요!'
     },
-    summary: {
-      chain: ['증발', '강수', '침투', '유출', '다시 증발…'],
-      insight: '지구의 물은 권역을 오가며 끊임없이 순환해요 — 이게 바로 지구시스템이에요'
-    },
+    summary: { chain: ['증발', '강수', '침투', '유출', '다시 증발…'], insight: '지구의 물은 권역을 오가며 끊임없이 순환해요 — 이게 바로 지구시스템이에요' },
     starCriteria: { three: (t) => t < 80, two: (t) => t < 140 },
     reward: 400,
   },

@@ -7,18 +7,35 @@ import type { MissionQuiz, MissionSummary } from '../lib/missions'
 interface MissionCompleteProps {
   icon: string; title: string; score: number; elapsed: number
   stars: number; science: string; summary: MissionSummary
+  baseReward?: number; timeBonusScore?: number; starBonusScore?: number
   onNext: () => void; onContinue: () => void
 }
 
-export function MissionComplete({ icon, title, score, elapsed, stars, science, summary, onNext, onContinue }: MissionCompleteProps) {
+export function MissionComplete({ icon, title, score, elapsed, stars, science, summary, baseReward, timeBonusScore, starBonusScore, onNext, onContinue }: MissionCompleteProps) {
   const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars)
   return (
     <Overlay>
       <div style={{ fontSize: 44, marginBottom: 8 }}>{icon}</div>
       <div style={{ fontSize: 18, fontWeight: 700, color: '#e8f4ff', marginBottom: 4 }}>{title} 완료!</div>
-      <div style={{ fontSize: 12, color: 'rgba(232,244,255,0.45)', marginBottom: 14 }}>
-        +{score}점 &nbsp;|&nbsp; {Math.round(elapsed)}초
+      {/* 점수 분해 */}
+      <div style={{ display:'flex', gap:6, justifyContent:'center', marginBottom:14, flexWrap:'wrap' }}>
+        {baseReward != null && (
+          <span style={{ fontSize:11, background:'rgba(79,195,247,0.12)', border:'1px solid rgba(79,195,247,0.25)', borderRadius:5, padding:'2px 8px', color:'#7ec8e3' }}>
+            기본 +{baseReward}
+          </span>
+        )}
+        {timeBonusScore != null && timeBonusScore > 0 && (
+          <span style={{ fontSize:11, background:'rgba(76,175,138,0.12)', border:'1px solid rgba(76,175,138,0.25)', borderRadius:5, padding:'2px 8px', color:'#4caf8a' }}>
+            빠른 클리어 +{timeBonusScore}
+          </span>
+        )}
+        {starBonusScore != null && starBonusScore > 0 && (
+          <span style={{ fontSize:11, background:'rgba(255,213,79,0.12)', border:'1px solid rgba(255,213,79,0.25)', borderRadius:5, padding:'2px 8px', color:'#ffd54f' }}>
+            별 보너스 +{starBonusScore}
+          </span>
+        )}
       </div>
+      <div style={{ fontSize:15, fontWeight:700, color:'#ffd54f', marginBottom:14 }}>총 +{score}점 &nbsp;|&nbsp; {Math.round(elapsed)}초</div>
 
       {/* 인과 요약 체인 */}
       <div style={{

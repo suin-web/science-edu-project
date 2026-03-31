@@ -19,13 +19,13 @@ export function buildTerrainGeometry(W: number, H: number, zones: Zones): Terrai
   const geoTop      = zones.geo.y        // 지권 상단
 
   // ── 산 위치: 더 작고 낮게, 왼쪽 상단에 집중 ──────────────────────────────
-  const peakX       = W * 0.11                              // 더 왼쪽으로
-  const peakY       = zones.atmo.y + zones.atmo.h * 0.55   // 더 아래 (산 낮게)
-  const snowLineY   = peakY + (seaLevel - peakY) * 0.28
+  const peakX       = W * 0.11                              
+  const peakY       = zones.atmo.y + zones.atmo.h * 0.55   
+  const snowLineY   = peakY + (seaLevel - peakY) * 0.52  
 
   // ── 대각선 해안선 ──────────────────────────────────────────────────────────
   const shoreTopX    = W * SHORE_X_RATIO
-  const shoreBottomX = W * (SHORE_X_RATIO + 0.14)  // 기울기 완만하게 줄임
+  const shoreBottomX = W * (SHORE_X_RATIO + 0.14)  
 
   const N = Math.ceil(W) + 1
   const surfaceY = new Float32Array(N)
@@ -35,18 +35,13 @@ export function buildTerrainGeometry(W: number, H: number, zones: Zones): Terrai
 
     if (t <= SHORE_X_RATIO) {
       // ── 왼쪽 산지 영역 ────────────────────────────────────────────────────
-      // 주봉 — 좁고 날카롭게
       const dx   = (x - peakX) / (W * 0.10)
-      const mtn  = Math.exp(-dx * dx * 2.2) * (seaLevel - peakY)
-
-      // 오른쪽 작은 능선 (더 낮음)
+      const mtn  = Math.exp(-dx * dx * 2.2) * (seaLevel - 8 - peakY)
       const dx2  = (x - W * 0.26) / (W * 0.08)
       const ridge = Math.exp(-dx2 * dx2 * 3.0) * (seaLevel - peakY) * 0.35
 
-      // 왼쪽 소구릉은 제거 (왼쪽 꼬리 없애기)
-      // 대신 x < peakX 쪽은 가파르게 떨어지도록 Gaussian이 자연스럽게 처리
-
-      surfaceY[x] = Math.max(peakY, seaLevel - mtn - ridge)
+      // 💡 수정 1: 평지가 바다에 잠기지 않도록, 기본 땅 높이를 해수면보다 8px 높임!
+      surfaceY[x] = Math.max(peakY - 10, seaLevel - 8 - mtn - ridge)
 
     } else {
       // ── 오른쪽: 해수면 (바다) ────────────────────────────────────────────
@@ -55,14 +50,8 @@ export function buildTerrainGeometry(W: number, H: number, zones: Zones): Terrai
   }
 
   return {
-    surfaceY,
-    mountainPeakX: peakX,
-    mountainPeakY: peakY,
-    seaLevel,
-    undergroundY: geoTop,
-    snowLineY,
-    shoreTopX,
-    shoreBottomX,
+    surfaceY, mountainPeakX: peakX, mountainPeakY: peakY,
+    seaLevel, undergroundY: geoTop, snowLineY, shoreTopX, shoreBottomX,
   }
 }
 
@@ -75,6 +64,8 @@ export function drawBackground(
   simTime: number,
   terrain: TerrainGeometry,
   temp:    number,
+  vegLevel:   number = 50,
+  humanLevel: number = 0,
 ) {
   ctx.clearRect(0, 0, W, H)
   drawSky(ctx, W, zones, temp)
@@ -82,7 +73,7 @@ export function drawBackground(
   drawTerrain(ctx, W, H, zones, terrain)
   drawOcean(ctx, W, H, zones, terrain, simTime)
   drawSnowCap(ctx, terrain, temp)
-  drawVegetation(ctx, W, terrain)
+  drawVegetation(ctx, W, terrain, vegLevel, humanLevel)
   drawAnnotations(ctx, W, zones, terrain)
 }
 
@@ -194,11 +185,21 @@ function drawUnderground(ctx: CanvasRenderingContext2D, W: number, H: number, zo
   })
   ctx.restore()
 
-  // 지권 상단 경계선 (울퉁불퉁)
-  ctx.save(); ctx.strokeStyle = 'rgba(160,110,60,0.35)'; ctx.lineWidth = 1.5
+  // ── 지권 상단 — 산 하단(지표 아래)부터 자연스럽게 이어지는 경계 ──────────
+  // 왼쪽(산 아래)은 지형 그라데이션과 이어지게, 오른쪽은 울퉁불퉁
+  ctx.save()
+  // 지권 상단 배경: 산 아래 → 지권 전환을 부드럽게
+  const transG = ctx.createLinearGradient(0, geoTop - 18, 0, geoTop + 12)
+  transG.addColorStop(0, 'rgba(58,34,16,0)')       // 산 하단색 (투명)
+  transG.addColorStop(0.5, 'rgba(46,26,12,0.55)')  // 전환
+  transG.addColorStop(1, 'rgba(46,26,12,0)')       // 지권 상단
+  ctx.fillStyle = transG; ctx.fillRect(0, geoTop - 18, W, 30)
+
+  // 경계선: 울퉁불퉁 불규칙
+  ctx.strokeStyle = 'rgba(155,100,55,0.40)'; ctx.lineWidth = 1.5
   ctx.beginPath()
-  for (let x = 0; x <= W; x += 4) {
-    const j = Math.sin(x * 0.062) * 2 + Math.cos(x * 0.031) * 1.3
+  for (let x = 0; x <= W; x += 3) {
+    const j = Math.sin(x * 0.058) * 3.5 + Math.cos(x * 0.027) * 2.0 + Math.sin(x * 0.12) * 1.2
     x === 0 ? ctx.moveTo(x, geoTop + j) : ctx.lineTo(x, geoTop + j)
   }
   ctx.stroke(); ctx.restore()
@@ -289,14 +290,24 @@ function drawTerrain(ctx: CanvasRenderingContext2D, W: number, H: number, zones:
 function drawOcean(ctx: CanvasRenderingContext2D, W: number, H: number, zones: Zones, terrain: TerrainGeometry, simTime: number) {
   const { seaLevel, undergroundY, shoreTopX, shoreBottomX } = terrain
 
-  // ── 바다 폴리곤: 대각선 해안선 기준으로 오른쪽 전체 ──────────────────────
-  // 꼭짓점: shoreTop(지표) → 우상단 → 우하단(undergroundY) → shoreBottom(지권)
+  // ── 바다 폴리곤: 곡선 해안선으로 자연스럽게 ──────────────────────────────
   ctx.save()
   ctx.beginPath()
   ctx.moveTo(shoreTopX, seaLevel)
   ctx.lineTo(W, seaLevel)
   ctx.lineTo(W, undergroundY)
-  ctx.lineTo(shoreBottomX, undergroundY)
+  // 지하-바다 경계: 울퉁불퉁 곡선
+  ctx.bezierCurveTo(
+    W * 0.75, undergroundY - 6,
+    shoreBottomX + (W - shoreBottomX) * 0.3, undergroundY + 4,
+    shoreBottomX, undergroundY
+  )
+  // 대각선 해안: 직선 대신 부드러운 곡선
+  ctx.bezierCurveTo(
+    shoreBottomX - 10, undergroundY - (undergroundY - seaLevel) * 0.5,
+    shoreTopX + 8,     seaLevel + (undergroundY - seaLevel) * 0.35,
+    shoreTopX, seaLevel
+  )
   ctx.closePath()
 
   const oG = ctx.createLinearGradient(0, seaLevel, 0, undergroundY)
@@ -341,127 +352,234 @@ function drawOcean(ctx: CanvasRenderingContext2D, W: number, H: number, zones: Z
   }
   ctx.restore()
 
-  // 바다-지권 경계 점선
+  // 바다-지권 경계: 울퉁불퉁 곡선
   ctx.save()
-  ctx.strokeStyle = 'rgba(38,88,155,0.35)'; ctx.lineWidth = 1; ctx.setLineDash([5, 10])
-  ctx.beginPath(); ctx.moveTo(shoreBottomX, undergroundY); ctx.lineTo(W, undergroundY)
-  ctx.stroke(); ctx.setLineDash([]); ctx.restore()
+  ctx.strokeStyle = 'rgba(55,100,170,0.40)'; ctx.lineWidth = 1.5
+  ctx.beginPath()
+  for (let x = Math.floor(shoreBottomX); x <= W; x += 5) {
+    const jitter = Math.sin(x * 0.055) * 4.5 + Math.cos(x * 0.028) * 2.5
+    x === Math.floor(shoreBottomX) ? ctx.moveTo(x, undergroundY + jitter) : ctx.lineTo(x, undergroundY + jitter)
+  }
+  ctx.stroke(); ctx.restore()
 }
 
-// ── 빙하 (가장자리 페이드 아웃) ──────────────────────────────────────────────
+// ── 빙하 — 자연스러운 적설 (넓은 범위, 부드러운 경계) ──────────────────────
 function drawSnowCap(ctx: CanvasRenderingContext2D, terrain: TerrainGeometry, temp: number) {
-  const { surfaceY, snowLineY, mountainPeakY } = terrain
+  const { surfaceY, snowLineY, mountainPeakY, mountainPeakX } = terrain
   const N = surfaceY.length
 
-  // 온도에 따른 전체 불투명도 (5°C 이하부터 시작, -5°C에 완전히 덮임)
-  const snowAlpha = Math.max(0, Math.min(1, (-temp + 5) / 10))
+  // 온도: 8°C 이하부터 시작, -10°C에 완전히 덮임 (기존보다 넓은 온도 범위)
+  const snowAlpha = Math.max(0, Math.min(1, (-temp + 8) / 18))
   if (snowAlpha < 0.01) return
 
-  // 눈이 쌓이는 픽셀 수집
-  const pts: { x: number; y: number }[] = []
+  // 픽셀별 눈 두께 계산 — 정상에서 snowLineY까지 연속적으로
+  // 정확한 경계 대신 snowLine에서 아래로 갈수록 서서히 페이드
+  const snowDepth = snowLineY - mountainPeakY  // 수직 눈 범위
+
+  // ── 레이어 1: 깊은 눈 (정상 ~ snowLine * 0.6) ─────────────────────────
+  ctx.save()
+  ctx.beginPath()
+  ctx.moveTo(0, mountainPeakY + snowDepth * 1.1)
   for (let x = 0; x < N; x++) {
-    if (surfaceY[x] <= snowLineY) pts.push({ x, y: surfaceY[x] })
+    const sy = surfaceY[x]
+    // snowLine보다 높은 곳은 눈으로 덮음, 아래로 갈수록 지형 표면을 따라감
+    const snowSurface = Math.min(sy, snowLineY)
+    if (x === 0) ctx.lineTo(x, snowSurface)
+    else ctx.lineTo(x, snowSurface)
   }
-  if (pts.length < 4) return
-
-  const leftX  = pts[0].x
-  const rightX = pts[pts.length - 1].x
-  const fadeWidth = (rightX - leftX) * 0.30   // 양쪽 30% 구간에서 페이드
-
-  // ── 빙하 본체: clipping path로 정확하게 ─────────────────────────────────
-  ctx.save()
-
-  // 클리핑 경로 (눈 영역 윤곽)
-  ctx.beginPath()
-  ctx.moveTo(leftX, snowLineY + 8)
-  pts.forEach(p => ctx.lineTo(p.x, p.y))
-  ctx.lineTo(rightX, snowLineY + 8)
+  ctx.lineTo(N - 1, mountainPeakY + snowDepth * 1.1)
   ctx.closePath()
   ctx.clip()
 
-  // 수직 그라데이션: 정상(흰색) → 눈선 경계(투명)
-  const snowVG = ctx.createLinearGradient(0, mountainPeakY, 0, snowLineY + 8)
-  snowVG.addColorStop(0,    `rgba(255,255,255,${snowAlpha * 0.95})`)
-  snowVG.addColorStop(0.40, `rgba(235,247,255,${snowAlpha * 0.85})`)
-  snowVG.addColorStop(0.72, `rgba(210,235,255,${snowAlpha * 0.55})`)
-  snowVG.addColorStop(0.88, `rgba(195,225,255,${snowAlpha * 0.25})`)
-  snowVG.addColorStop(1,    `rgba(185,218,255,0)`)
-
-  // 클리핑 영역 전체를 수직 그라데이션으로 채움
-  ctx.fillStyle = snowVG
-  ctx.fillRect(leftX, mountainPeakY, rightX - leftX, snowLineY + 10 - mountainPeakY)
-
+  // 정상→snowLine 수직 그라데이션
+  const g1 = ctx.createLinearGradient(0, mountainPeakY, 0, snowLineY)
+  g1.addColorStop(0,    `rgba(255,255,255,${snowAlpha * 0.96})`)
+  g1.addColorStop(0.30, `rgba(240,250,255,${snowAlpha * 0.88})`)
+  g1.addColorStop(0.58, `rgba(220,240,255,${snowAlpha * 0.65})`)
+  g1.addColorStop(0.80, `rgba(200,228,255,${snowAlpha * 0.35})`)
+  g1.addColorStop(1,    `rgba(185,218,255,0)`)
+  ctx.fillStyle = g1
+  ctx.fillRect(0, mountainPeakY, N, snowLineY - mountainPeakY + 2)
   ctx.restore()
 
-  // ── 수평 페이드: 양쪽 가장자리를 투명하게 ──────────────────────────────
+  // ── 레이어 2: 표면 광택 (정상 주변 밝은 하이라이트) ─────────────────────
   ctx.save()
-  ctx.beginPath()
-  ctx.moveTo(leftX, snowLineY + 8)
-  pts.forEach(p => ctx.lineTo(p.x, p.y))
-  ctx.lineTo(rightX, snowLineY + 8)
-  ctx.closePath()
-  ctx.clip()
+  const glowR = ctx.createRadialGradient(mountainPeakX, mountainPeakY, 0, mountainPeakX, mountainPeakY, snowDepth * 0.55)
+  glowR.addColorStop(0,   `rgba(255,255,255,${snowAlpha * 0.55})`)
+  glowR.addColorStop(0.5, `rgba(240,248,255,${snowAlpha * 0.20})`)
+  glowR.addColorStop(1,   'rgba(240,248,255,0)')
+  ctx.fillStyle = glowR
+  ctx.beginPath(); ctx.arc(mountainPeakX, mountainPeakY, snowDepth * 0.55, 0, Math.PI * 2); ctx.fill()
+  ctx.restore()
 
-  // 왼쪽 가장자리 페이드 (산 왼쪽 경사면)
-  if (fadeWidth > 4) {
-    const lgLeft = ctx.createLinearGradient(leftX, 0, leftX + fadeWidth, 0)
-    lgLeft.addColorStop(0, `rgba(255,255,255,${snowAlpha * 0.90})`)
-    lgLeft.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = lgLeft
-    ctx.fillRect(leftX, mountainPeakY, fadeWidth, snowLineY + 10 - mountainPeakY)
-
-    // 오른쪽 가장자리 페이드
-    const lgRight = ctx.createLinearGradient(rightX - fadeWidth, 0, rightX, 0)
-    lgRight.addColorStop(0, 'rgba(255,255,255,0)')
-    lgRight.addColorStop(1, `rgba(255,255,255,${snowAlpha * 0.90})`)
-    ctx.fillStyle = lgRight
-    ctx.fillRect(rightX - fadeWidth, mountainPeakY, fadeWidth, snowLineY + 10 - mountainPeakY)
+  // ── 레이어 3: 불규칙 경계 (눈 가장자리 자연스럽게) ──────────────────────
+  // snowLine 근처에서 작은 눈 덩어리들로 경계를 부드럽게
+  ctx.save()
+  ctx.globalAlpha = snowAlpha * 0.40
+  for (let x = 0; x < N; x += 4) {
+    const sy = surfaceY[x]
+    if (sy > snowLineY + 6 || sy < mountainPeakY) continue
+    // snowLine에 가까울수록 작고 투명한 눈 덩어리
+    const distToLine = Math.max(0, snowLineY - sy)
+    const blobAlpha = Math.min(1, distToLine / 20)
+    const blobR = 3 + (x % 5) * 1.5
+    ctx.globalAlpha = snowAlpha * blobAlpha * 0.50
+    ctx.fillStyle = '#e8f4ff'
+    ctx.beginPath(); ctx.arc(x, sy + 2, blobR, 0, Math.PI * 2); ctx.fill()
   }
-
   ctx.restore()
 
-  // ── 빙하 테두리: 얇고 부드러운 선 ──────────────────────────────────────
+  // ── 레이어 4: 위쪽 눈 표면 광택선 ──────────────────────────────────────
   ctx.save()
-  ctx.globalAlpha = snowAlpha * 0.28
-  ctx.strokeStyle = '#d8eefc'; ctx.lineWidth = 1.2
+  ctx.globalAlpha = snowAlpha * 0.22
+  ctx.strokeStyle = '#f0f8ff'; ctx.lineWidth = 1.0
   ctx.beginPath()
-  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))
+  for (let x = 0; x < N; x++) {
+    const sy = surfaceY[x]
+    if (sy > snowLineY) continue
+    x === 0 ? ctx.moveTo(x, sy) : ctx.lineTo(x, sy)
+  }
   ctx.stroke()
   ctx.restore()
 }
 
-// ── 식생 (나무 실루엣) ───────────────────────────────────────────────────────
-function drawVegetation(ctx: CanvasRenderingContext2D, W: number, terrain: TerrainGeometry) {
+// ── 식생 (나무 실루엣) 및 인간 활동 (도시화) ──────────────────────────────────
+export function drawVegetation(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  terrain: TerrainGeometry,
+  vegLevel: number,
+  humanLevel: number,
+) {
   const { surfaceY, snowLineY, seaLevel, shoreTopX, mountainPeakX } = terrain
   const N = surfaceY.length
-  // 나무선: 설선 아래 40% ~ 해수면 근처
-  const treeLine = snowLineY + (seaLevel - snowLineY) * 0.38
+  
+  // 산지 나무들은 인간 활동의 영향을 아주 적게 받음 (기존처럼 유지)
+  const effectiveVeg = Math.max(0, vegLevel - humanLevel * 0.10)
 
-  ctx.save(); ctx.globalAlpha = 0.50
-  for (let x = 4; x < shoreTopX - 4; x += 14) {
+  const treeLineMultiplier = 0.5 - (effectiveVeg / 100) * 0.4;
+  const treeLine = snowLineY + (seaLevel - snowLineY) * Math.max(0.1, treeLineMultiplier);
+  const treeSpacing = Math.max(4, Math.round(35 - effectiveVeg * 0.31))
+
+  // ── 🌲 나무 렌더링 ────────────────────────────────────────────────────────
+  ctx.save()
+  for (let x = 4; x < shoreTopX - 4; x += treeSpacing) {
     const xi = Math.min(Math.round(x), N - 1)
     const sy = surfaceY[xi]
-    if (sy > seaLevel - 6 || sy < treeLine) continue
-    const tH = 9 + ((x * 37 + 13) % 8)
-    const tW = tH * 0.43
+    
+    if (sy > seaLevel - 1 || sy < treeLine) continue
+    if (effectiveVeg < 5) continue
+
+    // 💡 핵심 추가: 도시가 건설되는 평지 구역(해안가 쪽)의 나무 학살 로직
+    const isUrbanZone = x > shoreTopX * 0.55; // 산기슭을 벗어난 평지 구역 판별
+    if (isUrbanZone && humanLevel > 5) {
+      // humanLevel이 85만 되어도 평지의 나무 생존율은 0%가 됨 (완전 벌채)
+      const survivalChance = Math.max(0, 1.0 - (humanLevel / 85)); 
+      
+      // x좌표를 이용해 나무마다 고유한 난수(Hash) 생성하여 깜빡임 방지
+      const pseudoRandom = ((x * 137) % 100) / 100; 
+      
+      // 생존 확률에 들지 못한 나무는 그리지 않고 건너뜀 (베어짐)
+      if (pseudoRandom > survivalChance) continue; 
+    }
+
+    const yOffset = ((x * 13) % 6) - 3;
+    const drawY = sy + yOffset;
+
+    const tH = 10 + ((x * 37 + 13) % 12) 
+    const tW = tH * 0.45
     const jx = ((x * 17) % 7) - 3
-
-    // 정상 쪽 나무는 더 어둠
     const distPeak = Math.abs(x - mountainPeakX) / (W * 0.3)
-    ctx.fillStyle = distPeak < 0.4 ? '#253f18' : '#345220'
+    
+    ctx.globalAlpha = 0.60 + (effectiveVeg / 100) * 0.40
 
+    ctx.fillStyle = '#3a2810'
+    ctx.fillRect(x + jx - 1, drawY + tH * 0.65, 2, tH * 0.35)
+
+    ctx.fillStyle = distPeak < 0.4 ? '#243c18' : '#325020'
     ctx.beginPath()
-    ctx.moveTo(x + jx, sy)
-    ctx.lineTo(x + jx - tW, sy + tH)
-    ctx.lineTo(x + jx + tW, sy + tH)
+    ctx.moveTo(x + jx, drawY)
+    ctx.lineTo(x + jx - tW, drawY + tH)
+    ctx.lineTo(x + jx + tW, drawY + tH)
     ctx.closePath(); ctx.fill()
 
     if (tH > 11) {
+      ctx.fillStyle = distPeak < 0.4 ? '#2e4e22' : '#3d6028'
       ctx.beginPath()
-      ctx.moveTo(x + jx, sy - tH * 0.32)
-      ctx.lineTo(x + jx - tW * 0.65, sy + tH * 0.32)
-      ctx.lineTo(x + jx + tW * 0.65, sy + tH * 0.32)
+      ctx.moveTo(x + jx, drawY - tH * 0.35)
+      ctx.lineTo(x + jx - tW * 0.70, drawY + tH * 0.35)
+      ctx.lineTo(x + jx + tW * 0.70, drawY + tH * 0.35)
       ctx.closePath(); ctx.fill()
+    }
+  }
+  ctx.restore()
+
+  // ── 🏭 인간 활동: 건물/공장 (극적인 도시화) ─────────────────────────────
+  if (humanLevel < 10) return
+  
+  const buildingCount = Math.floor(humanLevel / 4.5) 
+  ctx.save()
+  
+  const landEnd = shoreTopX * 0.98
+  const landStart = shoreTopX * 0.65
+
+  for (let bi = 0; bi < buildingCount; bi++) {
+    const bx = landStart + (landEnd - landStart) * (bi / Math.max(1, buildingCount - 1))
+    const xi = Math.min(Math.round(bx), N - 1)
+    const sy = surfaceY[xi]
+    
+    if (sy > seaLevel) continue
+    
+    const isFactory = bi % 4 === 0 
+    
+    const heightBonus = (humanLevel / 100) * 12
+    const bW = isFactory ? 14 : 9 + (bi % 3)
+    const bH = isFactory ? (16 + heightBonus) : (12 + (bi % 4) * 4 + heightBonus)
+    
+    ctx.globalAlpha = 0.65 + (humanLevel / 100) * 0.35
+
+    if (isFactory) {
+      ctx.fillStyle = '#4a4a5a'
+      ctx.fillRect(bx - bW / 2, sy - bH, bW, bH)
+      ctx.fillStyle = '#606070'
+      ctx.fillRect(bx - bW / 2, sy - bH, bW, 3)
+      
+      ctx.fillStyle = '#383848'
+      ctx.fillRect(bx - 5, sy - bH - 12, 4, 12)
+      ctx.fillRect(bx + 2, sy - bH - 8, 3, 8)
+      
+      if (humanLevel > 25) {
+        const smokeLayers = Math.floor(humanLevel / 20) + 1
+        ctx.globalAlpha = (humanLevel / 100) * 0.4
+        for (let si = 0; si < smokeLayers; si++) {
+          ctx.fillStyle = `rgba(${120 + si * 15}, ${120 + si * 15}, ${120 + si * 15}, ${0.7 - si * 0.15})`
+          ctx.beginPath()
+          ctx.arc(bx - 3 + si * 1.5, sy - bH - 14 - si * 9, 4 + si * 3.5, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.globalAlpha = 0.65 + (humanLevel / 100) * 0.35 
+      }
+      
+      ctx.fillStyle = 'rgba(255,210,80,0.65)'
+      ctx.fillRect(bx - 4, sy - bH + 6, 3, 3)
+      ctx.fillRect(bx + 2, sy - bH + 6, 3, 3)
+      
+    } else {
+      ctx.fillStyle = '#3e4452'
+      ctx.fillRect(bx - bW / 2, sy - bH, bW, bH)
+      
+      ctx.fillStyle = '#4e5462'
+      ctx.beginPath()
+      ctx.moveTo(bx - bW / 2 - 1, sy - bH)
+      ctx.lineTo(bx, sy - bH - 5)
+      ctx.lineTo(bx + bW / 2 + 1, sy - bH)
+      ctx.closePath(); ctx.fill()
+      
+      ctx.fillStyle = `rgba(160,205,255,${0.4 + (humanLevel / 100) * 0.4})`
+      for (let wy = sy - bH + 4; wy < sy - 4; wy += 5) {
+        ctx.fillRect(bx - 3, wy, 2, 2)
+        ctx.fillRect(bx + 1, wy, 2, 2)
+      }
     }
   }
   ctx.restore()
@@ -515,6 +633,8 @@ export function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
       ? 'rgba(168,216,240,.18)'
       : p.state === STATE.ICE
       ? 'rgba(214,240,255,.22)'
+      : p.zone === ZONE.GEO
+      ? 'rgba(29,233,182,.40)'  // 추가: 지권(지하수) 이동 경로도 튀는 청록색으로 표시
       : 'rgba(58,159,214,.20)'
     ctx.lineWidth = 1; ctx.stroke(); ctx.restore()
   }
@@ -542,16 +662,19 @@ export function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
     ctx.stroke()
   } else {
     const isGeo = p.zone === ZONE.GEO
-    // 반경을 1px 키우고 하이라이트를 더 밝게
-    const dr = isGeo ? 0 : 0.8
+    // 수정 1: 지권 입자 크기(dr)를 0에서 1.0으로 키워 수권 입자보다 오히려 살짝 크거나 비슷하게 만듦
+    const dr = isGeo ? 1.0 : 0.8
     const g = ctx.createRadialGradient(p.x - (p.r+dr) * .35, p.y - (p.r+dr) * .35, 0, p.x, p.y, p.r + dr)
-    g.addColorStop(0, isGeo ? '#deb882' : '#a8e4ff')
-    g.addColorStop(0.5, isGeo ? '#c49a6c' : '#4db8f0')
-    g.addColorStop(1, isGeo ? '#7a5535' : '#1a78c0')
+    
+    // 수정 2: 갈색 계열에서 산/지하 배경과 눈에 띄게 완벽히 대비되는 '형광 청록색(Cyan/Mint)'으로 변경
+    g.addColorStop(0, isGeo ? '#a7ffeb' : '#a8e4ff')
+    g.addColorStop(0.5, isGeo ? '#1de9b6' : '#4db8f0')
+    g.addColorStop(1, isGeo ? '#00bfa5' : '#1a78c0')
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + dr, 0, Math.PI * 2); ctx.fill()
+    
     // 하이라이트 스팟
     ctx.globalAlpha *= 0.65
-    ctx.fillStyle = isGeo ? '#f0d090' : '#d0f0ff'
+    ctx.fillStyle = isGeo ? '#ffffff' : '#d0f0ff'
     ctx.beginPath(); ctx.arc(p.x - (p.r+dr)*0.28, p.y - (p.r+dr)*0.28, (p.r+dr)*0.32, 0, Math.PI * 2); ctx.fill()
   }
   ctx.restore()
