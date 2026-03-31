@@ -36,9 +36,9 @@ const CFG = { GRAVITY: 0.08, WIND_X: 0.015 }
 
 export function computeZones(W: number, H: number): Zones {
   return {
-    atmo:  { y: 0,        h: H * 0.40 },   // slightly taller sky
-    hydro: { y: H * 0.40, h: H * 0.44 },   // ocean zone: sea surface → geo top
-    geo:   { y: H * 0.84, h: H * 0.16 },   // ← 절반으로 줄인 지권 (31% → 16%)
+    atmo:  { y: 0,        h: H * 0.38 },   // 기권 (하늘)
+    hydro: { y: H * 0.38, h: H * 0.52 },   // 수권: 더 넓어짐 (해양 비중 증가)
+    geo:   { y: H * 0.90, h: H * 0.10 },   // 지권: 더 얇아짐 (지하 단면만)
   }
 }
 
@@ -64,7 +64,7 @@ export function makeParticle(
     // 수권 입자: 대각선 해안선 오른쪽 영역에만 생성
     // shoreTopX(해수면) ~ shoreBottomX(지권 상단)를 잇는 대각선 경계 반영
     const shoreTopX    = W * SHORE_X_RATIO
-    const shoreBottomX = W * (SHORE_X_RATIO + 0.22)
+    const shoreBottomX = W * (SHORE_X_RATIO + 0.14)
     const seaLevel     = zones.hydro.y
     const geoTop       = zones.geo.y
     const hydroH       = zones.hydro.h
@@ -87,7 +87,7 @@ export function makeParticle(
 
   return {
     x, y, state, zone: z, vx, vy,
-    r: state === STATE.VAPOR ? 2.5 : (state as ParticleState) === STATE.ICE ? 3 : 2,
+    r: state === STATE.VAPOR ? 2.5 : state === STATE.ICE ? 3 : 2,
     alpha: state === STATE.VAPOR ? 0.80 : 0.92,
     trail: [], age: Math.random() * 200,
     inCloud: false, cloudTimer: 0,
@@ -141,9 +141,13 @@ export function updateParticle(
     if (p.y > precipZoneTop && Math.random() < getPrecipRate(controls, simSpeed)) {
       // 산 위(왼쪽)에 내리는 비는 지표 유출로 처리 (수권 입자로 만들되, 해안 이동)
       if (p.x < shoreX) {
-        // 산 위 강수 → 지권 상부 or 유출로 흘러감 (지권 입자로)
+        // 산 위 강수 → 지표 토양 수분으로 (지권 입자, 현재 강수 위치 그대로)
         p.zone = ZONE.GEO; p.state = STATE.LIQUID
-        p.y = zones.geo.y + 8; p.vy = 0.2; p.r = 2; p.alpha = .7
+        // 산 표면에 가깝게 배치 (geo.y까지 내려보내지 않고 현재 y 근처 유지)
+        p.y = Math.max(p.y, zones.hydro.y - 10)  // 해수면 약간 위
+        p.vy = 0.15 + Math.random() * 0.1        // 천천히 아래로 (유출 흐름)
+        p.vx = 0.2 + Math.random() * 0.15        // 오른쪽으로 흘러 해안 방향
+        p.r = 2; p.alpha = .75
         counters.prec++
       } else {
         // 바다 위 강수 → 수권 입자
@@ -163,7 +167,7 @@ export function updateParticle(
 
     // 수권 입자: 대각선 해안 경계(shoreTop~shoreBottom 사선) 왼쪽으로 못 나가게
     const shoreTopXH    = W * SHORE_X_RATIO
-    const shoreBottomXH = W * (SHORE_X_RATIO + 0.22)
+    const shoreBottomXH = W * (SHORE_X_RATIO + 0.14)
     const seaLvl        = zones.hydro.y
     const geoTopH       = zones.geo.y
     const fracY         = Math.max(0, Math.min(1, (p.y - seaLvl) / (geoTopH - seaLvl)))
@@ -206,12 +210,19 @@ export function updateParticle(
 
     const geoBot = zones.geo.y + zones.geo.h
     if (p.y > geoBot - 4) { p.y = geoBot - 4; p.vy *= -.3 }
-    if (p.y < zones.geo.y + 2) { p.y = zones.geo.y + 2; p.vy = Math.abs(p.vy) * .3 }
+    // 산 위 토양 수분은 geo.y보다 위에 있을 수 있음 — hydro.y를 넘으면 증발/유출로 전환
+    if (p.y < zones.hydro.y - 4) { p.y = zones.hydro.y - 4; p.vy = Math.abs(p.vy) * .2 }
 
-    // 지표 유출: 해안 쪽 수권으로
+    // 지표 유출: 해안 쪽으로 흘러 수권으로
+    // 산 위 토양 수분(y < geo.y)은 오른쪽으로 흘러 shoreX 넘으면 자동 유출
+    if (p.x >= shoreX && p.y < zones.geo.y) {
+      p.zone = ZONE.HYDRO; p.state = STATE.LIQUID
+      p.y = zones.hydro.y + 8; p.vy = 0.2; p.r = 2; p.alpha = .88
+      counters.runoff++; return
+    }
     if (Math.random() < getRunoffRate(controls, simSpeed)) {
       p.zone = ZONE.HYDRO; p.state = STATE.LIQUID
-      p.x = shoreX + Math.random() * (W - shoreX) * 0.3  // 해안선 근처 수권으로
+      p.x = shoreX + Math.random() * (W - shoreX) * 0.3
       p.y = zones.hydro.y + zones.hydro.h * .5
       p.vy = -.2; p.r = 2; p.alpha = .88
       counters.runoff++; return

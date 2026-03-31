@@ -18,16 +18,14 @@ export function buildTerrainGeometry(W: number, H: number, zones: Zones): Terrai
   const seaLevel    = zones.hydro.y      // 해수면 = hydro 존 상단
   const geoTop      = zones.geo.y        // 지권 상단
 
-  // ── 산 위치: 더 왼쪽 + 더 아래 ─────────────────────────────────────────────
-  // peakX를 0.14로 당겨서 산을 왼쪽으로, peakY를 더 아래로
-  const peakX       = W * 0.14
-  const peakY       = zones.atmo.y + zones.atmo.h * 0.35   // 더 아래 (0.16 → 0.35)
-  const snowLineY   = peakY + (seaLevel - peakY) * 0.30
+  // ── 산 위치: 더 작고 낮게, 왼쪽 상단에 집중 ──────────────────────────────
+  const peakX       = W * 0.11                              // 더 왼쪽으로
+  const peakY       = zones.atmo.y + zones.atmo.h * 0.55   // 더 아래 (산 낮게)
+  const snowLineY   = peakY + (seaLevel - peakY) * 0.28
 
-  // ── 대각선 해안선: 지표면(shoreTop)과 지권 경계(shoreBottom) ──────────────
-  // 지표면에서 shoreTop, 지권 상단에서 shoreBottom — 사선으로 연결
-  const shoreTopX    = W * SHORE_X_RATIO       // 지표 해안선 x
-  const shoreBottomX = W * (SHORE_X_RATIO + 0.22)  // 지권 경계 해안 x (산 기울기에 맞춤)
+  // ── 대각선 해안선 ──────────────────────────────────────────────────────────
+  const shoreTopX    = W * SHORE_X_RATIO
+  const shoreBottomX = W * (SHORE_X_RATIO + 0.14)  // 기울기 완만하게 줄임
 
   const N = Math.ceil(W) + 1
   const surfaceY = new Float32Array(N)
@@ -37,13 +35,13 @@ export function buildTerrainGeometry(W: number, H: number, zones: Zones): Terrai
 
     if (t <= SHORE_X_RATIO) {
       // ── 왼쪽 산지 영역 ────────────────────────────────────────────────────
-      // 주봉 (narrow Gaussian, 왼쪽에 집중)
-      const dx   = (x - peakX) / (W * 0.16)
-      const mtn  = Math.exp(-dx * dx * 1.6) * (seaLevel - peakY)
+      // 주봉 — 좁고 날카롭게
+      const dx   = (x - peakX) / (W * 0.10)
+      const mtn  = Math.exp(-dx * dx * 2.2) * (seaLevel - peakY)
 
-      // 오른쪽 능선 (주봉보다 낮음)
-      const dx2  = (x - W * 0.34) / (W * 0.10)
-      const ridge = Math.exp(-dx2 * dx2 * 2.5) * (seaLevel - peakY) * 0.48
+      // 오른쪽 작은 능선 (더 낮음)
+      const dx2  = (x - W * 0.26) / (W * 0.08)
+      const ridge = Math.exp(-dx2 * dx2 * 3.0) * (seaLevel - peakY) * 0.35
 
       // 왼쪽 소구릉은 제거 (왼쪽 꼬리 없애기)
       // 대신 x < peakX 쪽은 가파르게 떨어지도록 Gaussian이 자연스럽게 처리
@@ -440,7 +438,7 @@ function drawVegetation(ctx: CanvasRenderingContext2D, W: number, terrain: Terra
   const treeLine = snowLineY + (seaLevel - snowLineY) * 0.38
 
   ctx.save(); ctx.globalAlpha = 0.50
-  for (let x = 4; x < shoreTopX - 8; x += 16) {
+  for (let x = 4; x < shoreTopX - 4; x += 14) {
     const xi = Math.min(Math.round(x), N - 1)
     const sy = surfaceY[xi]
     if (sy > seaLevel - 6 || sy < treeLine) continue
