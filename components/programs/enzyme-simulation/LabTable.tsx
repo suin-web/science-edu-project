@@ -253,10 +253,10 @@ const LabTable = ({
             <motion.div layoutId="focusRing" className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-30" />
           )}
           <div className="relative w-full h-full">
-            {p.image && <Image src={p.image} alt="S" fill className="object-contain" draggable={false} />}
+            {p.image && <Image src={p.image} alt="S" fill className="object-contain" draggable={false} unoptimized/>}
             {p.boundEnzyme && p.boundEnzyme.image && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0">
-                <Image src={`${BASE_PATH}/${p.boundEnzyme.image}`} alt="E" fill className="object-contain" draggable={false} />
+                <Image src={`${BASE_PATH}/${p.boundEnzyme.image}`} alt="E" fill className="object-contain" draggable={false} unoptimized/>
               </motion.div>
             )}
           </div>
@@ -287,7 +287,7 @@ const LabTable = ({
         >
           <div className="relative w-full h-full">
             {fe.image ? (
-              <Image src={`${BASE_PATH}/${fe.image}`} alt="FE" fill className="object-contain filter drop-shadow-md" draggable={false} />
+              <Image src={`${BASE_PATH}/${fe.image}`} alt="FE" fill className="object-contain filter drop-shadow-md" draggable={false} unoptimized/>
             ) : (
               <div className="w-full h-full bg-slate-300 rounded-full opacity-50" />
             )}
@@ -297,7 +297,7 @@ const LabTable = ({
 
       {/* 하단 효소 인벤토리 */}
       <div className="absolute bottom-0 w-full bg-white/40 backdrop-blur-md border-t border-slate-200 flex justify-center gap-8 items-center z-40"
-        style={{ height: '5.5rem' }}
+        style={{ height: isMobile ? '3.7rem' : '5.5rem' }}
       >
         {[
           { type: '1', name: '카탈레이스', image: 'enzyme1.svg' },
@@ -339,6 +339,7 @@ const LabTable = ({
                     fill
                     className="object-contain group-hover:scale-110 transition-transform"
                     draggable={false}
+                    unoptimized
                   />
                 </div>
               </motion.div>
