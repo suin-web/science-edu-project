@@ -6,7 +6,6 @@ import ActivationEnergyGraph from "./ActivationEnergyGraph";
 import LabTable from "./LabTable";
 import InstructionModal from "./InstructionModal";
 import { Substrate, EnzymeType} from "./types";
-import { motion } from "framer-motion";
 
 const EnzymeSimulation = () => {
   const [energyLevel, setEnergyLevel] = useState(0);
@@ -66,17 +65,14 @@ const EnzymeSimulation = () => {
     setIsMounted(true);
   }, []);
 
-  // ✅ 스크롤이 생기지 않도록 윈도우 창 크기에 맞춰 정확히 계산합니다.
   useEffect(() => {
     const handleResize = () => {
       const windowWidth = window.innerWidth;
-      // 헤더(네비게이션 바)의 대략적인 높이(80px)를 빼고 화면 높이를 계산합니다.
       const windowHeight = window.innerHeight - 80; 
 
       const baseWidth = 1400;
       const baseHeight = 850;
 
-      // 0.95를 곱해 상하좌우에 약간의 안전 여백을 둡니다.
       const widthRatio = (windowWidth * 0.95) / baseWidth;
       const heightRatio = (windowHeight * 0.95) / baseHeight;
 
@@ -166,25 +162,23 @@ const EnzymeSimulation = () => {
   }, [energyLevel, isReacted]);
 
   return (
-    // ✅ 1. 부모 컨테이너: h-[calc(100vh-80px)]와 overflow-hidden으로 스크롤바 원천 차단
     <div 
-      className="fixed left-0 w-full bottom-0 bg-slate-100 flex items-center justify-center overflow-hidden"
-      style={{ top: '80px', touchAction: 'none' }}
+      className="fixed left-0 w-full bottom-0 overflow-hidden bg-slate-100"
+      style={{ top: '80px' }}
     >
-      
-      {/* ✅ 2. 크기 조정 래퍼: DOM 문서 흐름에서 완전히 분리 (absolute 배치)하여 쓸데없는 여백 발생 방지 */}
-      <motion.div 
-        className="relative shrink-0"
+      <div 
+        className="absolute top-1/2 left-1/2"
         style={{ 
           width: '1400px', 
           height: '850px',
-          scale: scale, // 🔥 핵심: Framer Motion이 스케일을 직접 관리하게 하여 드래그 좌표를 완벽 동기화합니다.
-          transformOrigin: 'center center', // 정중앙을 기준으로 그림처럼 축소
+          marginLeft: '-700px',
+          marginTop: '-430px',
+          transform: `scale(${scale})`,
+          transformOrigin: 'center center' 
         }}
       >
         <div className="flex flex-row h-full p-6 font-sans select-none gap-6 relative">
           
-          {/* ✅ 3. 모달 (설명창): 회색 잔상 방지를 위해 transform 구조를 간소화하고 절대 위치로 고정 */}
           {showInstructions && isMounted && createPortal(
             <InstructionModal isOpen={true} onClose={() => setShowInstructions(false)} />,
             document.body
@@ -207,8 +201,10 @@ const EnzymeSimulation = () => {
             </div>
 
             <div className="flex-1 bg-slate-50 rounded-2xl border-4 border-slate-200 overflow-hidden relative shadow-inner">
+              {/* ✅ scale 값을 LabTable에 전달 */}
               <LabTable 
                 key={resetKey}
+                scale={scale}
                 focusedSubstrateId={focusedSubstrateId}
                 setFocusedSubstrateId={(id: string | null) => {
                   if (id !== focusedSubstrateId && id !== null) { 
@@ -263,7 +259,7 @@ const EnzymeSimulation = () => {
           </div>
 
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

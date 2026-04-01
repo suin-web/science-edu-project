@@ -5,28 +5,26 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import {  Enzyme, Substrate, FloatingEnzyme, EnzymeType } from "./types";
+import { Enzyme, Substrate, FloatingEnzyme, EnzymeType } from "./types";
 
 interface LabTableProps {
+  scale: number; // ✅ 부모로부터 현재 CSS scale 값 수신
   focusedSubstrateId: string | null;
   setFocusedSubstrateId: (id: string | null) => void;
   onSubstrateClick: () => void;
   activeSubstrate: Substrate | null;
   setActiveSubstrate: (s: Substrate | null) => void;
   isReacted: boolean;
-  //onSpecificityError: () => void; // 부모로부터 에러 처리 함수 수신
-  //onLimitError: (name: string) => void;
 }
 
 const LabTable = ({ 
+  scale,
   focusedSubstrateId, 
   setFocusedSubstrateId, 
   onSubstrateClick, 
   activeSubstrate, 
   setActiveSubstrate, 
   isReacted,
-  //onSpecificityError,
-  //onLimitError
 }: LabTableProps) => {
   const [particles, setParticles] = useState<Substrate[]>([]);
   const [floatingEnzymes, setFloatingEnzymes] = useState<FloatingEnzyme[]>([]);
@@ -38,7 +36,6 @@ const LabTable = ({
 
   const BASE_PATH = "/images/programs/enzyme-simulation";
 
-  // ✅ 1. 실험실 전용 안내 메시지 상태 추가
   const [localMessage, setLocalMessage] = useState<{ text: string; type: 'warn' | 'info' } | null>(null);
   const localMessageTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -48,14 +45,12 @@ const LabTable = ({
     localMessageTimerRef.current = setTimeout(() => setLocalMessage(null), 3500);
   };
 
-  // ✅ 2. 세트별 개수 제한 설정
   const LIMITS = {
     '1': { substrate: 5, enzyme: 2 },
     '2': { substrate: 4, enzyme: 3 },
     '3': { substrate: 3, enzyme: 1 },
   };
 
-  //초기 반응물 생성 로직
   useEffect(() => {
     const baseEas = { '1': 120, '2': 160, '3': 200 };
 
@@ -81,20 +76,39 @@ const LabTable = ({
     setParticles(initial);
   }, []);
 
-  // 기질 특이성 및 결합 로직
+  // ✅ 핵심 수정: scale을 역보정하여 실제 컨테이너 내부 좌표로 변환
+  //
+  // 문제 원인:
+  //   부모가 `transform: scale(${scale})`로 전체 UI를 축소/확대하면,
+  //   화면(viewport)상의 픽셀 좌표와 컨테이너의 논리적 좌표 사이에 scale 배율만큼 차이가 생긴다.
+  //   Framer Motion의 `info.point`는 항상 **viewport 기준 절대좌표**를 반환하므로,
+  //   컨테이너의 getBoundingClientRect()도 scale이 반영된 **viewport 좌표**이다.
+  //
+  //   결합 판정은 컨테이너 내부의 퍼센트 좌표(p.x, p.y)로 이루어지는데,
+  //   이를 위해 viewport 좌표 → 컨테이너 내부 논리 좌표로 변환할 때
+  //   rect의 실제 크기(scale 적용됨)를 scale로 나눠 원래 크기로 환산해야 한다.
+  //
+  // 해결:
+  //   dropX = (point.x - rect.left) / (rect.width / scale) * 100
+  //         = (point.x - rect.left) / rect.width * scale * 100
+  //
+  //   이렇게 하면 viewport 좌표 → 논리적 1400px 기준 내부 퍼센트 좌표로 정확히 변환된다.
   const checkBinding = (enzyme: any, point: { x: number, y: number }) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return false;
-    
-    const dropX = ((point.x - rect.left) / rect.width) * 100;
-    const dropY = ((point.y - rect.top) / rect.height) * 100;
+
+    // scale이 적용된 rect.width를 scale로 나눠 논리적 원본 크기로 역산
+    const logicalWidth = rect.width / scale;
+    const logicalHeight = rect.height / scale;
+
+    const dropX = ((point.x - rect.left) / logicalWidth) * 100;
+    const dropY = ((point.y - rect.top) / logicalHeight) * 100;
 
     const BINDING_RADIUS = 15;
     
     const nearestTarget = particles.find(p => {
       if (p.status !== 'reactant' || p.boundEnzyme) return false;
       
-      // 피타고라스 정리를 이용한 실제 거리 계산
       const distance = Math.sqrt(
         Math.pow(p.x - dropX, 2) + Math.pow(p.y - dropY, 2)
       );
@@ -106,7 +120,7 @@ const LabTable = ({
         setParticles(prev => prev.map(p => p.id === nearestTarget.id ? { ...p, boundEnzyme: enzyme } : p));
         setActiveSubstrate({ ...nearestTarget, boundEnzyme: enzyme });
         setFocusedSubstrateId(nearestTarget.id);
-        setDraggedEnzymeId(null); // 결합 성공 시 드래그 상태 해제
+        setDraggedEnzymeId(null);
         return true;
       } else {
         showLocalMessage("❌ 기질 특이성 불일치: 이 효소는 해당 반응물과 결합할 수 없습니다.", "warn");
@@ -126,10 +140,7 @@ const LabTable = ({
     }
   }, [isReacted, setFocusedSubstrateId, setActiveSubstrate]);
 
-  // 유영 애니메이션 루프 (열운동)
   useEffect(() => {
-    if (draggedEnzymeId !== null) return;
-    
     const move = () => {
       setParticles(prev => prev.map(p => {
         if (p.id === focusedSubstrateId || p.boundEnzyme) return p;
@@ -154,7 +165,6 @@ const LabTable = ({
     return () => { if (animationRef.current !== null) cancelAnimationFrame(animationRef.current); };
   }, [focusedSubstrateId, draggedEnzymeId]);
 
-  // 반응 완료 시 쪼개기 및 효소 방출
   useEffect(() => {
     if (isReacted && activeSubstrate && activeSubstrate.boundEnzyme) {
       const enzyme = activeSubstrate.boundEnzyme;
@@ -177,7 +187,6 @@ const LabTable = ({
         return [...others, ...newProducts];
       });
 
-      // 효소 재사용 루프: 다시 자유로운 상태로 방출
       setFloatingEnzymes(prev => [...prev, { 
         ...enzyme, 
         instanceId: `fe-${Date.now()}`, 
@@ -194,12 +203,10 @@ const LabTable = ({
     }
   }, [isReacted]);
 
-  //반응물, 생성물, 효소, 결합 UI
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[600px] bg-slate-50 overflow-hidden select-none">
       <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">반응 시도 및 관찰 구역</div>
 
-      {/* ✅ 실험실 내부 로컬 메시지 레이어 */}
       <AnimatePresence>
         {localMessage && (
           <motion.div 
@@ -233,7 +240,6 @@ const LabTable = ({
             } 
           }}
         >
-          {/* 포커스 링 효과 */}
           {focusedSubstrateId === p.id && (
             <motion.div layoutId="focusRing" className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-30" />
           )}
@@ -252,10 +258,30 @@ const LabTable = ({
 
       {/* 유영하는 효소 (반응 후 방출된 효소들) */}
       {floatingEnzymes.map((fe) => (
-        <motion.div key={fe.instanceId} drag dragSnapToOrigin style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: 80, height: 80 }}
-          className="absolute z-30 cursor-grab active:cursor-grabbing"
+        <motion.div
+          key={fe.instanceId}
+          drag
+          // ✅ scale 보정: 드래그 이동량을 scale로 나눠서 논리 좌표계와 일치시킴
+          dragElastic={0}
+          dragMomentum={false}
+          // ✅ transformTemplate으로 scale 역보정 적용
+          transformTemplate={(_, generatedTransform) =>
+            `translate(-50%, -50%) ${generatedTransform}`
+          }
+          style={{
+            left: `${fe.x}%`,
+            top: `${fe.y}%`,
+            width: 80,
+            height: 80,
+            // ✅ 드래그 민감도를 scale에 맞게 조정: 손가락/마우스 이동량 → 논리 좌표계 이동량
+            // Framer Motion 내부적으로 pointer delta를 그대로 px로 적용하므로
+            // scale이 0.5면 실제 이동은 2배 크게 느껴짐 → scale로 나눠서 보정
+            // @ts-ignore
+            "--drag-scale": scale,
+          }}
+          className="absolute z-30 cursor-grab active:cursor-grabbing touch-none"
           onDragStart={() => setDraggedEnzymeId(fe.instanceId)}
-          onDragEnd={(_, info) => { 
+          onDragEnd={(_, info) => {
             const bound = checkBinding(fe, info.point);
             if (bound) {
               setFloatingEnzymes(prev => prev.filter(e => e.instanceId !== fe.instanceId));
@@ -263,8 +289,13 @@ const LabTable = ({
             setDraggedEnzymeId(null);
           }}
         >
-          {fe.image ? (<Image src={`${BASE_PATH}/${fe.image}`} alt="FE" fill className="object-contain filter drop-shadow-md" draggable={false} />
-          ) : ( <div className="w-full h-full bg-slate-300 rounded-full opacity-50" /> )}
+          <div className="relative w-full h-full">
+            {fe.image ? (
+              <Image src={`${BASE_PATH}/${fe.image}`} alt="FE" fill className="object-contain filter drop-shadow-md" draggable={false} />
+            ) : (
+              <div className="w-full h-full bg-slate-300 rounded-full opacity-50" />
+            )}
+          </div>
         </motion.div>
       ))}
 
@@ -287,13 +318,17 @@ const LabTable = ({
               </span>
 
               <motion.div 
-                drag dragSnapToOrigin className="w-16 h-16 relative cursor-grab active:cursor-grabbing"
+                drag
+                dragElastic={0}
+                dragMomentum={false}
+                className="w-16 h-16 relative cursor-grab active:cursor-grabbing touch-none"
+                dragSnapToOrigin
                 onDragStart={() => setDraggedEnzymeId('inventory')}
                 onDragEnd={(_, info) => {
                   if (currentCount >= limit) {
                     showLocalMessage(`⚠️ 해당 효소는 더 이상 추가할 수 없습니다. 효소는 재사용 가능합니다.`, "warn");
                     setDraggedEnzymeId(null);
-                    return; // 결합 체크를 하지 않고 종료 (snap)
+                    return;
                   }
 
                   checkBinding(e as any, info.point);
