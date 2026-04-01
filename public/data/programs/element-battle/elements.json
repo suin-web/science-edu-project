@@ -1,7 +1,7 @@
 {
   "elements": [
-    { "id": "H", "name": "소", "type": "non-metal", "valenceElectrons": 1, "color": "#E1F5FE" },
-    { "id": "C", "name": "탄", "type": "non-metal", "valenceElectrons": 4, "color": "#E0E0E0" },
+    { "id": "H", "name": "수소", "type": "non-metal", "valenceElectrons": 1, "color": "#E1F5FE" },
+    { "id": "C", "name": "탄소", "type": "non-metal", "valenceElectrons": 4, "color": "#E0E0E0" },
     { "id": "N", "name": "질소", "type": "non-metal", "valenceElectrons": 5, "color": "#BBDEFB" },
     { "id": "O", "name": "산소", "type": "non-metal", "valenceElectrons": 6, "color": "#FFF9C4" },
     { "id": "Na", "name": "나트륨", "type": "metal", "valenceElectrons": 1, "color": "#B2DFDB" },
