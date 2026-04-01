@@ -62,7 +62,7 @@ export default function StageTwo({ onSuccess, notify, message, isError, shake }:
   };
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="flex-1 flex flex-col overflow-y-auto pr-3 pb-4">
       {/* 1. 상단 제목 및 소제목 안내 (고정) */}
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-blue-300">단계 2: 기본 단위 찾기</h2>

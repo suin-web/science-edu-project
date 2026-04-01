@@ -283,7 +283,7 @@ const EnzymeSimulation = () => {
         >
           <div className="shrink-0 mb-1">
             <h2 className="text-xs font-black text-slate-800">효소 작용의 원리 알아보기</h2>
-            <p className="text-slate-400 text-[10px]">반응물을 탭하고, 효소를 드래그하여 결합해 보세요.</p>
+            <p className="text-slate-400 text-[10px]">반응물을 연속으로 클릭하여 반응을 시도해보세요.</p>
           </div>
           <div className="flex-1 bg-slate-50 rounded-xl border-2 border-slate-200 overflow-hidden relative shadow-inner min-h-0">
             <LabTable key={resetKey} {...labTableProps} />
@@ -324,7 +324,7 @@ const EnzymeSimulation = () => {
             <div className="flex justify-between items-start mb-6">
               <div>
                 <h2 className="text-2xl font-black text-slate-800 mb-1 flex items-center gap-2">효소 작용의 원리 알아보기</h2>
-                <p className="text-slate-500 font-medium text-sm">반응물을 클릭하여 반응을 시도해 봅시다.</p>
+                <p className="text-slate-500 font-medium text-sm">반응물을 연속으로 클릭하여 반응을 시도해보세요.</p>
               </div>
               <button
                 onClick={handleReset}
