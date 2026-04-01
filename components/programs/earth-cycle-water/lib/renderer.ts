@@ -1,4 +1,4 @@
-import { Particle, Zones, Controls, STATE, ZONE, getEvapRate, getPrecipRate } from './simulation'
+import { Particle, Zones, Controls, STATE, ZONE, getEvapRate, getPrecipRate, getInfilRate } from './simulation'
 
 // ── 상수: simulation.ts의 SHORE_X_RATIO와 반드시 동일하게 유지 ──────────────
 const SHORE_X_RATIO = 0.52
@@ -680,7 +680,7 @@ export function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
   ctx.restore()
 }
 
-// ── 순환 흐름 화살표 ─────────────────────────────────────────────────────────
+// ── 순환 흐름 화살표 (텍스트 및 가시성 극대화) ──────────────────────────────────
 export function drawFluxArrows(
   ctx: CanvasRenderingContext2D,
   W: number,
@@ -691,52 +691,85 @@ export function drawFluxArrows(
 ) {
   const er = getEvapRate(controls, simSpeed)
   const pr = getPrecipRate(controls, simSpeed)
+  const ir = getInfilRate(controls, simSpeed) // 💡 침투량 계산 추가
 
+  // 1. 증발 화살표 (바다 -> 하늘)
   if (er > .0003) {
     drawArrow(ctx,
       W * 0.72, terrain.seaLevel - 4,
-      W * 0.72, zones.atmo.y + zones.atmo.h * 0.48,
-      `rgba(255,160,64,${Math.min(.62, er * 310)})`, '증발')
+      W * 0.72, zones.atmo.y + zones.atmo.h * 0.35, 
+      `rgba(255,180,50,${Math.min(0.95, er * 400 + 0.3)})`, '증발 (Evaporation)')
   }
+  
+  // 2. 강수 화살표 (하늘 -> 산 중턱)
   if (pr > .001) {
     drawArrow(ctx,
-      W * 0.30, zones.atmo.y + zones.atmo.h * 0.58,
-      W * 0.30, terrain.seaLevel - 24,
-      `rgba(126,200,227,${Math.min(.62, pr * 255)})`, '강수')
+      W * 0.30, zones.atmo.y + zones.atmo.h * 0.45,
+      W * 0.30, terrain.seaLevel - 30,
+      `rgba(100,220,255,${Math.min(0.95, pr * 300 + 0.3)})`, '강수 (Precipitation)')
   }
+  
+  // 3. 지표 유출 화살표 (해안가 -> 바다)
   const rr = controls.human * 0.004 + 0.2
   if (rr > 0.25 && er > 0.0002) {
     drawCurved(ctx,
-      terrain.shoreTopX * 0.72, terrain.seaLevel - 14,
-      terrain.shoreTopX,        terrain.seaLevel - 3,
-      `rgba(76,175,138,${Math.min(.40, rr * 0.23)})`, '유출')
+      terrain.shoreTopX * 0.65, terrain.seaLevel - 20,
+      terrain.shoreTopX + 20,   terrain.seaLevel + 10,
+      `rgba(100,255,150,${Math.min(0.90, rr * 0.3 + 0.3)})`, '지표 유출 (Runoff)')
+  }
+
+  // 4. 💡 새로운 침투 화살표 (산 표면 -> 깊은 지하)
+  if (ir > .0001) {
+    drawArrow(ctx,
+      W * 0.45, terrain.seaLevel - 5,
+      W * 0.45, zones.geo.y + 35, // 땅속 깊은 곳으로 향함
+      `rgba(0,210,160,${Math.min(0.90, ir * 1000 + 0.3)})`, '침투 (Infiltration)')
   }
 }
 
 function drawArrow(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, color: string, label: string) {
-  const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy), ux = dx/len, uy = dy/len, hl = 8
+  const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy), ux = dx/len, uy = dy/len
+  const hl = 14 // 💡 화살촉 크기 확대 (기존 8 -> 14)
   ctx.save()
-  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.5; ctx.setLineDash([4,5])
+  
+  // 💡 선 굵기 및 점선 간격 확대
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 4; ctx.setLineDash([8, 6])
   ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-ux*hl, y2-uy*hl); ctx.stroke(); ctx.setLineDash([])
+  
+  // 화살촉 그리기
   ctx.beginPath(); ctx.moveTo(x2,y2)
   const a = Math.atan2(dy,dx)
-  ctx.lineTo(x2-hl*Math.cos(a-.5), y2-hl*Math.sin(a-.5))
-  ctx.lineTo(x2-hl*Math.cos(a+.5), y2-hl*Math.sin(a+.5))
+  ctx.lineTo(x2-hl*Math.cos(a-.6), y2-hl*Math.sin(a-.6))
+  ctx.lineTo(x2-hl*Math.cos(a+.6), y2-hl*Math.sin(a+.6))
   ctx.closePath(); ctx.fill()
-  ctx.font = '9px "Space Mono",monospace'; ctx.fillStyle = color; ctx.textAlign = 'center'
-  ctx.fillText(label, (x1+x2)/2+(uy>0?-20:20), (y1+y2)/2); ctx.restore()
+  
+  // 💡 텍스트 가독성 극대화 (크기, 굵기, 그림자 추가)
+  ctx.font = 'bold 15px "Space Mono", sans-serif'; 
+  ctx.textAlign = 'center'
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.8)'
+  ctx.shadowBlur = 5
+  ctx.fillText(label, (x1+x2)/2+(uy>0?-55:55), (y1+y2)/2); 
+  ctx.restore()
 }
 
 function drawCurved(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, color: string, label: string) {
-  const cpX = (x1+x2)/2, cpY = Math.min(y1,y2) - 12
+  const cpX = (x1+x2)/2, cpY = Math.min(y1,y2) - 30
+  const hl = 14 // 💡 화살촉 크기 확대
   ctx.save()
-  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.setLineDash([4,5])
+  
+  ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.setLineDash([8, 6])
   ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(cpX,cpY,x2,y2); ctx.stroke(); ctx.setLineDash([])
-  const dx = x2-cpX, dy = y2-cpY, a = Math.atan2(dy,dx), hl = 7
+  
+  const dx = x2-cpX, dy = y2-cpY, a = Math.atan2(dy,dx)
   ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x2,y2)
-  ctx.lineTo(x2-hl*Math.cos(a-.5), y2-hl*Math.sin(a-.5))
-  ctx.lineTo(x2-hl*Math.cos(a+.5), y2-hl*Math.sin(a+.5))
+  ctx.lineTo(x2-hl*Math.cos(a-.6), y2-hl*Math.sin(a-.6))
+  ctx.lineTo(x2-hl*Math.cos(a+.6), y2-hl*Math.sin(a+.6))
   ctx.closePath(); ctx.fill()
-  ctx.font = '9px "Space Mono",monospace'; ctx.fillStyle = color; ctx.textAlign = 'center'
-  ctx.fillText(label, cpX, cpY-5); ctx.restore()
+  
+  ctx.font = 'bold 15px "Space Mono", sans-serif'; 
+  ctx.textAlign = 'center'
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.8)'
+  ctx.shadowBlur = 5
+  ctx.fillText(label, cpX, cpY-12); 
+  ctx.restore()
 }

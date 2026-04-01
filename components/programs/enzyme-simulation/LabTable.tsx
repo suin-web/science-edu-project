@@ -128,6 +128,8 @@ const LabTable = ({
 
   // 유영 애니메이션 루프 (열운동)
   useEffect(() => {
+    if (draggedEnzymeId !== null) return;
+    
     const move = () => {
       setParticles(prev => prev.map(p => {
         if (p.id === focusedSubstrateId || p.boundEnzyme) return p;

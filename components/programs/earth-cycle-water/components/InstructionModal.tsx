@@ -57,10 +57,10 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
                 {/* 1. 소개 (가로 전체) */}
                 <section className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                   <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2 mb-2">
-                    <span className="text-blue-500">🌍</span> 시뮬레이터 소개
+                    <span className="text-blue-500"></span> 시뮬레이터 소개
                   </h3>
                   <p className="leading-relaxed text-sm">
-                    이 프로그램은 태양 에너지와 중력, 그리고 인간 활동이 지구의 <b>기권(하늘), 수권(바다), 지권(땅)</b> 사이에서 물을 어떻게 이동시키는지 관찰하는 대화형 시뮬레이터입니다.
+                    이 프로그램은 태양 에너지와 중력, 그리고 인간 활동이 지구의 <b>기권(하늘), 수권(바다), 지권(땅)</b> 사이에서 물을 어떻게 이동시키는지 관찰하는 게임형 시뮬레이터입니다.
                   </p>
                 </section>
 
@@ -69,7 +69,7 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
                   
                   <section className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                     <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2 mb-3">
-                      <span className="text-orange-500">🎛️</span> 하단 조작법
+                      <span className="text-orange-500"></span> 하단 조작법
                     </h3>
                     <ul className="space-y-3 text-sm">
                       <li className="flex gap-2">
@@ -93,19 +93,19 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
 
                   <section className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                     <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2 mb-3">
-                      <span className="text-emerald-500">🎯</span> 미션 및 관찰
+                      <span className="text-emerald-500"></span> 미션 및 관찰
                     </h3>
                     <ul className="space-y-3 text-sm">
                       <li className="flex gap-2">
-                        <span className="text-blue-500 font-bold shrink-0">☑️</span>
+                        <span className="text-blue-500 font-bold shrink-0"></span>
                         <span><b>미션 선택:</b> 우측 패널 상단의 버튼을 눌러 다양한 기후 시나리오를 해결해 보세요.</span>
                       </li>
                       <li className="flex gap-2">
-                        <span className="text-blue-500 font-bold shrink-0">☑️</span>
+                        <span className="text-blue-500 font-bold shrink-0"></span>
                         <span><b>돌발 퀴즈:</b> 미션 진행 중 특정 조건을 달성하면 과학 원리를 묻는 퀴즈가 등장합니다.</span>
                       </li>
                       <li className="flex gap-2">
-                        <span className="text-blue-500 font-bold shrink-0">☑️</span>
+                        <span className="text-blue-500 font-bold shrink-0"></span>
                         <span><b>입자 정보:</b> 화면 안의 물방울(입자)에 마우스를 올리면 현재 상태와 속도를 볼 수 있습니다.</span>
                       </li>
                     </ul>

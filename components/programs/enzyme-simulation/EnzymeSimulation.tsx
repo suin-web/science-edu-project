@@ -167,20 +167,17 @@ const EnzymeSimulation = () => {
   return (
     // ✅ 1. 부모 컨테이너: h-[calc(100vh-80px)]와 overflow-hidden으로 스크롤바 원천 차단
     <div 
-      className="fixed left-0 w-full bottom-0 overflow-hidden bg-slate-100"
+      className="fixed left-0 w-full bottom-0 overflow-hidden bg-slate-100 flex items-center justify-center"
       style={{ top: '80px' }}
     >
       
       {/* ✅ 2. 크기 조정 래퍼: DOM 문서 흐름에서 완전히 분리 (absolute 배치)하여 쓸데없는 여백 발생 방지 */}
       <div 
-        className="absolute top-1/2 left-1/2"
+        className="relative"
         style={{ 
           width: '1400px', 
           height: '850px',
-          marginLeft: '-700px', // width의 절반 (중앙 정렬)
-          marginTop: '-430px',  // height의 절반 (중앙 정렬)
-          transform: `scale(${scale})`,
-          transformOrigin: 'center center' 
+          zoom: scale,
         }}
       >
         <div className="flex flex-row h-full p-6 font-sans select-none gap-6 relative">

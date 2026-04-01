@@ -209,7 +209,14 @@ export default function EarthSystemSimulator() {
       drawBackground(ctx, s.W, s.H, s.zones, s.simTime, terrain, s.controls.temp, s.controls.veg, s.controls.human)
     }
     drawClouds(ctx, s.particles)
-    for (const p of s.particles) updateParticle(p, dt, s.W, s.zones, s.controls, s.simSpeed, s.fluxCounters)
+    
+    // 💡 추가: 현재 수권(바다)의 물 입자 비율을 계산합니다 (0.0 ~ 1.0)
+    const currentHydroPct = s.particles.filter(p => p.zone === ZONE.HYDRO).length / (s.particles.length || 1);
+
+    for (const p of s.particles) {
+      // 💡 수정: 맨 마지막에 currentHydroPct를 추가로 넘겨줍니다.
+      updateParticle(p, dt, s.W, s.zones, s.controls, s.simSpeed, s.fluxCounters, undefined, currentHydroPct)
+    }
     for (const p of s.particles) drawParticle(ctx, p)
     if (terrain) drawFluxArrows(ctx, s.W, s.zones, s.controls, s.simSpeed, terrain)
 
@@ -559,7 +566,7 @@ export default function EarthSystemSimulator() {
             {[
               { key: 'temp',  emoji: '🌡',  label: '온도', display: `${controls.temp}°C`,  min: -20, max: 50,  cls: 'warm'  },
               { key: 'humid', emoji: '☁',   label: '습도',    display: `${controls.humid}%`,  min: 0,   max: 100, cls: ''      },
-              { key: 'veg',   emoji: '🌲',  label: '식물',  display: `${controls.veg}%`,    min: 0,   max: 100, cls: 'green' },
+              { key: 'veg',   emoji: '🌲',  label: '식생',  display: `${controls.veg}%`,    min: 0,   max: 100, cls: 'green' },
               { key: 'human', emoji: '🏭',  label: '인간 활동',   display: `${controls.human}%`, min: 0,   max: 100, cls: 'warm'  },
             ].map(({ key, emoji, label, display, min, max, cls }) => (
               <div key={key} className="flex-1 flex flex-col justify-center px-6 border-r border-slate-700 space-y-1">
@@ -588,7 +595,7 @@ export default function EarthSystemSimulator() {
                 ))}
               </div>
               <button onClick={handlePause} className={`w-full py-1.5 rounded text-[11px] font-bold tracking-tighter uppercase transition-all border ${paused ? 'bg-blue-500 text-white border-blue-500' : 'bg-slate-700 text-slate-300 hover:bg-slate-600 border-slate-600'}`}>
-                {paused ? '재생' : '일시 정지'}
+                {paused ? '계속 진행' : '일시 정지'}
               </button>
               <button onClick={handleReset} className="w-full py-1 rounded text-[9px] font-bold uppercase text-red-400 hover:bg-red-500/10 border border-red-500/30 transition-all">
                 초기화
