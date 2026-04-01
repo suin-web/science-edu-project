@@ -171,6 +171,8 @@ const EnzymeSimulation = () => {
   const labTableProps = {
     // ✅ 모바일은 scale=1 전달 (scale 변환 없으므로 좌표 보정 불필요)
     scale: isMobile ? 1 : scale,
+    isMobile,
+    onShowGlobalMessage: showMessage,
     focusedSubstrateId,
     setFocusedSubstrateId: (id: string | null) => {
       if (id !== focusedSubstrateId && id !== null) {

@@ -9,6 +9,8 @@ import { Enzyme, Substrate, FloatingEnzyme, EnzymeType } from "./types";
 
 interface LabTableProps {
   scale: number; // 부모의 CSS scale 값 (모바일=1, PC=계산값)
+  isMobile: boolean;
+  onShowGlobalMessage: (text: string, type: 'warn' | 'info' | 'success') => void;
   focusedSubstrateId: string | null;
   setFocusedSubstrateId: (id: string | null) => void;
   onSubstrateClick: () => void;
@@ -19,6 +21,8 @@ interface LabTableProps {
 
 const LabTable = ({
   scale,
+  isMobile,
+  onShowGlobalMessage,
   focusedSubstrateId,
   setFocusedSubstrateId,
   onSubstrateClick,
@@ -40,9 +44,13 @@ const LabTable = ({
   const localMessageTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const showLocalMessage = (text: string, type: 'warn' | 'info') => {
-    if (localMessageTimerRef.current) clearTimeout(localMessageTimerRef.current);
-    setLocalMessage({ text, type });
-    localMessageTimerRef.current = setTimeout(() => setLocalMessage(null), 3500);
+    if (isMobile) {
+      onShowGlobalMessage(text, type);
+    } else {
+      if (localMessageTimerRef.current) clearTimeout(localMessageTimerRef.current);
+      setLocalMessage({ text, type });
+      localMessageTimerRef.current = setTimeout(() => setLocalMessage(null), 3500);
+    }
   };
 
   const LIMITS = {
@@ -199,6 +207,8 @@ const LabTable = ({
     }
   }, [isReacted]);
 
+  const particleSize = isMobile ? 45 : 80;
+
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[200px] bg-slate-50 overflow-hidden select-none">
       <div className="absolute top-4 left-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">반응 시도 및 관찰 구역</div>
@@ -227,7 +237,7 @@ const LabTable = ({
       {particles.map((p) => (
         <motion.div
           key={p.id}
-          style={{ left: `${p.x}%`, top: `${p.y}%`, width: 80, height: 80 }}
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${particleSize}px`, height: `${particleSize}px` }}
           animate={{ x: "-50%", y: "-50%" }}
           className={`absolute flex items-center justify-center cursor-pointer ${focusedSubstrateId === p.id ? 'z-20' : 'z-10'}`}
           onClick={() => {
@@ -260,7 +270,7 @@ const LabTable = ({
           drag
           dragElastic={0}
           dragMomentum={false}
-          style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: 80, height: 80 }}
+          style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: `${particleSize}px`, height: `${particleSize}px` }}
           // ✅ translate(-50%,-50%)를 유지하면서 drag offset 적용
           transformTemplate={(_, generatedTransform) =>
             `translate(-50%, -50%) ${generatedTransform}`
@@ -310,7 +320,7 @@ const LabTable = ({
                 dragElastic={0}
                 dragMomentum={false}
                 dragSnapToOrigin
-                className="w-14 h-14 relative cursor-grab active:cursor-grabbing touch-none"
+                className={`relative cursor-grab active:cursor-grabbing touch-none ${isMobile ? 'w-8 h-8' : 'w-14 h-14'}`}
                 onDragStart={() => setDraggedEnzymeId('inventory')}
                 onDragEnd={(_, info) => {
                   if (currentCount >= limit) {
@@ -322,7 +332,7 @@ const LabTable = ({
                   setDraggedEnzymeId(null);
                 }}
               >
-                <div className="absolute inset-0 scale-[1.3] -top-5">
+                <div className={`absolute inset-0 scale-[1.3] ${isMobile ? '-top-2' : '-top-5'}`}>
                   <Image
                     src={`${BASE_PATH}/${e.image}`}
                     alt={e.name}
