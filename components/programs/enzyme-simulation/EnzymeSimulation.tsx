@@ -6,6 +6,7 @@ import ActivationEnergyGraph from "./ActivationEnergyGraph";
 import LabTable from "./LabTable";
 import InstructionModal from "./InstructionModal";
 import { Substrate, EnzymeType} from "./types";
+import { motion } from "framer-motion";
 
 const EnzymeSimulation = () => {
   const [energyLevel, setEnergyLevel] = useState(0);
@@ -167,17 +168,18 @@ const EnzymeSimulation = () => {
   return (
     // ✅ 1. 부모 컨테이너: h-[calc(100vh-80px)]와 overflow-hidden으로 스크롤바 원천 차단
     <div 
-      className="fixed left-0 w-full bottom-0 overflow-hidden bg-slate-100 flex items-center justify-center"
-      style={{ top: '80px' }}
+      className="fixed left-0 w-full bottom-0 bg-slate-100 flex items-center justify-center overflow-hidden"
+      style={{ top: '80px', touchAction: 'none' }}
     >
       
       {/* ✅ 2. 크기 조정 래퍼: DOM 문서 흐름에서 완전히 분리 (absolute 배치)하여 쓸데없는 여백 발생 방지 */}
-      <div 
-        className="relative"
+      <motion.div 
+        className="relative shrink-0"
         style={{ 
           width: '1400px', 
           height: '850px',
-          zoom: scale,
+          scale: scale, // 🔥 핵심: Framer Motion이 스케일을 직접 관리하게 하여 드래그 좌표를 완벽 동기화합니다.
+          transformOrigin: 'center center', // 정중앙을 기준으로 그림처럼 축소
         }}
       >
         <div className="flex flex-row h-full p-6 font-sans select-none gap-6 relative">
@@ -261,7 +263,7 @@ const EnzymeSimulation = () => {
           </div>
 
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
