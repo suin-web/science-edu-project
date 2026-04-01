@@ -221,7 +221,7 @@ export default function StageOne({ onSuccess, notify }: any) {
                 {/* 수정 포인트 2: 이 영역(containerRef)을 완벽한 16:9 비율(aspect-video)로 자물쇠처럼 고정시킵니다. */}
                 <div className="w-full bg-black flex justify-center items-center">
                   <div 
-                    className="relative w-full aspect-video cursor-crosshair overflow-hidden" 
+                    className="relative w-full aspect-video cursor-crosshair overflow-hidden touch-none select-none" 
                     onClick={(e) => handleAreaClick(e, null, activeObject.units)}
                   >
                     {/* 수정 포인트 3: 이미지가 이 고정된 16:9 박스를 빈틈없이 꽉 채우도록 설정합니다. */}
