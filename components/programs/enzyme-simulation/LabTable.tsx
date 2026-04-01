@@ -3,12 +3,13 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import Image from "next/image";
 import { Enzyme, Substrate, FloatingEnzyme, EnzymeType } from "./types";
 
 interface LabTableProps {
   scale: number; // ✅ 부모로부터 현재 CSS scale 값 수신
+  isMobile: boolean;
   focusedSubstrateId: string | null;
   setFocusedSubstrateId: (id: string | null) => void;
   onSubstrateClick: () => void;
@@ -19,6 +20,7 @@ interface LabTableProps {
 
 const LabTable = ({ 
   scale,
+  isMobile,
   focusedSubstrateId, 
   setFocusedSubstrateId, 
   onSubstrateClick, 
@@ -38,6 +40,8 @@ const LabTable = ({
 
   const [localMessage, setLocalMessage] = useState<{ text: string; type: 'warn' | 'info' } | null>(null);
   const localMessageTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const particleSize = isMobile ? 45 : 80;
 
   const showLocalMessage = (text: string, type: 'warn' | 'info') => {
     if (localMessageTimerRef.current) clearTimeout(localMessageTimerRef.current);
@@ -226,35 +230,20 @@ const LabTable = ({
 
       {/* 반응물 및 생성물 렌더링 */}
       {particles.map((p) => (
-        <motion.div 
-          key={p.id} 
-          style={{ left: `${p.x}%`, top: `${p.y}%`, width: 80, height: 80 }}
-          animate={{ x: "-50%", y: "-50%" }}
-          className={`absolute flex items-center justify-center cursor-pointer ${focusedSubstrateId === p.id ? 'z-20' : 'z-10'}`}
-          onClick={() => { 
-            if (p.status === 'reactant') { 
-              setFocusedSubstrateId(p.id); 
-              setActiveSubstrate(p); 
-              onSubstrateClick(); 
-              resetFocusTimer(); 
-            } 
-          }}
-        >
-          {focusedSubstrateId === p.id && (
-            <motion.div layoutId="focusRing" className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-30" />
-          )}
-          
-          <div className="relative w-full h-full">
-            {p.image && <Image src={p.image} alt="S" fill className="object-contain" draggable={false} />}
-            {p.boundEnzyme && p.boundEnzyme.image && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                className="absolute inset-0">
-                 <Image src={`${BASE_PATH}/${p.boundEnzyme.image}`} alt="E" fill className="object-contain" draggable={false} />
-              </motion.div>
-            )}
-          </div>
-        </motion.div>
-      ))}
+          <motion.div key={p.id} style={{ left: `${p.x}%`, top: `${p.y}%`, width: particleSize, height: particleSize }} animate={{ x: "-50%", y: "-50%" }} className={`absolute flex items-center justify-center cursor-pointer ${focusedSubstrateId === p.id ? 'z-20' : 'z-10'}`}
+            onClick={() => { if (p.status === 'reactant') { setFocusedSubstrateId(p.id); setActiveSubstrate(p); onSubstrateClick(); resetFocusTimer(); } }}
+          >
+            {focusedSubstrateId === p.id && <motion.div layoutId="focusRing" className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-30" />}
+            <div className="relative w-full h-full">
+              <Image src={p.image} alt="S" fill className="object-contain pointer-events-none" draggable={false} />
+              {p.boundEnzyme && p.boundEnzyme.image && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0">
+                   <Image src={`${BASE_PATH}/${p.boundEnzyme.image}`} alt="E" fill className="object-contain pointer-events-none" draggable={false} />
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        ))}
 
       {/* 유영하는 효소 (반응 후 방출된 효소들) */}
       {floatingEnzymes.map((fe) => (
@@ -300,54 +289,31 @@ const LabTable = ({
       ))}
 
       {/* 하단 효소 저장소 (인벤토리) */}
-      <div className="absolute bottom-0 w-full h-24 bg-white/40 backdrop-blur-md border-t border-slate-200 flex justify-center gap-17 items-center z-40">
-        {[
-          { type: '1', name: '카탈레이스', image: 'enzyme1.svg' },
-          { type: '2', name: '아밀레이스', image: 'enzyme2.svg' },
-          { type: '3', name: '펩신', image: 'enzyme3.svg' }
-        ].map((e) => {
-          const currentCount = 
-            particles.filter(p => p.boundEnzyme?.type === e.type).length +
-            floatingEnzymes.filter(fe => fe.type === e.type).length;
-          const limit = LIMITS[e.type as EnzymeType].enzyme;
+      <div className={`absolute bottom-0 w-full bg-white/60 backdrop-blur-md border-t border-slate-200 flex justify-center items-center z-40 ${isMobile ? 'h-14 gap-8' : 'h-24 gap-16'}`}>
+          {[ { type: '1', name: '카탈레이스', image: 'enzyme1.svg' }, { type: '2', name: '아밀레이스', image: 'enzyme2.svg' }, { type: '3', name: '펩신', image: 'enzyme3.svg' } ].map((e) => {
+            const currentCount = particles.filter(p => p.boundEnzyme?.type === e.type).length + floatingEnzymes.filter(fe => fe.type === e.type).length;
+            const limit = LIMITS[e.type as EnzymeType].enzyme;
 
-          return (
-            <div key={e.type} className="group relative flex flex-col items-center">
-              <span className={`text-[10px] font-black mb-1 ${currentCount >= limit ? 'text-red-500' : 'text-slate-400'}`}>
-                {currentCount} / {limit}
-              </span>
+            return (
+              <div key={e.type} className="group relative flex flex-col items-center">
+                <span className={`font-black mb-0.5 ${isMobile ? 'text-[8px]' : 'text-[10px] mb-1'} ${currentCount >= limit ? 'text-red-500' : 'text-slate-400'}`}>{currentCount} / {limit}</span>
 
-              <motion.div 
-                drag
-                dragElastic={0}
-                dragMomentum={false}
-                className="w-16 h-16 relative cursor-grab active:cursor-grabbing touch-none"
-                dragSnapToOrigin
-                onDragStart={() => setDraggedEnzymeId('inventory')}
-                onDragEnd={(_, info) => {
-                  if (currentCount >= limit) {
-                    showLocalMessage(`⚠️ 해당 효소는 더 이상 추가할 수 없습니다. 효소는 재사용 가능합니다.`, "warn");
-                    setDraggedEnzymeId(null);
-                    return;
-                  }
-
-                  checkBinding(e as any, info.point);
-                  setDraggedEnzymeId(null);
-                }}
-              >
-                <div className="absolute inset-0 scale-[1.3] -top-6"> 
-                  <Image 
-                    src={`${BASE_PATH}/${e.image}`} 
-                    alt={e.name} 
-                    fill 
-                    className="object-contain group-hover:scale-110 transition-transform" 
-                    draggable={false} 
-                  />
-                </div>
-              </motion.div>
-            </div>
-          );
-        })}
+                {/* ✅ 효소 아이콘 크기 조정 (모바일: 32px, PC: 64px) */}
+                <motion.div drag dragElastic={0} dragMomentum={false} className={`relative cursor-grab active:cursor-grabbing touch-none ${isMobile ? 'w-8 h-8' : 'w-16 h-16'}`} dragSnapToOrigin
+                  onDragStart={() => setDraggedEnzymeId('inventory')}
+                  onDragEnd={(_, info) => {
+                    if (currentCount >= limit) { showLocalMessage(`⚠️ 더 이상 추가할 수 없습니다.`, "warn"); setDraggedEnzymeId(null); return; }
+                    checkBinding(e as any, info.point); setDraggedEnzymeId(null);
+                  }}
+                >
+                  <div className="absolute -inset-10 bg-transparent z-0" />
+                  <div className={`absolute inset-0 z-10 pointer-events-none ${isMobile ? 'scale-[1.6] -top-2' : 'scale-[1.3] -top-6'}`}> 
+                    <Image src={`${BASE_PATH}/${e.image}`} alt={e.name} fill className="object-contain group-hover:scale-110 transition-transform pointer-events-none" draggable={false} />
+                  </div>
+                </motion.div>
+              </div>
+            );
+          })}
       </div>
     </div>
   );
