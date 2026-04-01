@@ -117,12 +117,12 @@ export default function StudentProgramSearchPage() {
 
 
 const filteredPrograms = useMemo(() => {
-    return allPrograms.filter(p => {
+    // 1. 기존 조건에 맞게 먼저 필터링
+    const filtered = allPrograms.filter(p => {
       const matchSchool = selectedSchool === '전체' || p.school_level === selectedSchool;
       const matchSubject = selectedSubject === '전체' || p.subject === selectedSubject;
       const matchKeyword = p.title.toLowerCase().includes(appliedKeyword.toLowerCase()) || (p.description?.toLowerCase().includes(appliedKeyword.toLowerCase()) ?? false);
       
-      // [수정됨] category와 type이 배열이므로 .some()을 사용하여 교집합 확인
       const matchCategory = selectedCategories.length === 0 || 
         (p.category && Array.isArray(p.category) && p.category.some(c => selectedCategories.includes(c)));
       
@@ -135,6 +135,37 @@ const filteredPrograms = useMemo(() => {
 
       return matchSchool && matchSubject && matchKeyword && matchCategory && matchType && matchUnit;
     });
+
+    // 💡 2. 진짜 교과서 목차 순서대로 단원 ID 줄 세우기!
+    // (API가 order_index로 정렬해 준 걸 바탕으로 부모-자식 관계를 묶어줍니다)
+    const orderedUnitIds: string[] = [];
+    const mainUnits = units.filter(u => !u.parent_id); // 대단원만 쏙 골라내기
+    
+    mainUnits.forEach(main => {
+      orderedUnitIds.push(main.id); // 대단원 줄 세우고
+      // 그 대단원 밑에 속한 중단원들을 찾아서 바로 뒤에 줄 세우기
+      const subUnits = units.filter(u => u.parent_id === main.id);
+      subUnits.forEach(sub => orderedUnitIds.push(sub.id));
+    });
+
+    // 💡 3. 완성된 목차 순서표(orderedUnitIds)를 보고 프로그램들 정렬하기
+    return [...filtered].sort((a, b) => {
+      // 이 프로그램의 단원이 목차에서 몇 번째 줄에 있는지 확인
+      const indexA = orderedUnitIds.indexOf(a.unit_id || '');
+      const indexB = orderedUnitIds.indexOf(b.unit_id || '');
+      
+      // 단원이 지정 안 된 애들은 맨 뒤(99999)로 보내기
+      const orderA = indexA !== -1 ? indexA : 99999;
+      const orderB = indexB !== -1 ? indexB : 99999;
+      
+      // 1순위: 단원 순서대로 정렬
+      if (orderA !== orderB) {
+        return orderA - orderB;
+      }
+      // 2순위: 같은 단원 안에 있는 프로그램끼리는 이름(가나다) 순으로 예쁘게 정렬
+      return a.title.localeCompare(b.title);
+    });
+    
   }, [allPrograms, selectedSchool, selectedSubject, appliedKeyword, selectedCategories, selectedTypes, selectedMainUnit, selectedSubUnit, units]);
 
 
@@ -153,7 +184,7 @@ const handleProgramClick = (pathUrl: string | null) => {
     }
   };
 
-  const categories = ['물리', '화학', '생물', '지구과학', '기타'];
+  const categories = ['물리', '화학', '생명과학', '지구과학', '기타'];
 
   const types = ['시뮬레이션', '가상 실험', '학습용 게임'];
 

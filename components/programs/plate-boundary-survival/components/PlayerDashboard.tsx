@@ -2,45 +2,70 @@
 
 import React from 'react';
 
-// 화면에 띄워볼 임시 플레이어 데이터 4명
-const mockPlayers = [
-  { id: 'P1', name: '플레이어 1', gold: 1000, pop: 500, tech: 0 },
-  { id: 'P2', name: '플레이어 2', gold: 1000, pop: 500, tech: 0 },
-  { id: 'P3', name: '플레이어 3', gold: 1000, pop: 500, tech: 0 },
-  { id: 'P4', name: '플레이어 4', gold: 1000, pop: 500, tech: 0 },
-];
+interface Player {
+  id: string;
+  name: string;
+  gold: number;
+  pop: number;
+  tech: number;
+  boundary?: string;
+  chanceCards: any[]; 
+}
 
-export default function PlayerDashboard() {
+interface PlayerDashboardProps {
+  players: Player[];
+  activePlayerId: string; // 💡 현재 턴인 플레이어 ID 추가
+  onCardClick: (ownerId: string, card: any, cardIndex: number) => void;
+}
+
+export default function PlayerDashboard({ players, activePlayerId, onCardClick }: PlayerDashboardProps) {
   return (
-    // 세로로 나열하기 위해 flex-col 사용
-    <div className="w-64 flex flex-col gap-3 ml-8">
-      {mockPlayers.map((player) => (
-        <div key={player.id} className="bg-[#1A233A] border border-slate-700 rounded-xl p-4 shadow-lg">
-          {/* 플레이어 이름 */}
-          <h3 className="text-cyan-400 font-bold mb-2 border-b border-slate-600 pb-1">
-            {player.name}
-          </h3>
-          
-          {/* 자원 정보 */}
-          <div className="text-sm text-slate-300 space-y-1">
-            <div className="flex justify-between">
-              <span>자금:</span> <span className="text-yellow-400 font-mono">{player.gold} G</span>
+    <div className="w-56 flex flex-col gap-3">
+      {players.map((player) => {
+        // 💡 현재 턴인지 판별하여 테두리 강조 효과 적용
+        const isActive = player.id === activePlayerId;
+        const borderClass = isActive 
+          ? 'border-2 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.5)] bg-[#1A233A]' 
+          : 'border border-slate-700 bg-[#1A233A] opacity-80';
+
+        return (
+          <div key={player.id} className={`rounded-xl p-3 transition-all duration-300 ${borderClass}`}>
+            <h3 className={`${isActive ? 'text-cyan-300' : 'text-cyan-500'} text-sm font-bold mb-2 border-b border-slate-600 pb-1 flex flex-col`}>
+              {player.name} {isActive && <span className="text-xs animate-pulse inline-block ml-1">◀ 내 턴</span>}
+              <span className="text-xs text-slate-400 font-normal mt-0.5">
+                [{player.boundary}]
+              </span>
+            </h3>
+            <div className="text-xs text-slate-300 space-y-1 mt-2">
+              <div className="flex justify-between">
+                <span>자금:</span> <span className="text-yellow-400 font-mono">{player.gold} G</span>
+              </div>
+              <div className="flex justify-between">
+                <span>인구:</span> <span className="text-green-400 font-mono">{player.pop} 명</span>
+              </div>
+              <div className="flex justify-between">
+                <span>연구:</span> <span className="text-purple-400 font-mono">{player.tech} Pts</span>
+              </div>
             </div>
-            <div className="flex justify-between">
-              <span>인구:</span> <span className="text-green-400 font-mono">{player.pop} 명</span>
-            </div>
-            <div className="flex justify-between">
-              <span>연구:</span> <span className="text-purple-400 font-mono">{player.tech} Pts</span>
+            
+            <div className="mt-3 flex flex-wrap gap-1">
+              {player.chanceCards.length === 0 ? (
+                 <span className="text-[10px] bg-slate-800 px-2 py-1 rounded text-slate-500">보유 카드 없음</span>
+              ) : (
+                player.chanceCards.map((card, idx) => (
+                  <button 
+                    key={idx} 
+                    onClick={() => onCardClick(player.id, card, idx)}
+                    className="text-[10px] bg-yellow-900/40 border border-yellow-700/50 hover:bg-yellow-700/60 px-1.5 py-0.5 rounded text-yellow-400 truncate max-w-full transition-colors cursor-pointer"
+                  >
+                    {card.name}
+                  </button>
+                ))
+              )}
             </div>
           </div>
-          
-          {/* 하단 아이콘 자리 (찬스카드, 보유기술) */}
-          <div className="mt-3 flex gap-2 text-[10px]">
-             <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">찬스 0장</span>
-             <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">기술 0개</span>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

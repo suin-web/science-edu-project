@@ -93,12 +93,12 @@ const handleAssign = async (classId: string) => {
   }, [units, selectedMainUnit]);
 
 const filteredPrograms = useMemo(() => {
-    return allPrograms.filter(p => {
+    // 1. 기존 조건에 맞게 먼저 필터링
+    const filtered = allPrograms.filter(p => {
       const matchSchool = selectedSchool === '전체' || p.school_level === selectedSchool;
       const matchSubject = selectedSubject === '전체' || p.subject === selectedSubject;
       const matchKeyword = p.title.toLowerCase().includes(appliedKeyword.toLowerCase()) || (p.description?.toLowerCase().includes(appliedKeyword.toLowerCase()) ?? false);
       
-      // [수정됨] category와 type이 배열이므로 .some()을 사용하여 교집합 확인
       const matchCategory = selectedCategories.length === 0 || 
         (p.category && Array.isArray(p.category) && p.category.some(c => selectedCategories.includes(c)));
       
@@ -111,7 +111,36 @@ const filteredPrograms = useMemo(() => {
 
       return matchSchool && matchSubject && matchKeyword && matchCategory && matchType && matchUnit;
     });
+
+    // 💡 2. 교과서 목차 순서대로 단원 ID 줄 세우기
+    const orderedUnitIds: string[] = [];
+    const mainUnits = units.filter(u => !u.parent_id); // 대단원만 고르기
+    
+    mainUnits.forEach(main => {
+      orderedUnitIds.push(main.id);
+      const subUnits = units.filter(u => u.parent_id === main.id);
+      subUnits.forEach(sub => orderedUnitIds.push(sub.id));
+    });
+
+    // 💡 3. 완성된 목차 순서를 보고 프로그램 정렬하기
+    return [...filtered].sort((a, b) => {
+      // TypeScript 에러(ts2345) 방지를 위해 빈 문자열('') 대체 처리 포함
+      const indexA = orderedUnitIds.indexOf(a.unit_id || '');
+      const indexB = orderedUnitIds.indexOf(b.unit_id || '');
+      
+      const orderA = indexA !== -1 ? indexA : 99999;
+      const orderB = indexB !== -1 ? indexB : 99999;
+      
+      // 1순위: 단원 순서대로 정렬
+      if (orderA !== orderB) {
+        return orderA - orderB;
+      }
+      // 2순위: 같은 단원 내에서는 가나다순 정렬
+      return a.title.localeCompare(b.title);
+    });
+    
   }, [allPrograms, selectedSchool, selectedSubject, appliedKeyword, selectedCategories, selectedTypes, selectedMainUnit, selectedSubUnit, units]);
+
   const handleCheckboxChange = (value: string, state: string[], setState: React.Dispatch<React.SetStateAction<string[]>>) => {
     setState(state.includes(value) ? state.filter(item => item !== value) : [...state, value]);
   };
@@ -124,7 +153,7 @@ const filteredPrograms = useMemo(() => {
     }
   };
 
-  const categories = ['물리', '화학', '생물', '지구과학', '기타'];
+  const categories = ['물리', '화학', '생명과학', '지구과학', '기타'];
   const types = ['시뮬레이션', '가상 실험', '학습용 게임'];
 
   return (

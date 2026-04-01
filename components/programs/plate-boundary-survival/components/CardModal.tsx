@@ -26,7 +26,7 @@ export default function CardModal({ isOpen, type, title, description, onClose }:
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 backdrop-blur-sm">
       
       {/* 카드 본체 */}
-      <div className={`w-80 p-8 rounded-2xl border-2 ${borderColor} ${bgColor} shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-col items-center animate-bounce`}>
+      <div className={`w-80 p-8 rounded-2xl border-2 ${borderColor} ${bgColor} shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-col items-center`}>
         <span className={`text-sm font-bold mb-2 ${textColor}`}>
           {isDisaster ? '⚠️ 재해 카드 발생' : '✨ 찬스 카드 획득'}
         </span>

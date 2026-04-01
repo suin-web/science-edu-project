@@ -49,7 +49,7 @@ const ElectricalMain = () => {
       const handleResize = () => {
         // 기준이 되는 가장 예쁜 PC 해상도 (여백 포함)
         const baseWidth = 1400;
-        const baseHeight = 1200;
+        const baseHeight = 850;
         
         const widthRatio = window.innerWidth / baseWidth;
         const heightRatio = window.innerHeight / baseHeight;
@@ -203,7 +203,7 @@ const ElectricalMain = () => {
                     <div className="w-8 h-8 shrink-0 rounded-full bg-blue-100 text-blue-500 font-bold flex items-center justify-center text-lg mt-0.5">2</div>
                     <div>
                       <h3 className="text-lg font-bold text-slate-800 mb-1">전자 현미경을 이용한 관찰</h3>
-                      <p className="text-slate-600 text-s leading-relaxed">마우스를 물체의 각 부분에 올려서 도체, 부도체, 반도체에서의 전자를 비교해보세요.</p>
+                      <p className="text-slate-600 text-s leading-relaxed">왼쪽 화면의 물체를 클릭하여 도체, 부도체, 반도체에서의 전자를 비교해보세요.</p>
                       <p className="text-slate-400 text-sm mt-1 font-medium">(물체 바로 아래의 버튼으로 에너지 유무에 따른 전자 모습도 비교해보세요.)</p>
                     </div>
                   </div>
@@ -260,7 +260,7 @@ const ElectricalMain = () => {
             <p className="text-slate-600 mb-4 font-medium">{currentExample.desc} 
               {currentExample.id === 'solar' && !showSolarCrossSection ? 
                 <span className="text-sm text-blue-500 font-bold"> (아래 버튼을 눌러 전지판의 단면을 확인하세요)</span> :
-                <span className="text-sm text-slate-400"> (마우스를 올려서 각 부분의 자유 전자를 관찰하세요.)</span>
+                <span className="text-sm text-slate-400"> (각 부분을 클릭하여 자유 전자를 관찰하세요.)</span>
               }
             </p>
 

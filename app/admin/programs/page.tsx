@@ -76,20 +76,50 @@ export default function AdminProgramListPage() {
 
   // 필터링된 결과 계산
   const filteredPrograms = useMemo(() => {
-    return allPrograms.filter(p => {
+    // 1. 기존 조건에 맞게 먼저 필터링
+    const filtered = allPrograms.filter(p => {
       const matchSchool = selectedSchool === '전체' || p.school_level === selectedSchool;
       const matchSubject = selectedSubject === '전체' || p.subject === selectedSubject;
       const matchKeyword = p.title.toLowerCase().includes(appliedKeyword.toLowerCase());
-  const matchCategory = selectedCategories.length === 0 || 
-    (p.category && Array.isArray(p.category) && p.category.some(c => selectedCategories.includes(c)));
+      
+      const matchCategory = selectedCategories.length === 0 || 
+        (p.category && Array.isArray(p.category) && p.category.some(c => selectedCategories.includes(c)));
 
-  const matchType = selectedTypes.length === 0 || 
-    (p.type && Array.isArray(p.type) && p.type.some(t => selectedTypes.includes(t)));
+      const matchType = selectedTypes.length === 0 || 
+        (p.type && Array.isArray(p.type) && p.type.some(t => selectedTypes.includes(t)));
 
-  const matchUnit = selectedSubUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedSubUnit)?.id 
+      const matchUnit = selectedSubUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedSubUnit)?.id 
                         : selectedMainUnit !== '전체' ? p.unit_id === units.find(u => u.title === selectedMainUnit)?.id || units.filter(u => u.parent_id === units.find(mu => mu.title === selectedMainUnit)?.id).some(su => su.id === p.unit_id)
                         : true;
       return matchSchool && matchSubject && matchKeyword && matchCategory && matchType && matchUnit;
+    });
+
+    // 💡 2. 교과서 목차 순서대로 단원 ID 줄 세우기 (대단원 -> 중단원)
+    const orderedUnitIds: string[] = [];
+    const mainUnits = units.filter(u => !u.parent_id); 
+    
+    mainUnits.forEach(main => {
+      orderedUnitIds.push(main.id);
+      const subUnits = units.filter(u => u.parent_id === main.id);
+      subUnits.forEach(sub => orderedUnitIds.push(sub.id));
+    });
+
+    // 💡 3. 완성된 목차 순서를 보고 프로그램 정렬하기
+    return [...filtered].sort((a, b) => {
+      // 빈 문자열('') 대체 처리로 TypeScript 에러(ts2345) 방지
+      const indexA = orderedUnitIds.indexOf(a.unit_id || '');
+      const indexB = orderedUnitIds.indexOf(b.unit_id || '');
+      
+      // 단원 정보가 매칭되지 않는 프로그램은 맨 뒤로 배치
+      const orderA = indexA !== -1 ? indexA : 99999;
+      const orderB = indexB !== -1 ? indexB : 99999;
+      
+      // 1순위: 단원 순서대로 정렬
+      if (orderA !== orderB) {
+        return orderA - orderB;
+      }
+      // 2순위: 같은 단원 내에서는 프로그램 제목 가나다순 정렬
+      return a.title.localeCompare(b.title);
     });
   }, [allPrograms, selectedSchool, selectedSubject, appliedKeyword, selectedCategories, selectedTypes, selectedMainUnit, selectedSubUnit, units]);
 
@@ -97,7 +127,7 @@ export default function AdminProgramListPage() {
     setState(state.includes(value) ? state.filter(item => item !== value) : [...state, value]);
   };
 
-  const categories = ['물리', '화학', '생물', '지구과학', '기타'];
+  const categories = ['물리', '화학', '생명과학', '지구과학', '기타'];
   const types = ['시뮬레이션', '가상 실험', '학습용 게임'];
 
   return (

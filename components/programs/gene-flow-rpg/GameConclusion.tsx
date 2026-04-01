@@ -252,8 +252,13 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
             
             {step === 16 && (
                 <div className="space-y-5 text-center">
-                    <p className="leading-relaxed text-lg font-bold text-amber-950">우리가 표에서 재료를 찾을 때 알파벳 3개씩 묶어서 찾았죠?<br/>이 표는 사실 <strong>RNA의 염기 조합(코돈표)</strong>예요.</p>
-                    <button onClick={() => setShowWhyStep16(true)} className="flex items-center justify-center gap-2 mx-auto bg-amber-100 px-5 py-3 rounded-xl text-amber-900 font-black hover:bg-amber-200 transition-all shadow-sm">
+                    <p className="leading-relaxed text-lg font-bold text-amber-950">우리가 재료를 찾을 때 알파벳 3개씩 묶어서 표를 보고 찾았죠?<br/>이 표는 사실 <strong>RNA의 염기 조합으로 만들어진 <span className="text-red-600 font-black text-xl">코돈표</span></strong>예요.<br/><br/>우리가 봤던 표에서의 알파벳은 <span className="text-red-600 font-black text-xl">RNA의 염기</span>였고,<br/>재료들은 <span className="text-red-600 font-black text-xl">아미노산</span>의 자리에 쓰여있던 거에요.</p>
+                    
+                </div>
+            )}
+
+            {step === 17 && <div className="space-y-4 text-center"><p className="leading-relaxed text-lg font-bold text-amber-950">이때, 아미노산 하나를 의미하는 RNA의 염기 세 쌍을 <span className="text-red-600 font-black text-xl">코돈</span>이라고 해요.</p><p className="leading-relaxed text-lg font-bold text-amber-950">그리고 이에 대응하는 DNA의 염기 세 쌍은 <span className="text-red-600 font-black text-xl">3염기조합</span>이라고 부른답니다.</p>
+            <button onClick={() => setShowWhyStep16(true)} className="flex items-center justify-center gap-2 mx-auto bg-amber-100 px-5 py-3 rounded-xl text-amber-900 font-black hover:bg-amber-200 transition-all shadow-sm">
                         <HelpCircle className="w-6 h-6"/> 왜 3글자씩 묶었을까요?
                     </button>
                     {showWhyStep16 && (
@@ -261,10 +266,7 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
                             우리 몸의 아미노산은 20종류인데, 염기는 4종류뿐이라서 그래요.<br/>- 1개 염기로 표현: 4가지 (부족)<br/>- 2개 염기로 표현: 4 x 4 = 16가지 (부족)<br/>- 3개 염기로 표현: 4 x 4 x 4 = 64가지 (충분!)
                         </div>
                     )}
-                </div>
-            )}
-
-            {step === 17 && <div className="space-y-4 text-center"><p className="leading-relaxed text-lg font-bold text-amber-950">아미노산 하나를 의미하는 RNA의 염기 세 쌍을 <span className="text-red-600 font-black text-xl">코돈</span>이라고 해요.</p><p className="leading-relaxed text-lg font-bold text-amber-950">그리고 이에 대응하는 DNA의 염기 세 쌍은 <span className="text-red-600 font-black text-xl">3염기조합</span>이라고 부른답니다.</p></div>}
+            </div>}
             
             {step === 18 && (
                 <div className="space-y-6 text-center">
@@ -481,8 +483,11 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
                             <div className="w-14 h-14 rounded-full bg-yellow-400 shadow-inner flex items-center justify-center text-white text-sm font-bold">아미노산</div>
                             <div className="h-1.5 w-8 bg-gray-400"></div>
                             <div className="w-14 h-14 rounded-full bg-blue-400 shadow-inner flex items-center justify-center text-white text-sm font-bold">아미노산</div>
+
+                            <div className="absolute top-43 left-44 w-[1%] h-13 border-l-2 border-b-2 border-dashed border-blue-500 after:absolute after:bottom-0"></div>
+                            <div className="absolute top-43 right-102 w-[1%] h-13 border-r-2 border-b-2 border-dashed border-blue-500 after:absolute after:bottom-0"></div>
                         </div>
-                        <div className="text-base font-black text-indigo-700 border-t-2 border-dashed border-indigo-200 pt-2 inline-block">펩타이드 결합</div>
+                        <div className="text-sm font-black text-indigo-700">펩타이드 결합</div>
                     </div>
                     <ArrowRight className="text-gray-400 w-10 h-10" />
                     <div className="text-center relative">
@@ -497,7 +502,7 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
         {step === 16 && (
              <div className="absolute inset-0 z-30 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center animate-fade-in">
                 <div className="bg-white p-6 rounded-3xl shadow-2xl max-w-lg w-full max-h-[90%] overflow-y-auto border-4 border-amber-200">
-                    <h3 className="font-black text-2xl text-center mb-6 text-amber-900">암호 해석표 (코돈표)</h3>
+                    <h3 className="font-black text-2xl text-center mb-6 text-amber-900">암호 해석표와 코돈표</h3>
                     <div className="grid grid-cols-2 gap-6">
                         <div className="border-2 border-amber-200 rounded-xl p-4 text-center bg-amber-50 shadow-sm">
                             <div className="text-sm font-black text-amber-800 mb-3 border-b border-amber-200 pb-2">게임용 (재료)</div>
@@ -604,21 +609,21 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
   // --------------------------------------------------------------------------------
   if (step === 20) {
       return (
-          <div className="flex flex-col items-center w-full h-full justify-center animate-fade-in p-6 overflow-y-auto rounded-2xl bg-[#FFF8E7]">
+          <div className="flex flex-col items-center w-full h-full justify-center animate-fade-in p-8 overflow-y-auto rounded-2xl pt-18 bg-[#FFF8E7]">
             
-            <div className="bg-white p-10 rounded-3xl shadow-2xl border-4 border-amber-900 w-full max-w-3xl relative shrink-0">
-                <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-amber-900 text-white px-10 py-3 rounded-full font-black text-2xl shadow-lg border-4 border-white">
+            <div className="bg-white p-6 rounded-3xl shadow-2xl border-4 border-amber-900 w-full max-w-3xl relative shrink-0">
+                <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-amber-900 text-white px-10 py-3 rounded-full font-black text-2xl shadow-lg border-4 border-white">
                     최종 학습 포인트
                 </div>
                 
-                <div className="space-y-6 mt-8">
-                    <div className="bg-amber-50 p-8 rounded-2xl border-2 border-amber-200 shadow-inner">
+                <div className="space-y-6 mt-7">
+                    <div className="bg-amber-50 p-5 rounded-2xl border-2 border-amber-200 shadow-inner">
                         {/* 아이템이 2개이므로 간격을 space-y-8로 살짝 넓혀주어 여유를 주었습니다 */}
-                        <ul className="space-y-6 text-lg font-bold text-amber-950 w-full px-2">
+                        <ul className="space-y-3 text-lg font-bold text-amber-950 w-full px-2">
     
     {/* 1. 전사 카드 */}
-    <li className="flex gap-6 items-center bg-red-50/50 p-5 rounded-[2rem] border border-red-100 shadow-sm transition-all hover:shadow-md">
-        <div className="flex flex-col items-center justify-center bg-gradient-to-br from-red-400 to-red-600 text-white font-black px-4 py-4 rounded-2xl text-2xl shadow-lg shrink-0 w-28 h-24 tracking-tighter">
+    <li className="flex gap-6 items-center bg-red-50/50 p-3 rounded-[2rem] border border-red-100 shadow-sm transition-all hover:shadow-md">
+        <div className="flex flex-col items-center justify-center bg-gradient-to-br from-red-400 to-red-600 text-white font-black px-4 py-4 rounded-2xl text-2xl shadow-lg shrink-0 w-27 h-23 tracking-tighter">
             <span className="text-xs opacity-80 mb-1 font-medium">Step 1</span>
             전사
         </div>
@@ -628,8 +633,8 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
     </li>
     
     {/* 2. 번역 카드 */}
-    <li className="flex gap-6 items-center bg-green-50/50 p-5 rounded-[2rem] border border-green-100 shadow-sm transition-all hover:shadow-md">
-        <div className="flex flex-col items-center justify-center bg-gradient-to-br from-green-500 to-green-700 text-white font-black px-4 py-4 rounded-2xl text-2xl shadow-lg shrink-0 w-28 h-24 tracking-tighter">
+    <li className="flex gap-6 items-center bg-green-50/50 p-3 rounded-[2rem] border border-green-100 shadow-sm transition-all hover:shadow-md">
+        <div className="flex flex-col items-center justify-center bg-gradient-to-br from-green-500 to-green-700 text-white font-black px-4 py-4 rounded-2xl text-2xl shadow-lg shrink-0 w-27 h-23 tracking-tighter">
             <span className="text-xs opacity-80 mb-1 font-medium">Step 2</span>
             번역
         </div>

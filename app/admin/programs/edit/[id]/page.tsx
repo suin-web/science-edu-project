@@ -30,7 +30,7 @@ export default function AdminProgramEdit() {
 
   const [selectedMainUnit, setSelectedMainUnit] = useState('전체');
 
-  const categories = ['물리', '화학', '생물', '지구과학', '기타'];
+  const categories = ['물리', '화학', '생명과학', '지구과학', '기타'];
   const types = ['시뮬레이션', '가상 실험', '학습용 게임'];
 
   useEffect(() => {
