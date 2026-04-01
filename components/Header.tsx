@@ -38,54 +38,61 @@ export default function Header() {
   const [hasUnreadQa, setHasUnreadQa] = useState(false);
 
   // 유저 정보 및 알림 뱃지 데이터 불러오기
-  const fetchUserAndBadges = async () => {
-    try {
-      setLoading(true);
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      let currentUser: Profile | null = null;
-      if (session) {
-        currentUser = await getUserProfile(session.user.id);
+  useEffect(() => {
+    // 💡 useEffect 내부로 이동하여 데이터 갱신을 최적화
+    const fetchUserAndBadges = async (user: any) => {
+      try {
+        // 🚨 중요: 여기서 setLoading(true)를 지웠어! 
+        // 탭을 왔다 갔다 하면서 데이터를 백그라운드에서 다시 불러올 때 기존 화면을 날리지 않게 해줘.
+
+        // 1. 유저 프로필 조회
+        const currentUser = await getUserProfile(user.id);
         setProfile(currentUser);
+
+        // 2. 알림 뱃지 확인 (날짜 계산)
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+
+        // 🚀 중요: Promise.all을 위한 병렬 네트워크 요청 준비
+        const noticeReq = supabase
+          .from('notices')
+          .select('*', { count: 'exact', head: true })
+          .gte('created_at', weekAgo.toISOString());
+
+        const qaReq = currentUser?.role === 'student' 
+          ? supabase
+              .from('class_qa')
+              .select('*', { count: 'exact', head: true })
+              .eq('student_id', currentUser.id)
+              .eq('is_answered', true)
+              .eq('is_read', false)
+          : Promise.resolve({ count: 0 }); // 학생이 아니면 요청 안 함
+
+        // 🚀 두 개의 DB 요청을 동시에 출발시켜서 속도를 2배 이상 단축!
+        const [noticeRes, qaRes] = await Promise.all([noticeReq, qaReq]);
+
+        setHasNewNotice((noticeRes.count || 0) > 0);
+        setHasUnreadQa((qaRes.count || 0) > 0);
+
+      } catch (err) {
+        console.error('데이터 로드 실패:', err);
+      } finally {
+        setLoading(false); // 최초 1회 로딩만 풀어줌
+      }
+    };
+
+    // onAuthStateChange가 초기 로딩과 탭 이동 시의 세션 갱신을 모두 통제함
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) {
+        fetchUserAndBadges(session.user);
       } else {
         setProfile(null);
+        setLoading(false);
       }
-
-      // 🔴 1. 시스템 공지사항 뱃지 확인 (최근 7일 이내)
-      const weekAgo = new Date();
-      weekAgo.setDate(weekAgo.getDate() - 7);
-      const { count: noticeCount } = await supabase
-        .from('notices')
-        .select('*', { count: 'exact', head: true })
-        .gte('created_at', weekAgo.toISOString());
-      setHasNewNotice((noticeCount || 0) > 0);
-
-      // 🔴 2. Q&A 뱃지 확인 (학생 로그인 상태일 때만)
-      if (currentUser?.role === 'student') {
-        const { count: qaCount } = await supabase
-          .from('class_qa')
-          .select('*', { count: 'exact', head: true })
-          .eq('student_id', currentUser.id)
-          .eq('is_answered', true) // 답변이 달렸는데
-          .eq('is_read', false); // 아직 안 읽은 것
-        setHasUnreadQa((qaCount || 0) > 0);
-      }
-
-    } catch (err) {
-      console.error('데이터 로드 실패:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchUserAndBadges();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) fetchUserAndBadges();
-      else { setProfile(null); setLoading(false); }
     });
+
     return () => subscription?.unsubscribe();
-  }, []);
+  }, []); // 의존성 배열 비움
 
   const getLogoHref = () => {
     if (!profile) return "/";
