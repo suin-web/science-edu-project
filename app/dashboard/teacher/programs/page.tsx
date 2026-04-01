@@ -291,7 +291,10 @@ const filteredPrograms = useMemo(() => {
                       <Users size={16} /> 우리 반에 배정하기
                     </button>
                     <button 
-                      onClick={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation(); // 기존처럼 카드가 같이 눌리는 현상 방지!
+                        router.push('/dashboard/not-yet'); // 💡 [추가] 준비 중 페이지로 이동!
+                      }}
                       className="flex items-center gap-2 border-2 border-gray-100 text-gray-400 px-8 py-4 rounded-[20px] font-black text-xs hover:bg-gray-50 hover:text-black hover:border-black transition-all active:scale-95 tracking-widest"
                     >
                       <BookOpen size={16} /> 가이드 보기
