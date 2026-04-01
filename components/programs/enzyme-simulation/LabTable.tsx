@@ -99,12 +99,8 @@ const LabTable = ({
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return false;
 
-    // scale 역보정: viewport 좌표 → 논리 좌표계 퍼센트
-    const logicalWidth = rect.width / scale;
-    const logicalHeight = rect.height / scale;
-
-    const dropX = ((point.x - rect.left) / logicalWidth) * 100;
-    const dropY = ((point.y - rect.top) / logicalHeight) * 100;
+    const dropX = ((point.x - rect.left) / rect.width) * 100;
+    const dropY = ((point.y - rect.top) / rect.height) * 100;
 
     const BINDING_RADIUS = 15;
 
@@ -250,7 +246,11 @@ const LabTable = ({
           }}
         >
           {focusedSubstrateId === p.id && (
-            <motion.div layoutId="focusRing" className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-30" />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="absolute -inset-2 border-2 border-blue-400 rounded-xl opacity-30" 
+            />
           )}
           <div className="relative w-full h-full">
             {p.image && <Image src={p.image} alt="S" fill className="object-contain" draggable={false} unoptimized/>}
@@ -270,11 +270,13 @@ const LabTable = ({
           drag
           dragElastic={0}
           dragMomentum={false}
-          style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: `${particleSize}px`, height: `${particleSize}px` }}
+          style={{ left: `${fe.x}%`, top: `${fe.y}%`, width: `${particleSize}px`, height: `${particleSize}px`, touchAction: 'none' }}
           // ✅ translate(-50%,-50%)를 유지하면서 drag offset 적용
-          transformTemplate={(_, generatedTransform) =>
-            `translate(-50%, -50%) ${generatedTransform}`
-          }
+          transformTemplate={(props: any) => {
+            const pxX = parseFloat(props.x) || 0;
+            const pxY = parseFloat(props.y) || 0;
+            return `translate(-50%, -50%) translate(${pxX / scale}px, ${pxY / scale}px)`;
+          }}
           className="absolute z-30 cursor-grab active:cursor-grabbing touch-none"
           onDragStart={() => setDraggedEnzymeId(fe.instanceId)}
           onDragEnd={(_, info) => {
@@ -320,6 +322,12 @@ const LabTable = ({
                 dragElastic={0}
                 dragMomentum={false}
                 dragSnapToOrigin
+                style={{ touchAction: 'none' }}
+                transformTemplate={(props: any) => {
+                  const pxX = parseFloat(props.x) || 0;
+                  const pxY = parseFloat(props.y) || 0;
+                  return `translate(${pxX / scale}px, ${pxY / scale}px)`;
+                }}
                 className={`relative cursor-grab active:cursor-grabbing touch-none ${isMobile ? 'w-8 h-8' : 'w-14 h-14'}`}
                 onDragStart={() => setDraggedEnzymeId('inventory')}
                 onDragEnd={(_, info) => {

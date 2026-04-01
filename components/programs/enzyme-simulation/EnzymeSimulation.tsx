@@ -6,6 +6,7 @@ import ActivationEnergyGraph from "./ActivationEnergyGraph";
 import LabTable from "./LabTable";
 import InstructionModal from "./InstructionModal";
 import { Substrate, EnzymeType } from "./types";
+import { motion } from "framer-motion";
 
 const EnzymeSimulation = () => {
   const [energyLevel, setEnergyLevel] = useState(0);
@@ -301,14 +302,14 @@ const EnzymeSimulation = () => {
       className="fixed left-0 w-full bottom-0 overflow-hidden bg-slate-100"
       style={{ top: '80px' }}
     >
-      <div
+      <motion.div
         className="absolute top-1/2 left-1/2"
         style={{
           width: '1400px',
           height: '850px',
           marginLeft: '-700px',
           marginTop: '-430px',
-          transform: `scale(${scale})`,
+          scale: scale,
           transformOrigin: 'center center'
         }}
       >
@@ -377,7 +378,7 @@ const EnzymeSimulation = () => {
           </div>
 
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
