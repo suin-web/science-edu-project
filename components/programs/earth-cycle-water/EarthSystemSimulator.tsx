@@ -12,6 +12,7 @@ import MissionHUD from './components/MissionHUD'
 import MissionSelect from './components/MissionSelect'
 import { MissionComplete, MissionFail, MissionQuizOverlay } from './components/MissionOverlays'
 import RightPanel from './components/RightPanel'
+import InstructionModal from './components/InstructionModal'
 
 const PARTICLE_COUNT = 160
 
@@ -49,26 +50,21 @@ export default function EarthSystemSimulator() {
   const rafRef        = useRef<number>(0)
   const lastTimeRef   = useRef<number>(0)
   const terrainRef    = useRef<TerrainGeometry | null>(null)
+  const [showInstructions, setShowInstructions] = useState(true);
 
   const [scale, setScale] = useState(1);
-  const [isMounted, setIsMounted] = useState(false);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  // ✅ 창 크기에 맞춰 scale(배율)을 계산하는 핵심 로직
+  // ✅ 스크롤이 생기지 않도록 윈도우 창 크기에 맞춰 scale을 계산합니다.
   useEffect(() => {
     const handleResize = () => {
       const windowWidth = window.innerWidth;
-      // 상단 네비게이션 바 등이 있다면 그 높이만큼 뺍니다 (예: 80px)
-      const windowHeight = window.innerHeight - 80; 
+      const windowHeight = window.innerHeight - 80; // 상단 글로벌 네비게이션 바 여백(80px) 제외
 
-      // 우리가 설계한 기준 해상도 (기존 grid 레이아웃의 기준 크기)
-      const baseWidth = 1400;
-      const baseHeight = 850;
+      // 물의 순환 시뮬레이터의 기존 기준 해상도 (max-w-7xl = 1280px, h-[800px])
+      const baseWidth = 1280;
+      const baseHeight = 800;
 
-      // 화면에 너무 꽉 차지 않도록 0.95 정도의 여백을 둡니다.
+      // 0.95를 곱해 상하좌우에 약간의 안전 여백을 둡니다.
       const widthRatio = (windowWidth * 0.95) / baseWidth;
       const heightRatio = (windowHeight * 0.95) / baseHeight;
 
@@ -133,8 +129,10 @@ export default function EarthSystemSimulator() {
     const wrap = wrapRef.current
     const canvas = canvasRef.current
     if (!wrap || !canvas) return
-    const rect = wrap.getBoundingClientRect()
-    const W = rect.width, H = rect.height
+
+    const W = wrap.clientWidth
+    const H = wrap.clientHeight
+
     simRef.current.W = W
     simRef.current.H = H
     simRef.current.zones = computeZones(W, H)
@@ -325,6 +323,7 @@ export default function EarthSystemSimulator() {
             rt.triggeredQuizIds.add(rt.mission.quiz.id)
             setModal({ type: 'quiz', quiz: rt.mission.quiz, missionId: rt.mission.id })
             simRef.current.paused = true
+            setPaused(true)
           }
         }
         if (metCount === rt.mission.conditions.length) completeMission(rt, elapsed)
@@ -340,7 +339,12 @@ export default function EarthSystemSimulator() {
     const tip    = tooltipRef.current
     if (!canvas || !tip) return
     const rect = canvas.getBoundingClientRect()
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top
+
+    const scaleX = canvas.clientWidth / rect.width
+    const scaleY = canvas.clientHeight / rect.height
+    const mx = (e.clientX - rect.left) * scaleX
+    const my = (e.clientY - rect.top) * scaleY
+    
     let closest: Particle | null = null, minD = 14
     for (const p of s.particles) {
       const d = Math.hypot(p.x - mx, p.y - my)
@@ -374,6 +378,8 @@ export default function EarthSystemSimulator() {
   const handleReset = useCallback(() => {
     const s = simRef.current
     s.simTime = 0; s.fluxCounters = { evap: 0, prec: 0, runoff: 0, infil: 0 }
+    s.paused = false;
+    setPaused(false);
     s.fluxDisplay = { evap: 0, prec: 0, runoff: 0, infil: 0 }; s.lastFluxUpdate = 0
     s.controls = { temp: 20, humid: 50, veg: 50, human: 0 }
     s.missionRT = null
@@ -430,132 +436,167 @@ export default function EarthSystemSimulator() {
   const activeMissionForBadge = simRef.current.missionRT?.mission ?? null
 
   return (
-    <div className="grid grid-cols-[1fr_300px] grid-rows-[48px_1fr_100px] h-[800px] mt-20 max-w-7xl mx-auto bg-[#070d18] text-[#e8f4ff] font-sans overflow-hidden border border-slate-800 rounded-3xl shadow-2xl">
+    <div 
+      className="fixed left-0 w-full bottom-0 overflow-hidden bg-slate-100"
+      style={{ top: '80px' }}
+    >
+      <div 
+        className="absolute top-1/2 left-1/2"
+        style={{ 
+          width: '1280px', 
+          height: '800px',
+          marginLeft: '-640px', // width(1280)의 절반
+          marginTop: '-400px',  // height(800)의 절반
+          transform: `scale(${scale})`,
+          transformOrigin: 'center center' 
+        }}
+      >
+        <div className="grid grid-cols-[1fr_300px] grid-rows-[48px_1fr_100px] w-full h-full bg-[#070d18] text-[#e8f4ff] font-sans overflow-hidden border border-slate-800 rounded-3xl shadow-2xl">
+          <InstructionModal 
+            isOpen={showInstructions} 
+            onClose={() => setShowInstructions(false)} 
+          />
 
-      {/* ── 1. HEADER (SI 통합 스타일) ── */}
-      <header className="col-span-full flex items-center gap-4 px-5 border-b border-white/10 bg-slate-900/90 backdrop-blur-md z-30">
-        <div className="w-2 h-2 rounded-full bg-[#4caf8a] animate-pulse shadow-[0_0_6px_#4caf8a]" />
-        <h1 className="font-mono text-sm text-slate-400 font-bold tracking-tighter uppercase">
-          지구 시스템 물의 순환 
-        </h1>
+          {/* ── 1. HEADER (SI 통합 스타일) ── */}
+          <header className="col-span-full flex items-center gap-4 px-5 border-b border-white/10 bg-slate-900/90 backdrop-blur-md z-30">
+            <div className="w-2 h-2 rounded-full bg-[#4caf8a] animate-pulse shadow-[0_0_6px_#4caf8a]" />
+            <h1 className="font-mono text-sm text-slate-400 font-bold tracking-tighter uppercase">
+              지구 시스템 물의 순환 
+            </h1>
 
-        <div className="flex gap-4 ml-auto">
-          {[
-            { label: '시간', value: `${stats.simDay}일` },
-            { label: '입자', value: `${PARTICLE_COUNT}` },
-            { label: '점수', value: `${totalScore}`, highlight: true },
-          ].map(({ label, value, highlight }) => (
-            <div key={label} className="font-mono text-[10px] text-slate-500 uppercase tracking-tighter">
-              {label}: <span className={highlight ? 'text-[#ffd54f]' : 'text-blue-400'}>{value}</span>
-            </div>
-          ))}
-        </div>
-      </header>
-
-      {/* ── 2. CANVAS AREA ── */}
-      <div ref={wrapRef} className="relative overflow-hidden bg-[#0a1628]">
-        <canvas
-          ref={canvasRef}
-          className="block w-full h-full cursor-crosshair"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => { if (tooltipRef.current) tooltipRef.current.style.display = 'none' }}
-        />
-
-        {/* SI 라벨 스타일 권역 표시 */}
-        {[
-          { top: (zones.atmo?.y ?? 0) + 12,  left: 14,      label: '기권', color: '#7ec8e3' },
-          { top: (zones.hydro?.y ?? 0) + 22, left: '65%',   label: '수권', color: '#4fc3f7' },
-          { top: (zones.geo?.y ?? 0) + 10,   left: 14,      label: '지권', color: '#c49a6c' },
-        ].map(({ top, left, label, color }) => (
-          <div key={label} style={{ top, left, color }} className="absolute font-mono text-[9px] font-bold tracking-[0.15em] uppercase px-2 py-0.5 bg-black/20 border border-current/20 rounded pointer-events-none z-10">
-            {label}
-          </div>
-        ))}
-
-        <div ref={tooltipRef} className="absolute hidden pointer-events-none bg-slate-900/95 border border-white/10 rounded-md px-3 py-2 text-xs text-white backdrop-blur-sm z-50 shadow-xl font-sans" />
-
-        {/* Mission HUD */}
-        {hudData.activeMission && modal.type === 'none' && (
-          <div className="absolute top-4 right-4 z-25 animate-in slide-in-from-top-4 duration-500">
-            <MissionHUD
-              mission={hudData.activeMission}
-              conditionStates={hudData.conditionStates}
-              progress={hudData.progress}
-              remainingSeconds={hudData.remainingSeconds}
-            />
-          </div>
-        )}
-
-        {/* Modals & Overlays */}
-        {modal.type === 'select' && (
-          <MissionSelect completedIds={completedIds} starMap={starMap} activeMissionId={activeMissionForBadge?.id ?? null} onSelect={handleSelectMission} onClose={() => setModal({ type: 'none' })} />
-        )}
-        {modal.type === 'complete' && (
-          <MissionComplete icon={modal.mission.icon} title={modal.mission.title} score={modal.result.score} elapsed={modal.result.elapsed} stars={modal.result.stars} science={modal.mission.science} 
-          summary={modal.mission.summary || ""} 
-          baseReward={modal.result.baseReward || 0}
-          timeBonusScore={modal.result.timeBonusScore || 0}
-          starBonusScore={modal.result.starBonusScore || 0}
-          onNext={handleNextMission} onContinue={() => setModal({ type: 'none' })} />
-        )}
-        {modal.type === 'fail' && (
-          <MissionFail metCount={modal.result.metCount} totalCount={modal.mission.conditions.length} science={modal.mission.science} onRetry={handleRetry} onClose={() => setModal({ type: 'none' })} />
-        )}
-        {modal.type === 'quiz' && (
-          <MissionQuizOverlay quiz={modal.quiz} onDone={() => { setModal({ type: 'none' }); simRef.current.paused = false }} />
-        )}
-      </div>
-
-      {/* ── 3. RIGHT PANEL ── */}
-      <RightPanel
-        atmoPct={stats.atmoPct} hydroPct={stats.hydroPct} geoPct={stats.geoPct} flux={stats.flux}
-        totalScore={totalScore} completedCount={completedIds.size} totalMissions={MISSIONS.length}
-        starMap={starMap} events={events}
-        activeMissionTitle={activeMissionForBadge ? activeMissionForBadge.title : null}
-        onOpenMissionSelect={() => setModal({ type: 'select' })}
-      />
-
-{/* ── 4. CONTROLS (Footer) ── */}
-      <footer className="col-span-full border-t-2 border-slate-700 bg-slate-800 flex items-stretch">
-        {[
-          { key: 'temp',  emoji: '🌡',  label: '온도', display: `${controls.temp}°C`,  min: -20, max: 50,  cls: 'warm'  },
-          { key: 'humid', emoji: '☁',   label: '습도',    display: `${controls.humid}%`,  min: 0,   max: 100, cls: ''      },
-          { key: 'veg',   emoji: '🌲',  label: '식물',  display: `${controls.veg}%`,    min: 0,   max: 100, cls: 'green' },
-          { key: 'human', emoji: '🏭',  label: '인간 활동',   display: `${controls.human}%`, min: 0,   max: 100, cls: 'warm'  },
-        ].map(({ key, emoji, label, display, min, max, cls }) => (
-          <div key={key} className="flex-1 flex flex-col justify-center px-6 border-r border-slate-700 space-y-1">
-            <div className="flex justify-between items-baseline">
-              <span className="font-mono text-[10px] font-bold tracking-widest text-slate-400 uppercase">
-                {emoji} {label}
-              </span>
-              <span className="font-mono text-sm font-bold text-blue-400">{display}</span>
-            </div>
-            <input
-              type="range" min={min} max={max}
-              value={controls[key as keyof Controls]}
-              onChange={e => handleControl(key as keyof Controls, +e.target.value)}
-              className={`sim-slider w-full h-1 bg-slate-600 rounded-full appearance-none cursor-pointer outline-none ${cls}`}
-            />
-          </div>
-        ))}
-
-        {/* Action Buttons */}
-        <div className="flex flex-col justify-center px-5 gap-1 min-w-[140px]">
-          <div className="flex gap-1">
-            {[1, 2, 5].map(s => (
-              <button key={s} onClick={() => handleSpeed(s)} className={`flex-1 font-mono text-[11px] font-bold py-1 rounded transition-colors ${simSpeed === s ? 'bg-blue-500 text-white shadow-[0_0_8px_rgba(59,130,246,0.4)]' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
-                {s}X
+            <div className="flex gap-4 ml-auto">
+              <button 
+                onClick={() => setShowInstructions(true)}
+                className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-800 border border-slate-600 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors font-bold text-xs"
+                title="프로그램 설명서"
+              >
+                ?
               </button>
+
+              <div className="flex items-center gap-4 border-l border-slate-700 pl-4">
+                {[
+                { label: '시간', value: `${stats.simDay}일` },
+                { label: '입자', value: `${PARTICLE_COUNT}` },
+                { label: '점수', value: `${totalScore}`, highlight: true },
+              ].map(({ label, value, highlight }) => (
+                <div key={label} className="font-mono text-[10px] text-slate-500 uppercase tracking-tighter">
+                  {label}: <span className={highlight ? 'text-[#ffd54f]' : 'text-blue-400'}>{value}</span>
+                </div>
+              ))}
+              </div>
+            </div>
+          </header>
+
+          {/* ── 2. CANVAS AREA ── */}
+          <div ref={wrapRef} className="relative overflow-hidden bg-[#0a1628]">
+            <canvas
+              ref={canvasRef}
+              className="block w-full h-full cursor-crosshair"
+              onMouseMove={handleMouseMove}
+              onMouseLeave={() => { if (tooltipRef.current) tooltipRef.current.style.display = 'none' }}
+            />
+
+            {/* SI 라벨 스타일 권역 표시 */}
+            {[
+              { top: (zones.atmo?.y ?? 0) + 12,  left: 14,      label: '기권', color: '#7ec8e3' },
+              { top: (zones.hydro?.y ?? 0) + 22, left: '65%',   label: '수권', color: '#4fc3f7' },
+              { top: (zones.geo?.y ?? 0) + 10,   left: 14,      label: '지권', color: '#c49a6c' },
+            ].map(({ top, left, label, color }) => (
+              <div key={label} style={{ top, left, color }} className="absolute font-mono text-[9px] font-bold tracking-[0.15em] uppercase px-2 py-0.5 bg-black/20 border border-current/20 rounded pointer-events-none z-10">
+                {label}
+              </div>
             ))}
+
+            <div ref={tooltipRef} className="absolute hidden pointer-events-none bg-slate-900/95 border border-white/10 rounded-md px-3 py-2 text-xs text-white backdrop-blur-sm z-50 shadow-xl font-sans" />
+
+            {/* Mission HUD */}
+            {hudData.activeMission && modal.type === 'none' && (
+              <div className="absolute top-4 right-4 z-25 animate-in slide-in-from-top-4 duration-500">
+                <MissionHUD
+                  mission={hudData.activeMission}
+                  conditionStates={hudData.conditionStates}
+                  progress={hudData.progress}
+                  remainingSeconds={hudData.remainingSeconds}
+                />
+              </div>
+            )}
+
+            {/* Modals & Overlays */}
+            {modal.type === 'select' && (
+              <MissionSelect completedIds={completedIds} starMap={starMap} activeMissionId={activeMissionForBadge?.id ?? null} onSelect={handleSelectMission} onClose={() => setModal({ type: 'none' })} />
+            )}
+            {modal.type === 'complete' && (
+              <MissionComplete icon={modal.mission.icon} title={modal.mission.title} score={modal.result.score} elapsed={modal.result.elapsed} stars={modal.result.stars} science={modal.mission.science} 
+              summary={modal.mission.summary || ""} 
+              baseReward={modal.result.baseReward || 0}
+              timeBonusScore={modal.result.timeBonusScore || 0}
+              starBonusScore={modal.result.starBonusScore || 0}
+              onNext={handleNextMission} onContinue={() => setModal({ type: 'none' })} />
+            )}
+            {modal.type === 'fail' && (
+              <MissionFail metCount={modal.result.metCount} totalCount={modal.mission.conditions.length} science={modal.mission.science} onRetry={handleRetry} onClose={() => setModal({ type: 'none' })} />
+            )}
+            {modal.type === 'quiz' && (
+            <MissionQuizOverlay quiz={modal.quiz} onDone={() => { 
+              setModal({ type: 'none' }); 
+              simRef.current.paused = false;
+              setPaused(false); // 💡 추가: 퀴즈 끝나면 버튼 글씨도 원래대로
+            }} />
+          )}
           </div>
-          <button onClick={handlePause} className={`w-full py-1.5 rounded text-[11px] font-bold tracking-tighter uppercase transition-all border ${paused ? 'bg-blue-500 text-white border-blue-500' : 'bg-slate-700 text-slate-300 hover:bg-slate-600 border-slate-600'}`}>
-            {paused ? '일시 정지' : '재생'}
-          </button>
-          <button onClick={handleReset} className="w-full py-1 rounded text-[9px] font-bold uppercase text-red-400 hover:bg-red-500/10 border border-red-500/30 transition-all">
-            초기화
-          </button>
+
+          {/* ── 3. RIGHT PANEL ── */}
+          <RightPanel
+            atmoPct={stats.atmoPct} hydroPct={stats.hydroPct} geoPct={stats.geoPct} flux={stats.flux}
+            totalScore={totalScore} completedCount={completedIds.size} totalMissions={MISSIONS.length}
+            starMap={starMap} events={events}
+            activeMissionTitle={activeMissionForBadge ? activeMissionForBadge.title : null}
+            onOpenMissionSelect={() => setModal({ type: 'select' })}
+          />
+
+    {/* ── 4. CONTROLS (Footer) ── */}
+          <footer className="col-span-full border-t-2 border-slate-700 bg-slate-800 flex items-stretch">
+            {[
+              { key: 'temp',  emoji: '🌡',  label: '온도', display: `${controls.temp}°C`,  min: -20, max: 50,  cls: 'warm'  },
+              { key: 'humid', emoji: '☁',   label: '습도',    display: `${controls.humid}%`,  min: 0,   max: 100, cls: ''      },
+              { key: 'veg',   emoji: '🌲',  label: '식물',  display: `${controls.veg}%`,    min: 0,   max: 100, cls: 'green' },
+              { key: 'human', emoji: '🏭',  label: '인간 활동',   display: `${controls.human}%`, min: 0,   max: 100, cls: 'warm'  },
+            ].map(({ key, emoji, label, display, min, max, cls }) => (
+              <div key={key} className="flex-1 flex flex-col justify-center px-6 border-r border-slate-700 space-y-1">
+                <div className="flex justify-between items-baseline">
+                  <span className="font-mono text-[10px] font-bold tracking-widest text-slate-400 uppercase">
+                    {emoji} {label}
+                  </span>
+                  <span className="font-mono text-sm font-bold text-blue-400">{display}</span>
+                </div>
+                <input
+                  type="range" min={min} max={max}
+                  value={controls[key as keyof Controls]}
+                  onChange={e => handleControl(key as keyof Controls, +e.target.value)}
+                  className={`sim-slider w-full h-1 bg-slate-600 rounded-full appearance-none cursor-pointer outline-none ${cls}`}
+                />
+              </div>
+            ))}
+
+            {/* Action Buttons */}
+            <div className="flex flex-col justify-center px-5 gap-1 min-w-[140px]">
+              <div className="flex gap-1">
+                {[1, 2, 5].map(s => (
+                  <button key={s} onClick={() => handleSpeed(s)} className={`flex-1 font-mono text-[11px] font-bold py-1 rounded transition-colors ${simSpeed === s ? 'bg-blue-500 text-white shadow-[0_0_8px_rgba(59,130,246,0.4)]' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                    {s}X
+                  </button>
+                ))}
+              </div>
+              <button onClick={handlePause} className={`w-full py-1.5 rounded text-[11px] font-bold tracking-tighter uppercase transition-all border ${paused ? 'bg-blue-500 text-white border-blue-500' : 'bg-slate-700 text-slate-300 hover:bg-slate-600 border-slate-600'}`}>
+                {paused ? '재생' : '일시 정지'}
+              </button>
+              <button onClick={handleReset} className="w-full py-1 rounded text-[9px] font-bold uppercase text-red-400 hover:bg-red-500/10 border border-red-500/30 transition-all">
+                초기화
+              </button>
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
 
       {/* Global SI Styles */}
       <style jsx global>{`

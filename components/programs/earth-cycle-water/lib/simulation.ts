@@ -222,53 +222,76 @@ export function updateParticle(
           p.y = terrainY // 산 표면에 안착
           p.vx = 0.2 + Math.random() * 0.15 // 바다 쪽으로 흘러내림 (지표 유출)
           p.vy = 0.1 + Math.random() * 0.1  // 스며듦 (침투)
+          counters.infil++; // 💡 핵심 추가: 빗물이 땅에 스며드는 것을 '침투 흐름'으로 카운트합니다!
         }
       }
     }
 
-  } else if (p.zone === ZONE.HYDRO) { // <-- 기존 수권 로직 이어짐
-    p.vx += (Math.random() - .5) * .02 * dt; p.vy += CFG.GRAVITY * .3 * dt
-    p.vx *= .97; p.vy *= .94
-    p.x += p.vx * dt; p.y += p.vy * dt
+  // ... (기존 기권 ZONE.ATMO 처리 코드) ...
 
-    // 수권 입자: 대각선 해안 경계(shoreTop~shoreBottom 사선) 왼쪽으로 못 나가게
-    const shoreTopXH    = W * SHORE_X_RATIO
-    const shoreBottomXH = W * (SHORE_X_RATIO + 0.14)
-    const seaLvl        = zones.hydro.y
-    const geoTopH       = zones.geo.y
-    const fracY         = Math.max(0, Math.min(1, (p.y - seaLvl) / (geoTopH - seaLvl)))
-    const diagonalX     = shoreTopXH + (shoreBottomXH - shoreTopXH) * fracY
-    if (p.x < diagonalX) { p.x = diagonalX + 2; p.vx = Math.abs(p.vx) * 0.5 }
-    if (p.x > W) p.x = diagonalX + Math.random() * (W - diagonalX)
+    } else if (p.zone === ZONE.HYDRO) {
+      // ── 2. ZONE.HYDRO — 수권 (바다) ──
+      
+      if (p.state === STATE.ICE) {
+        // 🧊 눈/얼음 부력 로직: 바다에 빠지면 가라앉지 않고 수면으로 떠오름
+        const surfaceY = zones.hydro.y;
+        if (p.y > surfaceY + 4) {
+          p.vy -= 0.03 * dt; // 수면 아래에 있으면 위로 밀어올리는 부력 작용
+        } else {
+          p.y = surfaceY + Math.random() * 3; // 수면 위에서 찰랑거림
+          p.vy *= 0.5; 
+        }
+        p.vx += (Math.random() - 0.5) * 0.005 * dt; // 해류를 따라 천천히 표류
+        
+        // 온도가 영상(0도 이상)으로 올라가면 서서히 녹아서 다시 물(액체)이 됨
+        if (controls.temp > 0 && Math.random() < controls.temp * 0.005 * simSpeed) {
+          p.state = STATE.LIQUID;
+          p.r = 2; // 크기를 다시 물방울 크기로
+        }
+      } else {
+        // 💧 일반 바닷물(액체) 로직
+        p.vx += (Math.random() - 0.5) * 0.01 * dt;
+        p.vy += (Math.random() - 0.5) * 0.01 * dt;
+        
+        // 💡 수정 1. 대류 현상: 온도가 25도 이상으로 뜨거워지면 깊은 바닷물도 표면으로 상승합니다
+        if (controls.temp > 25) {
+          p.vy -= 0.008 * dt; 
+        }
 
-    const hydroBot = zones.hydro.y + zones.hydro.h
-    if (p.y > hydroBot - 4) { p.y = hydroBot - 4; p.vy *= -.4 }
-    if (p.y < zones.hydro.y + 4) { p.y = zones.hydro.y + 4; p.vy = Math.abs(p.vy) * .3 }
+        // 결빙: 영하의 날씨가 지속되면 바닷물 표면부터 얼어붙기 시작함
+        if (controls.temp <= -5 && p.y < zones.hydro.y + 15 && Math.random() < 0.002 * simSpeed) {
+          p.state = STATE.ICE;
+          p.r = 3;
+        }
+      }
 
-    if (isIce && p.state === STATE.LIQUID && Math.random() < .001 * simSpeed) {
-      p.state = STATE.ICE; p.r = 3; p.vx *= .1; p.vy *= .1; return
-    }
-    if (!isIce && p.state === STATE.ICE && Math.random() < .002 * simSpeed) {
-      p.state = STATE.LIQUID; p.r = 2
-    }
+      // 위치 업데이트 및 경계면 충돌 처리
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      
+      // 바다 오른쪽 끝으로 나가면 다시 해안가 쪽으로 자연스럽게 순환
+      if (p.x > W) p.x -= (W - shoreX); 
+      if (p.x < shoreX) { p.x = shoreX; p.vx *= -0.5; }
+      
+      const hydroBot = zones.hydro.y + zones.hydro.h;
+      if (p.y > hydroBot - 4) { p.y = hydroBot - 4; p.vy *= -0.5; }
+      if (p.state === STATE.LIQUID && p.y < zones.hydro.y) { p.y = zones.hydro.y; p.vy *= -0.5; }
 
-    // 증발: 바다 표면에서 기권으로
-    if (Math.random() < getEvapRate(controls, simSpeed)) {
-      p.zone = ZONE.ATMO; p.state = STATE.VAPOR
-      p.vy = -(0.4 + Math.random() * .4)
-      p.y = zones.hydro.y - 6; p.r = 2.5; p.alpha = .5
-      counters.evap++; return
-    }
-
-    // 침투: 지권으로
-    if (Math.random() < getInfilRate(controls, simSpeed)) {
-      p.zone = ZONE.GEO; p.state = STATE.LIQUID; p.vy = .3
-      p.y = zones.geo.y + 10; p.r = 2; p.alpha = .7
-      counters.infil++; return
-    }
-
-  } else {
-    // ── 3. ZONE.GEO — 지권 (토양 수분 및 지하수) ──
+      // ☀️ 증발 (액체 상태일 때만 활발하게 일어남, 얼음은 승화량이 적어 제외)
+      if (p.state === STATE.LIQUID) {
+        
+        // 💡 핵심 수정: 온도가 영하(-20도)로 떨어져도 수치가 0이 되지 않도록 최소값(8)을 보장합니다!
+        const evapTemp = Math.max(8, controls.temp + 10); 
+        
+        const evapRate = (evapTemp / 50) * 0.006 * simSpeed;
+        if (Math.random() < evapRate && p.y < zones.hydro.y + 60) { 
+          p.zone = ZONE.ATMO; p.state = STATE.VAPOR;
+          p.vy = -(0.5 + Math.random() * 0.5); // 하늘로 솟구침
+          p.r = 2.5; p.alpha = 0.7;
+          counters.evap++;
+        }
+      }
+    } else {
+      // ── 3. ZONE.GEO — 지권 (기존 코드 이어짐) ──
     const isSoil = p.y < zones.geo.y; // 지권 상단선보다 위면 산/토양 (얕은 흙)
     
     if (isSoil) {
