@@ -5,9 +5,7 @@ import UnitEscapeMain from '@/components/programs/unit-escape/UnitEscapeMain';
 // 💡 2. 모바일 확대 방지 코드를 여기에 추가합니다.
 export const viewport: Viewport = {
   width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false, // 두 손가락 줌 방지!
+  initialScale: 1
 };
 
 export default function TestGamePage() {
