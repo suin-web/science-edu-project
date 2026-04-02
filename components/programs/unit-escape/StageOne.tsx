@@ -44,11 +44,11 @@ const searchObjects = [
     id: 'reagent', zone: 'lab', name: '시약병 및 전자 저울', x: 55, y: 64,
     image: '/images/programs/unit-escape/zoom_reagent.png',
     texts: [
-      { text: "자체 제조 샘플", top: '52%', left: '14%', size: '17px', rotate: '0deg', color: 'text-slate-800 font-black font-bold' },
-      { text: "(HCl)", top: '57%', left: '18.7%', size: '17px', rotate: '0deg', color: 'text-slate-800 font-black font-bold' },
-      { text: "물질량: 1.0 mol", top: '64%', left: '14%', size: '15px', rotate: '0deg', color: 'text-slate-800' },
-      { text: "제조자: 김연구원", top: '69%', left: '14%', size: '15px', rotate: '0deg', color: 'text-slate-700' },
-      { text: "제조일: 26.03.01", top: '74%', left: '14%', size: '15px', rotate: '0deg', color: 'text-slate-700' },
+      { text: "자체 제조 샘플", top: '52%', left: '15%', size: '17px', rotate: '0deg', color: 'text-slate-800 font-black font-bold' },
+      { text: "(HCl)", top: '57%', left: '19.7%', size: '17px', rotate: '0deg', color: 'text-slate-800 font-black font-bold' },
+      { text: "물질량: 1.0 mol", top: '64%', left: '15%', size: '15px', rotate: '0deg', color: 'text-slate-800' },
+      { text: "제조자: 김연구원", top: '69%', left: '15%', size: '15px', rotate: '0deg', color: 'text-slate-700' },
+      { text: "제조일: 26.03.01", top: '74%', left: '15%', size: '15px', rotate: '0deg', color: 'text-slate-700' },
       { text: "0.00", top: '65%', left: '66%', size: '39px', rotate: '-6deg', color: 'text-white font-bold' },
       { text: "* 최대 측정: 2.0 kg", top: '77.5%', left: '66%', size: '13px', rotate: '-6deg', color: 'text-slate-800' }
     ],
@@ -200,9 +200,9 @@ export default function StageOne({ onSuccess, notify }: any) {
         <>
           {parts[0]}
           <span 
-            // 글자 자체가 클릭 가능한 버튼이 됩니다. 모바일을 위해 padding을 살짝 주어 터치 영역을 확보합니다.
-            className="cursor-pointer relative z-40 transition-colors" 
-            style={{ pointerEvents: 'auto', padding: '0.2em', margin: '-0.2em' }}
+            className="relative z-40 transition-colors" 
+            // 💡 cursor: 'inherit'을 추가해 주변과 똑같은 십자선 커서를 유지하게 합니다.
+            style={{ pointerEvents: 'auto', padding: '0.2em', margin: '-0.2em', cursor: 'inherit' }}
             onClick={(e) => handleAreaClick(e, targetUnit)}
           >
             {displayStr}
@@ -308,8 +308,8 @@ export default function StageOne({ onSuccess, notify }: any) {
                       <div
                         key={u.id}
                         onClick={(e) => handleAreaClick(e, u.id)}
-                        className="absolute cursor-pointer transition-colors"
-                        style={{ top: u.top, left: u.left, width: u.width, height: u.height }}
+                        className="absolute transition-colors" // 💡 cursor-pointer 삭제
+                        style={{ top: u.top, left: u.left, width: u.width, height: u.height, cursor: 'inherit' }}
                       />
                     ))}
 
@@ -364,7 +364,13 @@ export default function StageOne({ onSuccess, notify }: any) {
           </div>
         </div>
         
-        <div className="flex flex-wrap gap-2 min-h-[50px] items-center bg-black/30 p-2 rounded-xl border border-slate-800 shadow-inner">
+        <div 
+          className="flex flex-nowrap overflow-x-auto gap-2 min-h-[50px] items-center bg-black/30 p-2 rounded-xl border border-slate-800 shadow-inner"
+          // 모바일에서 스와이프는 부드럽게 되면서, 눈에 거슬리는 스크롤바는 숨겨줍니다.
+          style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }} 
+        >
+          {/* 크롬/사파리용 스크롤바 숨김 css 삽입 */}
+          <style>{`div::-webkit-scrollbar { display: none; }`}</style>
           {foundUnits.length === 0 ? (
             <span className="text-slate-600 text-sm animate-pulse w-full text-center">확대 화면에서 단위를 클릭하여 수집하세요.</span>
           ) : (
@@ -372,7 +378,8 @@ export default function StageOne({ onSuccess, notify }: any) {
               <motion.div 
                 key={id} 
                 initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-                className="px-4 py-2 rounded-lg border bg-blue-500/20 border-blue-400 text-blue-100 font-bold text-sm shadow-[0_0_10px_rgba(96,165,250,0.3)]"
+                // 💡 shrink-0 을 추가하여 박스가 찌그러지는 것을 방지합니다.
+                className="shrink-0 px-4 py-2 rounded-lg border bg-blue-500/20 border-blue-400 text-blue-100 font-bold text-sm shadow-[0_0_10px_rgba(96,165,250,0.3)]"
               >
                 {id === 'degC' ? '℃' : id}
               </motion.div>

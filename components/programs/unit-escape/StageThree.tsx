@@ -12,6 +12,12 @@ const missions = [
     finalUnit: "m/s"
   },
   { 
+    target: "넓이", 
+    formula: "가로 × 세로", 
+    answers: [["m", "×", "m"], ["(", "m", "×", "m", ")"]],
+    finalUnit: "m²"
+  },
+  { 
     target: "부피", 
     formula: "가로 × 세로 × 높이", 
     answers: [["m", "×", "m", "×", "m"], ["(", "m", "×", "m", "×", "m", ")"]],
@@ -20,14 +26,8 @@ const missions = [
   { 
     target: "밀도", 
     formula: "질량 / 부피", 
-    answers: [["kg", "/", "(", "m", "×", "m", "×", "m", ")"]],
+    answers: [["kg", "/", "(", "m", "×", "m", "×", "m", ")"], ["kg", "/", "m", "×", "m", "×", "m"]],
     finalUnit: "kg/m³"
-  },
-  { 
-    target: "농도", 
-    formula: "(용질 질량 / 용액 질량) × 100", 
-    answers: [["%"], ["(", "kg", "/", "kg", ")", "×", "%"], ["kg", "/", "kg", "×", "%"]],
-    finalUnit: "%"
   },
   { 
     target: "전하량", 
@@ -136,7 +136,7 @@ export default function StageThree({ onSuccess, notify, message, isError, shake 
 
         {/* 버튼 그리드 (* 대신 × 사용) */}
         <div className="grid grid-cols-5 gap-2 mb-4">
-          {['m', 'kg', 's', 'A', 'K', '%', '/', '×', '(', ')'].map((item) => (
+          {['m', 'kg', 's', 'A', 'K', '/', '×', '(', ')'].map((item) => (
             <button
               key={item}
               onClick={() => handleAdd(item)}
