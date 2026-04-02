@@ -18,9 +18,9 @@ const searchObjects = [
       { text: "담당자: 김연구원", top: '78%', left: '25%', size: '20px', rotate: '0deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'A', top: '54.7%', left: '41%', width: '5%', height: '7%' },
-      { id: 'K', top: '63%', left: '41.8%', width: '5%', height: '7%' },
-      { id: 'degC', top: '70.7%', left: '45.8%', width: '5%', height: '7%' }
+      { id: 'A', top: '54%', left: '41.5%', width: '5%', height: '7%' },
+      { id: 'K', top: '62%', left: '42.5%', width: '5%', height: '7%' },
+      { id: 'degC', top: '70.2%', left: '46.5%', width: '5%', height: '7%' }
     ]
   },
   { 
@@ -35,9 +35,9 @@ const searchObjects = [
       { text: "※ 주의\n허가된 연구원만 조작할 것", top: '65%', left: '29%', size: '15px', rotate: '0deg', color: 'text-blue-400 font-bold' }
     ],
     units: [
-      { id: 'Hz', top: '15%', left: '45.5%', width: '6%', height: '8%' },
-      { id: 'W', top: '24%', left: '42.7%', width: '6%', height: '8%' },
-      { id: 'Pa', top: '33%', left: '49.2%', width: '6%', height: '8%' }
+      { id: 'Hz', top: '14.5%', left: '45%', width: '6%', height: '8%' },
+      { id: 'W', top: '23.5%', left: '43.5%', width: '6%', height: '8%' },
+      { id: 'Pa', top: '32.5%', left: '49.5%', width: '6%', height: '8%' }
     ]
   },
   { 
@@ -53,8 +53,8 @@ const searchObjects = [
       { text: "* 최대 측정: 2.0 kg", top: '77.5%', left: '66%', size: '13px', rotate: '-6deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'mol', top: '63.5%', left: '23.5%', width: '6%', height: '8%' },
-      { id: 'kg', top: '75.5%', left: '76.7%', width: '6%', height: '8%' }
+      { id: 'mol', top: '63%', left: '23.7%', width: '6%', height: '8%' },
+      { id: 'kg', top: '75.2%', left: '77%', width: '6%', height: '8%' }
     ]
   },
   { 
@@ -70,7 +70,7 @@ const searchObjects = [
       { text: "눈에 직접 비추지 마시오.", top: '70%', left: '28%', size: '16px', rotate: '-19deg', color: 'text-red-700' }
     ],
     units: [
-      { id: 'cd', top: '41%', left: '32.5%', width: '6%', height: '7%' }
+      { id: 'cd', top: '40.5%', left: '33%', width: '6%', height: '7%' }
     ]
   },
   { 
@@ -84,8 +84,8 @@ const searchObjects = [
       { text: "250", top: '54.5%', left: '70%', size: '23px', rotate: '0deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'cal', top: '56.5%', left: '75.5%', width: '6%', height: '7%' },
-      { id: 'J', top: '47.3%', left: '57.5%', width: '5%', height: '7%' }
+      { id: 'cal', top: '56%', left: '75.5%', width: '6%', height: '7%' },
+      { id: 'J', top: '46.5%', left: '57.5%', width: '5%', height: '7%' }
     ]
   },
   { 
@@ -97,7 +97,7 @@ const searchObjects = [
       { text: "비상구까지 거리: 10 m", top: '80%', left: '32%', size: '24px', rotate: '2deg', color: 'text-slate-800 font-bold' }
     ],
     units: [
-      { id: 'm', top: '83%', left: '61.5%', width: '5%', height: '7%' }
+      { id: 'm', top: '82.5%', left: '62%', width: '5%', height: '7%' }
     ]
   },
   { 
@@ -109,11 +109,11 @@ const searchObjects = [
       { text: "피실험자: 이oo(25)", top: '44%', left: '43%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
       { text: "악력 측정 기준: 450 N", top: '50%', left: '46%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
       { text: "도달 시간:", top: '60%', left: '49%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
-      { text: "12.5 s", top: '52%', left: '16%', size: '28px', rotate: '-19deg', color: 'text-slate-800 font-mono font-bold' }
+      { text: "12.5 s", top: '52.7%', left: '15.8%', size: '28px', rotate: '-19deg', color: 'text-slate-800 font-mono font-bold' }
     ],
     units: [
-      { id: 'N', top: '46%', left: '69%', width: '5%', height: '7%' },
-      { id: 's', top: '51.5%', left: '25%', width: '5%', height: '8%' }
+      { id: 'N', top: '44%', left: '69%', width: '5%', height: '7%' },
+      { id: 's', top: '50.5%', left: '24.5%', width: '5%', height: '8%' }
     ]
   }
 ];
@@ -178,7 +178,7 @@ export default function StageOne({ onSuccess, notify }: any) {
         <p className="text-slate-400 mt-1 text-sm">"연구소의 물체 속에 숨겨진 단위들을 찾아보세요."</p>
       </div>
 
-      <div className="w-full aspect-[16/9] relative bg-black rounded-2xl border-2 border-slate-800 overflow-hidden shadow-2xl transition-all">
+      <div className="w-full aspect-[16/9] shrink-0 relative bg-black rounded-2xl border-2 border-slate-800 overflow-hidden shadow-2xl transition-all">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentZone}
@@ -226,13 +226,13 @@ export default function StageOne({ onSuccess, notify }: any) {
             >
               <div className="bg-slate-900 rounded-2xl border-2 border-blue-500 w-full max-w-[900px] flex flex-col relative overflow-hidden shadow-[0_0_60px_rgba(59,130,246,0.3)]">
                 
-                <div className="h-10 bg-slate-800 border-b border-slate-700 flex items-center px-4 z-50 shrink-0">
+                <div className="relative z-50 h-10 bg-slate-800 border-b border-slate-700 flex items-center px-4 shrink-0">
                   <span className="text-blue-300 font-bold text-sm">확대 중: {activeObject.name}</span>
                   <button onClick={() => setActiveObject(null)} className="ml-auto text-slate-400 text-3xl hover:text-white">×</button>
                 </div>
                 
                 {/* 수정 포인트 2: 이 영역(containerRef)을 완벽한 16:9 비율(aspect-video)로 자물쇠처럼 고정시킵니다. */}
-                <div className="w-full bg-black flex justify-center items-center">
+                <div className="flex-1 min-h-0 w-full bg-black flex justify-center items-center overflow-hidden">
                   <div 
                     className="relative w-full aspect-video cursor-crosshair overflow-hidden touch-none select-none" 
                     onClick={(e) => handleAreaClick(e, null, activeObject.units)}

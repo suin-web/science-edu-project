@@ -88,7 +88,7 @@ export default function StageTwo({ onSuccess, notify, message, isError, shake }:
       </div>
 
       {/* 3. 카드 그리드 */}
-      <div className="grid grid-cols-4 md:grid-cols-7 gap-4 mb-6">
+      <div className="grid grid-cols-7 gap-4 mb-6">
         {shuffledOptions.map((unit) => (
           <button 
             key={unit} 
@@ -115,7 +115,7 @@ export default function StageTwo({ onSuccess, notify, message, isError, shake }:
       {selectedUnits.length === 7 && (
         <button 
           onClick={onSuccess} 
-          className="mt-auto py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xl shadow-lg animate-pulse transition-colors"
+          className="py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xl shadow-lg animate-pulse transition-colors"
         >
           시스템으로 전송 →
         </button>

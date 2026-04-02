@@ -22,7 +22,7 @@ export default function UnitEscapeMain() {
   // 💡 가로 & 세로 비율 고정 스케일링을 위한 상태
   const [scale, setScale] = useState(1);
   const BASE_WIDTH = 900;  // 고정할 프로그램 창의 가로 픽셀
-  const BASE_HEIGHT = 830; // 고정할 프로그램 창의 세로 픽셀
+  const BASE_HEIGHT = 900; // 고정할 프로그램 창의 세로 픽셀
 
   // 브라우저 창 크기 변화를 감지하여 프로그램 창을 가로/세로 모두에 맞춰 축소하는 로직
   useEffect(() => {
@@ -143,8 +143,8 @@ export default function UnitEscapeMain() {
         </div>
 
         {/* 2. 메인 콘텐츠 영역 (크기가 고정되어 있으므로 마음껏 디자인 가능) */}
-        <div className="flex-1 p-8 flex flex-col relative overflow-hidden">
-          
+        <div className="flex-1 p-8 flex flex-col relative overflow-y-auto scrollbar-hide">
+
           {/* 인트로: 시나리오 도입 */}
           {gameState === 'intro' && (
             <IntroScreen onStart={() => goToBridge('stage1')} />
