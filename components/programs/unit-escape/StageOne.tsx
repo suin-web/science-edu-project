@@ -18,9 +18,9 @@ const searchObjects = [
       { text: "담당자: 김연구원", top: '78%', left: '25%', size: '20px', rotate: '0deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'A', top: '54.7%', left: '41%', width: '5%', height: '5%' },
-      { id: 'K', top: '63%', left: '41.8%', width: '5%', height: '5%' },
-      { id: 'degC', top: '70.7%', left: '45.8%', width: '5%', height: '5%' }
+      { id: 'A', top: '54.7%', left: '41%', width: '5%', height: '7%' },
+      { id: 'K', top: '63%', left: '41.8%', width: '5%', height: '7%' },
+      { id: 'degC', top: '70.7%', left: '45.8%', width: '5%', height: '7%' }
     ]
   },
   { 
@@ -35,9 +35,9 @@ const searchObjects = [
       { text: "※ 주의\n허가된 연구원만 조작할 것", top: '65%', left: '29%', size: '15px', rotate: '0deg', color: 'text-blue-400 font-bold' }
     ],
     units: [
-      { id: 'Hz', top: '15%', left: '45.5%', width: '6%', height: '6%' },
-      { id: 'W', top: '24%', left: '42.7%', width: '6%', height: '6%' },
-      { id: 'Pa', top: '33%', left: '49.2%', width: '6%', height: '6%' }
+      { id: 'Hz', top: '15%', left: '45.5%', width: '6%', height: '8%' },
+      { id: 'W', top: '24%', left: '42.7%', width: '6%', height: '8%' },
+      { id: 'Pa', top: '33%', left: '49.2%', width: '6%', height: '8%' }
     ]
   },
   { 
@@ -53,8 +53,8 @@ const searchObjects = [
       { text: "* 최대 측정: 2.0 kg", top: '77.5%', left: '66%', size: '13px', rotate: '-6deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'mol', top: '63.5%', left: '22.5%', width: '8%', height: '6%' },
-      { id: 'kg', top: '75.5%', left: '76.7%', width: '6%', height: '6%' }
+      { id: 'mol', top: '63.5%', left: '23.5%', width: '6%', height: '8%' },
+      { id: 'kg', top: '75.5%', left: '76.7%', width: '6%', height: '8%' }
     ]
   },
   { 
@@ -70,7 +70,7 @@ const searchObjects = [
       { text: "눈에 직접 비추지 마시오.", top: '70%', left: '28%', size: '16px', rotate: '-19deg', color: 'text-red-700' }
     ],
     units: [
-      { id: 'cd', top: '41%', left: '32.5%', width: '6%', height: '5%' }
+      { id: 'cd', top: '41%', left: '32.5%', width: '6%', height: '7%' }
     ]
   },
   { 
@@ -84,8 +84,8 @@ const searchObjects = [
       { text: "250", top: '54.5%', left: '70%', size: '23px', rotate: '0deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'cal', top: '56.5%', left: '75.5%', width: '6%', height: '5%' },
-      { id: 'J', top: '47.3%', left: '57.5%', width: '5%', height: '5%' }
+      { id: 'cal', top: '56.5%', left: '75.5%', width: '6%', height: '7%' },
+      { id: 'J', top: '47.3%', left: '57.5%', width: '5%', height: '7%' }
     ]
   },
   { 
@@ -97,7 +97,7 @@ const searchObjects = [
       { text: "비상구까지 거리: 10 m", top: '80%', left: '32%', size: '24px', rotate: '2deg', color: 'text-slate-800 font-bold' }
     ],
     units: [
-      { id: 'm', top: '83%', left: '61.5%', width: '5%', height: '5%' }
+      { id: 'm', top: '83%', left: '61.5%', width: '5%', height: '7%' }
     ]
   },
   { 
@@ -112,8 +112,8 @@ const searchObjects = [
       { text: "12.5 s", top: '52%', left: '16%', size: '28px', rotate: '-19deg', color: 'text-slate-800 font-mono font-bold' }
     ],
     units: [
-      { id: 'N', top: '46%', left: '69%', width: '5%', height: '5%' },
-      { id: 's', top: '51.5%', left: '25%', width: '5%', height: '6%' }
+      { id: 'N', top: '46%', left: '69%', width: '5%', height: '7%' },
+      { id: 's', top: '51.5%', left: '25%', width: '5%', height: '8%' }
     ]
   }
 ];
@@ -134,9 +134,23 @@ export default function StageOne({ onSuccess, notify }: any) {
   }, [feedback]);
 
   const handleAreaClick = (e: React.MouseEvent<HTMLDivElement>, unitId: string | null, objUnits: any[]) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    const target = e.currentTarget;
+    let x = 0;
+    let y = 0;
+
+    // 💡 모바일 CSS Scale 오차 버그 해결: 
+    // 브라우저의 getBoundingClientRect() 대신, 요소 내부의 순수 좌표(offsetX/Y)를 우선적으로 사용합니다.
+    if (e.nativeEvent && 'offsetX' in e.nativeEvent) {
+      x = (e.nativeEvent.offsetX / target.offsetWidth) * 100;
+      y = (e.nativeEvent.offsetY / target.offsetHeight) * 100;
+    } else {
+      // 만약 offsetX를 지원하지 않는 특수 브라우저일 경우를 대비한 안전망
+      const rect = target.getBoundingClientRect();
+      x = ((e.clientX - rect.left) / rect.width) * 100;
+      y = ((e.clientY - rect.top) / rect.height) * 100;
+    }
+
+
 
     if (unitId) {
       if (!foundUnits.includes(unitId)) {
@@ -207,12 +221,11 @@ export default function StageOne({ onSuccess, notify }: any) {
           {activeObject && (
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/95 z-30 flex items-center justify-center p-12 md:p-12"
+              // 💡 모바일 확대창 여백 확보: 모바일에서는 p-4, PC에서는 p-12로 만들어 모바일 클릭 면적을 크게 넓혔습니다.
+              className="absolute inset-0 bg-black/95 z-30 flex items-center justify-center p-4 md:p-12"
             >
-              {/* 수정 포인트 1: 모달 전체 크기를 강제 16:9에서 해제하고, 내부 콘텐츠 구역을 정비했습니다. */}
               <div className="bg-slate-900 rounded-2xl border-2 border-blue-500 w-full max-w-[900px] flex flex-col relative overflow-hidden shadow-[0_0_60px_rgba(59,130,246,0.3)]">
                 
-                {/* 상단바: 높이를 차지하지만 이제 이미지 비율을 망가뜨리지 않습니다. */}
                 <div className="h-10 bg-slate-800 border-b border-slate-700 flex items-center px-4 z-50 shrink-0">
                   <span className="text-blue-300 font-bold text-sm">확대 중: {activeObject.name}</span>
                   <button onClick={() => setActiveObject(null)} className="ml-auto text-slate-400 text-3xl hover:text-white">×</button>
