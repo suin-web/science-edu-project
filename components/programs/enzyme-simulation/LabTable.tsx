@@ -164,11 +164,12 @@ const LabTable = ({
     return () => { if (animationRef.current !== null) cancelAnimationFrame(animationRef.current); };
   }, [focusedSubstrateId, draggedEnzymeId]);
 
-  // 반응 완료: 생성물 생성 + 효소 방출
+  // 반응 완료: 생성물 생성 (+ 효소가 있다면 방출)
   useEffect(() => {
-    if (isReacted && activeSubstrate && activeSubstrate.boundEnzyme) {
-      const enzyme = activeSubstrate.boundEnzyme;
-
+    // 💡 수정됨: activeSubstrate.boundEnzyme 조건 제거 (효소 없이도 실행되도록)
+    if (isReacted && activeSubstrate) {
+      
+      // 1. 반응물을 생성물로 분해
       setParticles(prev => {
         const others = prev.filter(p => p.id !== activeSubstrate.id);
         const newProducts = activeSubstrate.products.map((img, i) => ({
@@ -187,15 +188,20 @@ const LabTable = ({
         return [...others, ...newProducts];
       });
 
-      setFloatingEnzymes(prev => [...prev, {
-        ...enzyme,
-        instanceId: `fe-${Date.now()}`,
-        x: activeSubstrate.x,
-        y: activeSubstrate.y,
-        vx: (Math.random() - 0.5) * 0.1,
-        vy: (Math.random() - 0.5) * 0.1
-      }]);
+      // 2. 만약 효소가 결합되어 있었다면 효소를 분리해서 다시 방출
+      if (activeSubstrate.boundEnzyme) {
+        const enzyme = activeSubstrate.boundEnzyme;
+        setFloatingEnzymes(prev => [...prev, {
+          ...enzyme,
+          instanceId: `fe-${Date.now()}`,
+          x: activeSubstrate.x,
+          y: activeSubstrate.y,
+          vx: (Math.random() - 0.5) * 0.1,
+          vy: (Math.random() - 0.5) * 0.1
+        }]);
+      }
 
+      // 3. 포커스 해제
       setTimeout(() => {
         setFocusedSubstrateId(null);
         setActiveSubstrate(null);

@@ -126,9 +126,17 @@ const EnzymeSimulation = () => {
     if (energyLevel > 0 && !isReacted) {
       const timer = setInterval(() => {
         const isBound = !!activeSubstrate?.boundEnzyme;
-        const decayBase = isBound ? 0.32 : 1.25;
-        const fatigue = isBound ? 0 : Math.pow(energyLevel / 38, 2.5);
-        setEnergyLevel(prev => Math.max(0, prev - (decayBase + fatigue)));
+        
+        // 💡 [매우 어려움] 
+        // 게이지가 찰수록(energyLevel이 높아질수록) 떨어지는 속도가 제곱으로 빨라집니다.
+        // 80~90% 구간에서 엄청나게 빠른 속도로 에너지가 식어버립니다.
+        const decayBase = isBound ? 0.32 : 0.25; 
+        const fatigue = isBound ? 0 : Math.pow(energyLevel / 100, 2) * 0.6; 
+        
+        setEnergyLevel(prev => {
+          const nextLevel = Math.max(0, prev - (decayBase + fatigue));
+          return nextLevel;
+        });
       }, 50);
       return () => clearInterval(timer);
     }
@@ -141,19 +149,25 @@ const EnzymeSimulation = () => {
     if (!isBound) {
       setClickCount(prev => {
         const newCount = prev + 1;
-        if (newCount >= 10) {
-          showMessage("💡 활성화 에너지 장벽: 효소 없이 반응이 일어나려면 매우 큰 에너지가 필요합니다.\n효소를 결합해 보세요!", "info");
-          return 0;
+        // 난이도가 올라간 만큼 알림이 뜨는 클릭 횟수(타이밍)도 늦췄습니다.
+        if (newCount === 10) {
+          showMessage("💡 효소 없이 반응하려면 매우 큰 에너지가 필요합니다.\n 효소를 결합하거나 포기하지 말고 계속 탭해보세요!", "info");
+        } else if (newCount === 50) {
+          showMessage("🔥 에너지가 쌓이고 있습니다! 장벽을 넘기 위해 더 열심히 클릭하세요!", "warn");
+        } else if (newCount === 90) {
+          showMessage("🚀 활성화 에너지 장벽의 끝이 보입니다! 손가락이 안 보일 정도로 빠르게!!", "warn");
         }
         return newCount;
       });
     } else {
-      setClickCount(0);
+      setClickCount(0); 
     }
 
     setEnergyLevel(prev => {
       const isBound = !!activeSubstrate?.boundEnzyme;
-      const efficiency = isBound ? 22 : Math.max(0.4, 5.5 / (1 + Math.pow(prev / 45, 2)));
+      // 💡 [매우 어려움] 1클릭당 오르는 에너지를 2.5에서 1.8로 대폭 낮췄습니다.
+      // 순수하게 약 80~100번 가까이 엄청난 속도로 연타해야 합니다.
+      const efficiency = isBound ? 22 : 1.8; 
       return Math.min(100, prev + efficiency);
     });
   }, [isReacted, focusedSubstrateId, activeSubstrate]);
@@ -161,9 +175,15 @@ const EnzymeSimulation = () => {
   useEffect(() => {
     if (energyLevel >= 99.6 && !isReacted) {
       setIsReacted(true);
-      showMessage("🎉 반응 성공: 반응물이 생성물로 성공적으로 분해되었습니다!", "success");
+      setEnergyLevel(100); // 💡 추가됨: 성공 판정이 나면 UI 게이지를 깔끔하게 100%로 채움
+
+      if (activeSubstrate?.boundEnzyme) {
+        showMessage("🎉 반응 성공: 효소의 도움으로 반응물이 쉽게 분해되었습니다!", "success");
+      } else {
+        showMessage("🔥 시간이 오래걸렸지만, 효소 없이 반응에 성공했습니다!", "success");
+      }
     }
-  }, [energyLevel, isReacted]);
+  }, [energyLevel, isReacted, activeSubstrate]);
 
   // ─────────────────────────────────────────────────────────────
   // 공통 LabTable props (모바일/PC 공유)
