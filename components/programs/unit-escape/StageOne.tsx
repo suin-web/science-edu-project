@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // 실제 기기 라벨처럼 보이게 하는 상세 데이터 구성
@@ -134,23 +134,11 @@ export default function StageOne({ onSuccess, notify }: any) {
   }, [feedback]);
 
   const handleAreaClick = (e: React.MouseEvent<HTMLDivElement>, unitId: string | null, objUnits: any[]) => {
-    const target = e.currentTarget;
-    let x = 0;
-    let y = 0;
-
-    // 💡 모바일 CSS Scale 오차 버그 해결: 
-    // 브라우저의 getBoundingClientRect() 대신, 요소 내부의 순수 좌표(offsetX/Y)를 우선적으로 사용합니다.
-    if (e.nativeEvent && 'offsetX' in e.nativeEvent) {
-      x = (e.nativeEvent.offsetX / target.offsetWidth) * 100;
-      y = (e.nativeEvent.offsetY / target.offsetHeight) * 100;
-    } else {
-      // 만약 offsetX를 지원하지 않는 특수 브라우저일 경우를 대비한 안전망
-      const rect = target.getBoundingClientRect();
-      x = ((e.clientX - rect.left) / rect.width) * 100;
-      y = ((e.clientY - rect.top) / rect.height) * 100;
-    }
-
-
+    // 💡 다시 정석 방식(getBoundingClientRect)으로 복구했습니다. 
+    // 전체 창을 스케일링하는 환경에서는 이 방식이 가장 좌표를 정확히 잡아냅니다.
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
 
     if (unitId) {
       if (!foundUnits.includes(unitId)) {
@@ -221,8 +209,8 @@ export default function StageOne({ onSuccess, notify }: any) {
           {activeObject && (
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              // 💡 모바일 확대창 여백 확보: 모바일에서는 p-4, PC에서는 p-12로 만들어 모바일 클릭 면적을 크게 넓혔습니다.
-              className="absolute inset-0 bg-black/95 z-30 flex items-center justify-center p-4 md:p-12"
+              // 💡 반응형 클래스(md:p-12) 제거! 항상 동일한 내부 크기를 유지하도록 p-8로 고정했습니다.
+              className="absolute inset-0 bg-black/95 z-30 flex items-center justify-center p-8"
             >
               <div className="bg-slate-900 rounded-2xl border-2 border-blue-500 w-full max-w-[900px] flex flex-col relative overflow-hidden shadow-[0_0_60px_rgba(59,130,246,0.3)]">
                 
@@ -231,23 +219,20 @@ export default function StageOne({ onSuccess, notify }: any) {
                   <button onClick={() => setActiveObject(null)} className="ml-auto text-slate-400 text-3xl hover:text-white">×</button>
                 </div>
                 
-                {/* 수정 포인트 2: 이 영역(containerRef)을 완벽한 16:9 비율(aspect-video)로 자물쇠처럼 고정시킵니다. */}
                 <div className="flex-1 min-h-0 w-full bg-black flex justify-center items-center overflow-hidden">
                   <div 
                     className="relative w-full aspect-video cursor-crosshair overflow-hidden touch-none select-none" 
                     onClick={(e) => handleAreaClick(e, null, activeObject.units)}
                   >
-                    {/* 수정 포인트 3: 이미지가 이 고정된 16:9 박스를 빈틈없이 꽉 채우도록 설정합니다. */}
                     <img src={activeObject.image} className="absolute inset-0 w-full h-full object-cover pointer-events-none" alt="zoom" />
                     
-                    {/* 텍스트 렌더링 - 비율에 맞춰 스케일링 */}
                     {activeObject.texts.map((t: any, idx: number) => (
                       <span 
                         key={idx} 
                         className={`absolute pointer-events-none whitespace-pre-wrap ${t.color}`} 
                         style={{ 
                           top: t.top, left: t.left, 
-                          fontSize: t.size, // <- scaleFactor 지우고 t.size 그대로 사용
+                          fontSize: t.size,
                           transform: `rotate(${t.rotate})` 
                         }}
                       >
@@ -255,7 +240,6 @@ export default function StageOne({ onSuccess, notify }: any) {
                       </span>
                     ))}
 
-                    {/* 히트박스 영역 */}
                     {activeObject.units.map((u: any) => (
                       <div
                         key={u.id}
@@ -265,7 +249,6 @@ export default function StageOne({ onSuccess, notify }: any) {
                       />
                     ))}
 
-                    {/* 동그라미 / 엑스 아이콘 (기본 40px 기준 스케일링) */}
                     <AnimatePresence>
                       {feedback && (
                         <motion.img
