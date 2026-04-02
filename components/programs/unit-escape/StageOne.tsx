@@ -109,11 +109,11 @@ const searchObjects = [
       { text: "피실험자: 이oo(25)", top: '44%', left: '43%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
       { text: "악력 측정 기준: 450 N", top: '50%', left: '46%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
       { text: "도달 시간:", top: '60%', left: '49%', size: '20px', rotate: '-15deg', color: 'text-slate-800' },
-      { text: "12.5 s", top: '52.7%', left: '15.8%', size: '28px', rotate: '-19deg', color: 'text-slate-800 font-mono font-bold' }
+      { text: "12.5 s", top: '52.7%', left: '16.5%', size: '28px', rotate: '-19deg', color: 'text-slate-800 font-mono font-bold' }
     ],
     units: [
       { id: 'N', top: '44%', left: '69%', width: '5%', height: '7%' },
-      { id: 's', top: '50.5%', left: '24.5%', width: '5%', height: '8%' }
+      { id: 's', top: '50.5%', left: '26%', width: '5%', height: '8%' }
     ]
   }
 ];
@@ -123,10 +123,13 @@ const allUnitIds = ['m', 'kg', 's', 'A', 'K', 'mol', 'cd', 'N', 'J', 'W', 'Pa', 
 export default function StageOne({ onSuccess, notify }: any) {
   const [currentZone, setCurrentZone] = useState<'lab' | 'office'>('lab');
   const [foundUnits, setFoundUnits] = useState<string[]>([]);
+  
+  // 💡 [핵심 추가] 동적으로 클릭된 실제 위치(정중앙)를 저장하여 기기별 오차를 0%로 만듭니다.
+  const [foundMarkers, setFoundMarkers] = useState<{[key: string]: {x: number, y: number}}>({});
+  
   const [activeObject, setActiveObject] = useState<any>(null);
   const [feedback, setFeedback] = useState<{ x: number, y: number, type: 'true' | 'false' } | null>(null);
 
-  // 💡 좌표 오차를 원천 봉쇄할 절대 캔버스 참조값입니다.
   const zoomContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -136,10 +139,9 @@ export default function StageOne({ onSuccess, notify }: any) {
     }
   }, [feedback]);
 
-  const handleAreaClick = (e: React.MouseEvent<HTMLDivElement> | any, unitId: string | null, objUnits: any[]) => {
-    e.stopPropagation(); // 이벤트 중복 방지
+  const handleAreaClick = (e: React.MouseEvent<HTMLDivElement> | any, unitId: string | null) => {
+    e.stopPropagation();
 
-    // 💡 투명 히트박스를 누르든 이미지를 누르든 무조건 배경 캔버스(zoomContainerRef)의 좌표계를 기준으로 계산합니다!
     if (!zoomContainerRef.current) return;
     const rect = zoomContainerRef.current.getBoundingClientRect();
     
@@ -154,27 +156,63 @@ export default function StageOne({ onSuccess, notify }: any) {
       clientY = e.nativeEvent.changedTouches[0].clientY;
     }
 
-    const x = ((clientX - rect.left) / rect.width) * 100;
-    const y = ((clientY - rect.top) / rect.height) * 100;
-
     if (unitId) {
+      // 💡 [핵심 수정] 클릭한 엘리먼트(텍스트 span 또는 투명 박스)의 실제 DOM 크기와 위치를 바탕으로 정중앙 계산!
+      const targetRect = e.target.getBoundingClientRect();
+      const centerX = ((targetRect.left + targetRect.width / 2 - rect.left) / rect.width) * 100;
+      const centerY = ((targetRect.top + targetRect.height / 2 - rect.top) / rect.height) * 100;
+
       if (!foundUnits.includes(unitId)) {
         setFoundUnits(prev => [...prev, unitId]);
+        // 마커가 표시될 완벽한 위치값을 상태로 저장합니다.
+        setFoundMarkers(prev => ({ ...prev, [unitId]: { x: centerX, y: centerY } }));
         notify(`[데이터 수집 성공] ${unitId === 'degC' ? '℃' : unitId} 단위를 아카이브에 저장했습니다.`);
       }
-      const clickedUnit = objUnits.find(u => u.id === unitId);
-      if (clickedUnit) {
-        const centerX = parseFloat(clickedUnit.left) + parseFloat(clickedUnit.width) / 2;
-        const centerY = parseFloat(clickedUnit.top) + parseFloat(clickedUnit.height) / 2;
-        setFeedback({ x: centerX, y: centerY, type: 'true' });
-      }
+      setFeedback({ x: centerX, y: centerY, type: 'true' });
     } else {
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
       setFeedback({ x, y, type: 'false' });
       notify(`[오류] 해당 부분에는 단위 데이터가 없습니다. 정확한 단위를 클릭하세요.`, true);
     }
   };
 
   const isAllCollected = allUnitIds.every(id => foundUnits.includes(id));
+
+  // 💡 [핵심 추가] 텍스트 내에 단위가 있는지 분석해서 쪼개주는 스마트 렌더러
+  const renderTextContent = (textObj: any, objUnits: any[]) => {
+    const text = textObj.text;
+    let targetUnit = null;
+    let displayStr = "";
+    
+    for (const u of objUnits) {
+      const searchStr = u.id === 'degC' ? '℃' : u.id;
+      if (text.includes(searchStr)) {
+        targetUnit = u.id;
+        displayStr = searchStr;
+        break;
+      }
+    }
+
+    if (targetUnit) {
+      const parts = text.split(displayStr);
+      return (
+        <>
+          {parts[0]}
+          <span 
+            // 글자 자체가 클릭 가능한 버튼이 됩니다. 모바일을 위해 padding을 살짝 주어 터치 영역을 확보합니다.
+            className="cursor-pointer relative z-40 transition-colors" 
+            style={{ pointerEvents: 'auto', padding: '0.2em', margin: '-0.2em' }}
+            onClick={(e) => handleAreaClick(e, targetUnit)}
+          >
+            {displayStr}
+          </span>
+          {parts[1]}
+        </>
+      );
+    }
+    return text;
+  };
 
   return (
     <div className="flex-1 flex flex-col gap-4 overflow-hidden relative">
@@ -237,34 +275,39 @@ export default function StageOne({ onSuccess, notify }: any) {
                 
                 <div className="flex-1 min-h-0 w-full bg-black flex justify-center items-center overflow-hidden">
                   <div 
-                    ref={zoomContainerRef} // 👈 캔버스 고정 참조값 연결
+                    ref={zoomContainerRef}
                     className="relative w-full aspect-video cursor-crosshair overflow-hidden select-none" 
-                    onClick={(e) => handleAreaClick(e, null, activeObject.units)}
+                    onClick={(e) => handleAreaClick(e, null)}
                   >
                     <img src={activeObject.image} className="absolute inset-0 w-full h-full pointer-events-none" alt="zoom" />
                     
                     {activeObject.texts.map((t: any, idx: number) => (
                     <span 
                       key={idx} 
-                      className={`absolute pointer-events-none whitespace-pre-wrap ${t.color}`} 
+                      className={`absolute whitespace-pre-wrap ${t.color}`} 
                       style={{ 
                         top: t.top, left: t.left, 
                         fontSize: t.size,
                         transform: `rotate(${t.rotate})`,
-                        // 💡 추가할 3가지 속성: 폰트 강제 변형 방지!
-                        WebkitTextSizeAdjust: '100%', // 아이폰/안드로이드 강제 텍스트 축소 방지
-                        letterSpacing: 'normal',      // 자간 좁아짐 방지
-                        fontFamily: 'sans-serif'      // 기기별 폰트 너비 차이 최소화
+                        pointerEvents: 'none', // 텍스트 자체는 클릭 이벤트를 막지 않음 (자식 span에서만 auto로 풀림)
+                        WebkitTextSizeAdjust: '100%',
+                        letterSpacing: 'normal',
+                        fontFamily: 'sans-serif'
                       }}
                     >
-                      {t.text}
+                      {/* 텍스트 렌더러에 태워서 단위 부분만 분리 */}
+                      {renderTextContent(t, activeObject.units)}
                     </span>
                   ))}
 
-                    {activeObject.units.map((u: any) => (
+                    {/* 💡 [스마트 수정] 텍스트에 속하지 않은(예: 이미지 자체에 적힌 'cal') 단위만 투명 박스로 남김 */}
+                    {activeObject.units.filter((u: any) => {
+                      const isInText = activeObject.texts.some((t: any) => t.text.includes(u.id === 'degC' ? '℃' : u.id));
+                      return !isInText;
+                    }).map((u: any) => (
                       <div
                         key={u.id}
-                        onClick={(e) => handleAreaClick(e, u.id, activeObject.units)}
+                        onClick={(e) => handleAreaClick(e, u.id)}
                         className="absolute cursor-pointer transition-colors"
                         style={{ top: u.top, left: u.left, width: u.width, height: u.height }}
                       />
@@ -276,8 +319,7 @@ export default function StageOne({ onSuccess, notify }: any) {
                           key={feedback.type + feedback.x + feedback.y}
                           initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.5 }}
                           src={`/images/programs/unit-escape/${feedback.type}.png`}
-                          // 💡 핵심 수정: transform 클래스를 지우고, calc()를 사용해 중앙 좌표를 직접 계산합니다! (Framer 버그 차단)
-                          className="absolute pointer-events-none z-40"
+                          className="absolute pointer-events-none z-50"
                           style={{ 
                             left: `calc(${feedback.x}% - 20px)`, 
                             top: `calc(${feedback.y}% - 20px)`, 
@@ -288,13 +330,14 @@ export default function StageOne({ onSuccess, notify }: any) {
                     </AnimatePresence>
                     
                     {activeObject.units.filter((u:any) => foundUnits.includes(u.id)).map((u:any) => {
-                       const centerX = parseFloat(u.left) + parseFloat(u.width) / 2;
-                       const centerY = parseFloat(u.top) + parseFloat(u.height) / 2;
+                       // 동적으로 측정해둔 정확한 좌표(마커)가 있으면 우선 사용, 없으면 데이터상 임시 좌표 사용
+                       const marker = foundMarkers[u.id];
+                       const centerX = marker ? marker.x : (parseFloat(u.left) + parseFloat(u.width) / 2);
+                       const centerY = marker ? marker.y : (parseFloat(u.top) + parseFloat(u.height) / 2);
                        return (
                         <img 
                           key={'found-'+u.id}
                           src="/images/programs/unit-escape/true.png" 
-                          // 💡 여기도 완벽한 통일성을 위해 calc() 방식으로 변경했습니다.
                           className="absolute pointer-events-none z-30 opacity-80"
                           style={{ 
                             left: `calc(${centerX}% - 20px)`, 
