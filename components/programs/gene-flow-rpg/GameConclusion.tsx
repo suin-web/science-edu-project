@@ -194,7 +194,7 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
 
                     {step === 8 && (
                         <p className="leading-relaxed text-lg font-bold text-amber-950">
-                            DNA의 티아민(T)과 RNA의 유라실(U)은<br/>비슷한 특징을 가져서 똑같이 아데닌(A)에 대응되는 거에요.<br/><br/>
+                            DNA의 타이민(T)과 RNA의 유라실(U)은<br/>비슷한 특징을 가져서 똑같이 아데닌(A)에 대응되는 거에요.<br/><br/>
                             DNA에서의 염기 결합과 같이 전사 과정에도<br/>대응되는 염기가 연결된답니다.
                         </p>
                     )}

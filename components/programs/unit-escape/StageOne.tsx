@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // 실제 기기 라벨처럼 보이게 하는 상세 데이터 구성
@@ -18,9 +18,9 @@ const searchObjects = [
       { text: "담당자: 김연구원", top: '78%', left: '25%', size: '20px', rotate: '0deg', color: 'text-slate-800' }
     ],
     units: [
-      { id: 'A', top: '54%', left: '41.5%', width: '5%', height: '7%' },
-      { id: 'K', top: '62%', left: '42.5%', width: '5%', height: '7%' },
-      { id: 'degC', top: '70.2%', left: '46.5%', width: '5%', height: '7%' }
+      { id: 'A', top: '54%', left: '41%', width: '5%', height: '7%' },
+      { id: 'K', top: '62%', left: '42%', width: '5%', height: '7%' },
+      { id: 'degC', top: '70.2%', left: '46%', width: '5%', height: '7%' }
     ]
   },
   { 
@@ -97,7 +97,7 @@ const searchObjects = [
       { text: "비상구까지 거리: 10 m", top: '80%', left: '32%', size: '24px', rotate: '2deg', color: 'text-slate-800 font-bold' }
     ],
     units: [
-      { id: 'm', top: '82.5%', left: '62%', width: '5%', height: '7%' }
+      { id: 'm', top: '82.5%', left: '61%', width: '5%', height: '7%' }
     ]
   },
   { 
@@ -126,6 +126,9 @@ export default function StageOne({ onSuccess, notify }: any) {
   const [activeObject, setActiveObject] = useState<any>(null);
   const [feedback, setFeedback] = useState<{ x: number, y: number, type: 'true' | 'false' } | null>(null);
 
+  // 💡 좌표 오차를 원천 봉쇄할 절대 캔버스 참조값입니다.
+  const zoomContainerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (feedback && feedback.type === 'false') {
       const timer = setTimeout(() => setFeedback(null), 2000);
@@ -133,12 +136,26 @@ export default function StageOne({ onSuccess, notify }: any) {
     }
   }, [feedback]);
 
-  const handleAreaClick = (e: React.MouseEvent<HTMLDivElement>, unitId: string | null, objUnits: any[]) => {
-    // 💡 다시 정석 방식(getBoundingClientRect)으로 복구했습니다. 
-    // 전체 창을 스케일링하는 환경에서는 이 방식이 가장 좌표를 정확히 잡아냅니다.
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+  const handleAreaClick = (e: React.MouseEvent<HTMLDivElement> | any, unitId: string | null, objUnits: any[]) => {
+    e.stopPropagation(); // 이벤트 중복 방지
+
+    // 💡 투명 히트박스를 누르든 이미지를 누르든 무조건 배경 캔버스(zoomContainerRef)의 좌표계를 기준으로 계산합니다!
+    if (!zoomContainerRef.current) return;
+    const rect = zoomContainerRef.current.getBoundingClientRect();
+    
+    let clientX = e.clientX;
+    let clientY = e.clientY;
+
+    if (e.nativeEvent && e.nativeEvent.touches && e.nativeEvent.touches.length > 0) {
+      clientX = e.nativeEvent.touches[0].clientX;
+      clientY = e.nativeEvent.touches[0].clientY;
+    } else if (e.nativeEvent && e.nativeEvent.changedTouches && e.nativeEvent.changedTouches.length > 0) {
+      clientX = e.nativeEvent.changedTouches[0].clientX;
+      clientY = e.nativeEvent.changedTouches[0].clientY;
+    }
+
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
 
     if (unitId) {
       if (!foundUnits.includes(unitId)) {
@@ -175,7 +192,7 @@ export default function StageOne({ onSuccess, notify }: any) {
           >
             <img 
               src={`/images/programs/unit-escape/${currentZone === 'lab' ? 'bg_lab_zone.png' : 'bg_office_zone.png'}`} 
-              className="w-full h-full object-cover" alt="background"
+              className="absolute inset-0 w-full h-full pointer-events-none" alt="background"
             />
 
             {searchObjects.filter(obj => obj.zone === currentZone).map(obj => (
@@ -209,7 +226,6 @@ export default function StageOne({ onSuccess, notify }: any) {
           {activeObject && (
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              // 💡 반응형 클래스(md:p-12) 제거! 항상 동일한 내부 크기를 유지하도록 p-8로 고정했습니다.
               className="absolute inset-0 bg-black/95 z-30 flex items-center justify-center p-8"
             >
               <div className="bg-slate-900 rounded-2xl border-2 border-blue-500 w-full max-w-[900px] flex flex-col relative overflow-hidden shadow-[0_0_60px_rgba(59,130,246,0.3)]">
@@ -221,29 +237,34 @@ export default function StageOne({ onSuccess, notify }: any) {
                 
                 <div className="flex-1 min-h-0 w-full bg-black flex justify-center items-center overflow-hidden">
                   <div 
-                    className="relative w-full aspect-video cursor-crosshair overflow-hidden touch-none select-none" 
+                    ref={zoomContainerRef} // 👈 캔버스 고정 참조값 연결
+                    className="relative w-full aspect-video cursor-crosshair overflow-hidden select-none" 
                     onClick={(e) => handleAreaClick(e, null, activeObject.units)}
                   >
-                    <img src={activeObject.image} className="absolute inset-0 w-full h-full object-cover pointer-events-none" alt="zoom" />
+                    <img src={activeObject.image} className="absolute inset-0 w-full h-full pointer-events-none" alt="zoom" />
                     
                     {activeObject.texts.map((t: any, idx: number) => (
-                      <span 
-                        key={idx} 
-                        className={`absolute pointer-events-none whitespace-pre-wrap ${t.color}`} 
-                        style={{ 
-                          top: t.top, left: t.left, 
-                          fontSize: t.size,
-                          transform: `rotate(${t.rotate})` 
-                        }}
-                      >
-                        {t.text}
-                      </span>
-                    ))}
+                    <span 
+                      key={idx} 
+                      className={`absolute pointer-events-none whitespace-pre-wrap ${t.color}`} 
+                      style={{ 
+                        top: t.top, left: t.left, 
+                        fontSize: t.size,
+                        transform: `rotate(${t.rotate})`,
+                        // 💡 추가할 3가지 속성: 폰트 강제 변형 방지!
+                        WebkitTextSizeAdjust: '100%', // 아이폰/안드로이드 강제 텍스트 축소 방지
+                        letterSpacing: 'normal',      // 자간 좁아짐 방지
+                        fontFamily: 'sans-serif'      // 기기별 폰트 너비 차이 최소화
+                      }}
+                    >
+                      {t.text}
+                    </span>
+                  ))}
 
                     {activeObject.units.map((u: any) => (
                       <div
                         key={u.id}
-                        onClick={(e) => { e.stopPropagation(); handleAreaClick(e, u.id, activeObject.units); }}
+                        onClick={(e) => handleAreaClick(e, u.id, activeObject.units)}
                         className="absolute cursor-pointer transition-colors"
                         style={{ top: u.top, left: u.left, width: u.width, height: u.height }}
                       />
@@ -255,10 +276,12 @@ export default function StageOne({ onSuccess, notify }: any) {
                           key={feedback.type + feedback.x + feedback.y}
                           initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.5 }}
                           src={`/images/programs/unit-escape/${feedback.type}.png`}
-                          className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-40"
+                          // 💡 핵심 수정: transform 클래스를 지우고, calc()를 사용해 중앙 좌표를 직접 계산합니다! (Framer 버그 차단)
+                          className="absolute pointer-events-none z-40"
                           style={{ 
-                            left: `${feedback.x}%`, top: `${feedback.y}%`,
-                            width: '40px', height: '40px'
+                            left: `calc(${feedback.x}% - 20px)`, 
+                            top: `calc(${feedback.y}% - 20px)`, 
+                            width: '40px', height: '40px' 
                           }}
                         />
                       )}
@@ -271,10 +294,12 @@ export default function StageOne({ onSuccess, notify }: any) {
                         <img 
                           key={'found-'+u.id}
                           src="/images/programs/unit-escape/true.png" 
-                          className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30 opacity-80"
+                          // 💡 여기도 완벽한 통일성을 위해 calc() 방식으로 변경했습니다.
+                          className="absolute pointer-events-none z-30 opacity-80"
                           style={{ 
-                            left: `${centerX}%`, top: `${centerY}%`,
-                            width: '40px', height: '40px'
+                            left: `calc(${centerX}% - 20px)`, 
+                            top: `calc(${centerY}% - 20px)`, 
+                            width: '40px', height: '40px' 
                           }}
                           alt="수집됨"
                         />
