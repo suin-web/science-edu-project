@@ -18,8 +18,8 @@ const geistMono = Geist_Mono({
 
 // 사이트 메타데이터 (SCIIT 이름으로 업데이트)
 export const metadata: Metadata = {
-  title: "SCIIT - 과학 실험 교육 플랫폼",
-  description: "과학 실험 교육의 새로운 표준, SCIIT",
+  title: "SCIIT - 과학 교육 플랫폼",
+  description: "과학 교육의 새로운 표준, SCIIT",
 };
 
 export default function RootLayout({
