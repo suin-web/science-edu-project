@@ -58,28 +58,34 @@ const SimulatorContent = ({ currentMineral, isSmashed, showMacro }: any) => {
             ))
           }
 
-          {/* [수정 완벽 정렬] 휘석(단사슬): 상하(Y축)로 띄워 겹치지 않게 박스 생성 */}
+          // MineralSimulator.tsx 파일 내 SimulatorContent 컴포넌트 내부
+
+          {/* 휘석(단사슬): [수정] 4개의 기둥 묶음이 한 축(Y)으로 지배적으로 갈라지며 '두 방향 쪼개짐' 시각화 강화 */}
           {currentMineral === 'pyroxene' && (
               <>
-                <AnimatedMacroShape basePos={new THREE.Vector3(0, 3, 0)} fractureVec={new THREE.Vector3(0, 8, 0)} args={[18, 6, 5]} color="#14b8a6" progressRef={progressRef} />
-                <AnimatedMacroShape basePos={new THREE.Vector3(0, -3, 0)} fractureVec={new THREE.Vector3(0, -8, 0)} args={[18, 6, 5]} color="#14b8a6" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, 3, 3)} fractureVec={new THREE.Vector3(0, 10, 1.5)} args={[30, 6, 6]} color="#14b8a6" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, 3, -3)} fractureVec={new THREE.Vector3(0, 10, -1.5)} args={[30, 6, 6]} color="#14b8a6" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, -3, 3)} fractureVec={new THREE.Vector3(0, -10, 1.5)} args={[30, 6, 6]} color="#14b8a6" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, -3, -3)} fractureVec={new THREE.Vector3(0, -10, -1.5)} args={[30, 6, 6]} color="#14b8a6" progressRef={progressRef} />
               </>
           )}
 
-          {/* [수정 완벽 정렬] 각섬석(복사슬): 휘석보다 두껍게, 상하로 분리 */}
+          {/* 각섬석(복사슬): [수정] */}
           {currentMineral === 'amphibole' && (
               <>
-                <AnimatedMacroShape basePos={new THREE.Vector3(0, 4, 0)} fractureVec={new THREE.Vector3(0, 8, 0)} args={[18, 8, 7]} color="#0d9488" progressRef={progressRef} />
-                <AnimatedMacroShape basePos={new THREE.Vector3(0, -4, 0)} fractureVec={new THREE.Vector3(0, -8, 0)} args={[18, 8, 7]} color="#0d9488" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, 4, 4)} fractureVec={new THREE.Vector3(0, 10, 1.5)} args={[30, 8, 8]} color="#0d9488" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, 4, -4)} fractureVec={new THREE.Vector3(0, 10, -1.5)} args={[30, 8, 8]} color="#0d9488" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, -4, 4)} fractureVec={new THREE.Vector3(0, -10, 1.5)} args={[30, 8, 8]} color="#0d9488" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, -4, -4)} fractureVec={new THREE.Vector3(0, -10, -1.5)} args={[30, 8, 8]} color="#0d9488" progressRef={progressRef} />
               </>
           )}
 
-          {/* [수정] 흑운모(판상): rotation 속성을 추가하여 육각형 구조와 평행하게 맞춤 */}
+          {/* 흑운모(판상): [수정 핵심!] 거시적 모형의 로컬 rotation 속성을 완전히 제거하여 전체 group rotation 내에서 사면체 덩어리와 일치하게 만듭니다. */}
           {currentMineral === 'biotite' && (
               <>
-                <AnimatedMacroShape basePos={new THREE.Vector3(0, 6.2, 0)} fractureVec={new THREE.Vector3(8, 0, 8)} args={[15, 6, 15]} rotation={[14.9, 0, 0]} color="#000000" progressRef={progressRef} />
-                <AnimatedMacroShape basePos={new THREE.Vector3(0, 0, 0)} fractureVec={new THREE.Vector3(0, 0, 0)} args={[15, 6, 15]} rotation={[14.9, 0, 0]} color="#000000" progressRef={progressRef} />
-                <AnimatedMacroShape basePos={new THREE.Vector3(0, -6.2, 0)} fractureVec={new THREE.Vector3(-8, 0, -8)} args={[15, 6, 15]} rotation={[14.9, 0, 0]} color="#000000" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, 6.2, 0)} fractureVec={new THREE.Vector3(15, 0, 0)} args={[19, 6, 20]} rotation={[14.9, 0, 0]} color="#000000" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, 0, 0)} fractureVec={new THREE.Vector3(0, 0, 0)} args={[19, 6, 20]} rotation={[14.9, 0, 0]} color="#000000" progressRef={progressRef} />
+                <AnimatedMacroShape basePos={new THREE.Vector3(0, -6.2, 0)} fractureVec={new THREE.Vector3(-15, 0, 0)} args={[19, 6, 20]} rotation={[14.9, 0, 0]} color="#000000" progressRef={progressRef} />
               </>
           )}
         </group>

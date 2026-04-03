@@ -83,7 +83,7 @@ export default function SilicateMain() {
               규산염 광물 관찰하기
             </h1>
             <p className="text-lg font-bold text-slate-600 opacity-90">
-              규산염 사면체의 결합 형태에 따른 광물의 구조와 성질을 관찰해보세요.
+              규산염(SiO<sub>4</sub>) 사면체의 결합 형태에 따른 광물의 구조와 성질을 관찰해보세요.
             </p>
           </div>
           
@@ -150,7 +150,7 @@ export default function SilicateMain() {
             <div className="flex-1">
               <h2 className="mb-5">
                 <span className="block text-xl font-bold text-blue-200 mb-2 opacity-90">
-                  규산염 사면체의 {currentStep?.label} 형태,
+                  규산염(SiO<sub>4</sub>) 사면체의 {currentStep?.label} 형태,
                 </span>
                 <span className="block text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-300">
                   {currentStep?.sub}
