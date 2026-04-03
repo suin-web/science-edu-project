@@ -483,7 +483,7 @@ const ElectricalMain = () => {
                             hoveredMaterial === 'semiconductor-n' ? 'n형 반도체 (전자 많음)' : 
                             hoveredMaterial === 'semiconductor-p' ? (
                                 isEnergyOn 
-                                    ? 'p형 반도체 (빛을 받아 전자 생성 중)' 
+                                    ? 'p형 반도체 (빛 에너지를 받아 자유 전자가 방출되는 중)' 
                                     : 'p형 반도체 (전자 적음)'
                             ) : 
                             '반도체'}
@@ -515,7 +515,7 @@ const ElectricalMain = () => {
                     </div>
                     
                     {electrons.map((e: any) => (
-                        <div key={e.id} className={`absolute w-5 h-5 rounded-full transition-all duration-300 ${e.color} shadow-sm border border-white/20`}
+                        <div key={e.id} className={`absolute w-2 h-2 rounded-full transition-all duration-300 ${e.color} shadow-sm border border-white/20`}
                         style={{ left: `${e.x}%`, top: `${e.y}%`, transform: 'translate(-50%, -50%)' }} />
                     ))}
                     
@@ -535,7 +535,7 @@ const ElectricalMain = () => {
                      <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div> <span>원자핵</span>
                    </div>
                    <div className="flex items-center gap-1 border-l border-slate-700 pl-3">
-                     <div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div> <span>전자</span>
+                     <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div> <span>전자</span>
                    </div>
                    {isEnergyOn && (
                       <div className="flex items-center gap-1 border-l border-slate-700 pl-3">
