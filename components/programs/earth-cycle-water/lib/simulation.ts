@@ -181,7 +181,8 @@ export function updateParticle(
       if (p.x < shoreX && dynamicWindX < 0) {
         const mountainFactor = 1.0 - (p.x / shoreX); localPrecipRate += mountainFactor * 0.02 * simSpeed; 
       }
-      const cloudBase = zones.hydro.y - (controls.humid / 100) * zones.atmo.h * 0.7;
+      let cloudBase = zones.hydro.y - (controls.humid / 100) * zones.atmo.h * 0.7;
+      cloudBase = Math.max(cloudBase, cloudCeiling + 5);
 
       if (p.y < cloudBase && Math.random() < localPrecipRate) {
         p.state = isIce ? STATE.ICE : STATE.LIQUID;

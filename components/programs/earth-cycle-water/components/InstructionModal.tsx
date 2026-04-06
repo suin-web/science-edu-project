@@ -78,7 +78,7 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
                       </li>
                       <li className="flex gap-2">
                         <span className="text-blue-400 font-bold w-5">☁</span>
-                        <span><b>습도:</b> 대기가 품을 수 있는 수증기량을 조절하여 강수 확률을 높입니다.</span>
+                        <span><b>습도:</b> 상대 습도로, 대기의 수증기 포화 상태를 조절하여 강수 확률을 높입니다.</span>
                       </li>
                       <li className="flex gap-2">
                         <span className="text-emerald-500 font-bold w-5">🌲</span>
@@ -98,7 +98,7 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
                     <ul className="space-y-3 text-sm">
                       <li className="flex gap-2">
                         <span className="text-blue-500 font-bold shrink-0"></span>
-                        <span><b>미션 선택:</b> 우측 패널 상단의 버튼을 눌러 다양한 기후 시나리오를 해결해 보세요.</span>
+                        <span><b>미션 선택:</b> 우측 패널 중간 학습 기록 칸의 '미션 선택하기' 버튼을 눌러 다양한 기후 시나리오를 해결해 보세요.</span>
                       </li>
                       <li className="flex gap-2">
                         <span className="text-blue-500 font-bold shrink-0"></span>
@@ -116,10 +116,10 @@ const InstructionModal = ({ isOpen, onClose }: ModalProps) => {
                 {/* 3. 팁 (가로 전체) */}
                 <section className="bg-blue-50 p-5 rounded-2xl border border-blue-100">
                   <h3 className="text-lg font-bold text-blue-800 flex items-center gap-2 mb-2">
-                    <span className="text-yellow-500 text-xl">💡</span> 탐구 팁 : 도시 홍수 만들기
-                  </h3>
+                    <span className="text-yellow-500 text-xl">💡</span> 탐구 팁 : 하단 조작 수행 후 미션 해결
+                  </h3>하단 슬라이더 조작을 우선적으로 수행하여 환경 변화에 따라 물 입자의 상태가 어떻게 변화하는지 충분히 관찰한 뒤, 초기화 버튼으로 상태를 기본으로 돌리고 미션을 해결하는 것을 권장합니다.
                   <p className="leading-relaxed text-sm text-blue-900/80">
-                    식물(🌲)과 인간 활동(🏭)을 동시에 끝까지 올려보세요. 산에는 자연이 버티고 있지만 해안가 평지는 공장지대로 변하며, 비가 올 때마다 빗물이 땅에 스며들지 못하고 바다로 폭포수처럼 쏟아지는 극단적인 현상을 관찰할 수 있습니다.
+                    
                   </p>
                 </section>
 
