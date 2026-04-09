@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 
-import { RotateCcw, Search, Check, QrCode, X } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
+import { RotateCcw, Search, Check, QrCode, X, Download } from 'lucide-react';
+import { QRCodeCanvas } from 'qrcode.react';
 
 import { getPrograms, getUnitHierarchy } from '@/lib/api';
 
@@ -43,6 +43,25 @@ export default function StudentProgramSearchPage() {
 
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [qrProgram, setQrProgram] = useState<Program | null>(null);
+
+  const qrRef = useRef<HTMLCanvasElement>(null);
+
+  const handleDownloadQR = () => {
+    if (!qrRef.current || !qrProgram) return;
+
+    // 1. 도화지(Canvas)에 그려진 QR을 PNG 사진 데이터로 변환
+    const canvas = qrRef.current;
+    const pngUrl = canvas.toDataURL("image/png");
+
+    // 2. 가상의 다운로드 버튼을 몰래 만들어서 클릭하게 만들기
+    const downloadLink = document.createElement("a");
+    downloadLink.href = pngUrl;
+    downloadLink.download = `${qrProgram.title}_QR코드.png`; // 다운받을 파일 이름!
+    
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+  };
 
   useEffect(() => {
 
@@ -466,7 +485,9 @@ const handleProgramClick = (pathUrl: string | null) => {
             
             {/* 라이브러리가 큐알을 자동으로 그려주는 공간 */}
             <div className="bg-white p-4 rounded-[30px] border-4 border-gray-50 shadow-sm mb-6">
-              <QRCodeSVG 
+              <QRCodeCanvas
+                ref={qrRef}
+
                 value={`https://sciit.vercel.app${qrProgram.path_url}`} 
                 size={300}
                 bgColor={"#ffffff"}
@@ -475,6 +496,12 @@ const handleProgramClick = (pathUrl: string | null) => {
                 includeMargin={false}
               />
             </div>
+            <button
+              onClick={handleDownloadQR}
+              className="flex items-center justify-center gap-2 w-full bg-[#111827] text-white py-4 rounded-[20px] font-black text-sm hover:bg-sci-blue transition-all active:scale-95 mb-6 shadow-xl"
+            >
+              <Download size={18} /> QR 코드 이미지 저장
+            </button>
             
             <p className="text-gray-400 text-sm font-bold text-center leading-relaxed">
               카메라로 스캔하면<br/>해당 프로그램으로 바로 이동합니다.
