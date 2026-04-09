@@ -202,7 +202,7 @@ const ElectricalMain = () => {
                   <div className="flex gap-4">
                     <div className="w-8 h-8 shrink-0 rounded-full bg-blue-100 text-blue-500 font-bold flex items-center justify-center text-lg mt-0.5">2</div>
                     <div>
-                      <h3 className="text-lg font-bold text-slate-800 mb-1">전자 현미경을 이용한 관찰</h3>
+                      <h3 className="text-lg font-bold text-slate-800 mb-1">전자 관찰</h3>
                       <p className="text-slate-600 text-s leading-relaxed">왼쪽 화면의 물체를 클릭하여 도체, 부도체, 반도체에서의 전자를 비교해보세요.</p>
                       <p className="text-slate-400 text-sm mt-1 font-medium">(물체 바로 아래의 버튼으로 에너지 유무에 따른 전자 모습도 비교해보세요.)</p>
                     </div>
@@ -213,7 +213,7 @@ const ElectricalMain = () => {
                     <div className="w-8 h-8 shrink-0 rounded-full bg-green-100 text-green-500 font-bold flex items-center justify-center text-lg mt-0.5">3</div>
                     <div>
                       <h3 className="text-lg font-bold text-slate-800 mb-1">물체 속 전자 이동 관찰</h3>
-                      <p className="text-slate-600 text-s leading-relaxed">전자 현미경 뷰 아래의 전체적인 전자 흐름 보기 버튼을 눌러 물체에서 전자가 이동하는<br/>모습을 관찰해보세요.</p>
+                      <p className="text-slate-600 text-s leading-relaxed">전자 뷰 아래의 전체적인 전자 흐름 보기 버튼을 눌러 물체에서 전자가 이동하는<br/>모습을 관찰해보세요.</p>
                       <p className="text-slate-400 text-sm mt-1 font-medium">(물체 바로 아래의 버튼으로 에너지 유무에 따른 전자 모습도 비교해보세요.)</p>
                     </div>
                   </div>
@@ -462,11 +462,11 @@ const ElectricalMain = () => {
           {/* === 오른쪽 패널 === */}
           <div className="w-1/2 bg-slate-800 rounded-3xl p-6 shadow-xl border-4 border-slate-700 flex flex-col items-center relative overflow-hidden h-full">
             
-            {/* 상단 텍스트 및 현미경을 감싸는 컨테이너 (중앙 정렬용) */}
+            {/* 상단 텍스트 감싸는 컨테이너 (중앙 정렬용) */}
             <div className="w-full flex flex-col items-center justify-start pt-8 flex-1">
                 
                 <div className="w-full text-center z-20 pointer-events-none">
-                    <h3 className="text-2xl font-bold text-white mb-2 flex items-center justify-center gap-2 mt-5">전자 현미경 뷰</h3>
+                    <h3 className="text-2xl font-bold text-white mb-2 flex items-center justify-center gap-2 mt-5">전자 뷰</h3>
                     
                     <div className={`inline-flex items-center mt-5 gap-2 px-5 py-3 rounded-full text-lg font-bold shadow-lg transition-all
                         ${hoveredMaterial === 'conductor' ? 'bg-blue-100 text-blue-800' : 
@@ -498,7 +498,7 @@ const ElectricalMain = () => {
                     </div>
                 </div>
 
-                {/* 전자 현미경 원형 뷰 */}
+                {/* 전자 원형 뷰 */}
                 <div className={`relative w-full max-w-[350px] aspect-square rounded-full border-[10px] overflow-hidden shadow-2xl mt-10 mb-10 transition-all duration-500 bg-slate-900/80
                     ${hoveredMaterial?.includes('semiconductor') && isEnergyOn ? 'border-yellow-400 shadow-[0_0_40px_#fbbf24]' : 
                     hoveredMaterial === 'conductor' ? 'border-blue-400' : 
@@ -529,7 +529,7 @@ const ElectricalMain = () => {
             {/* 하단 버튼 영역 */}
             <div className="w-full mt-auto z-20 relative">
                 
-                {/* ▼▼▼ 현미경 뷰 범례 ▼▼▼ */}
+                {/* ▼▼▼ 전자 뷰 범례 ▼▼▼ */}
                 <div className="absolute -top-14 left-1/2 -translate-x-1/2 flex items-center text-sm font-bold text-slate-300 bg-slate-900/80 gap-3 px-4 py-1.5 rounded-full border border-slate-700 backdrop-blur-sm whitespace-nowrap shadow-md">
                    <div className="flex items-center gap-1">
                      <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div> <span>원자핵</span>
