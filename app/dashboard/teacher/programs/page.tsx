@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
-import { RotateCcw, Search, Check, Users, BookOpen, X } from 'lucide-react';
+import { RotateCcw, Search, Check, Users, BookOpen, X, QrCode } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { getPrograms, getUnitHierarchy, getMyClassrooms } from '@/lib/api'; 
 import { supabase } from '@/lib/supabaseClient';
 import { Database } from '@/types/database.types';
@@ -20,6 +21,8 @@ export default function TeacherProgramSearchPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [qrProgram, setQrProgram] = useState<Program | null>(null);
 
   const [searchKeyword, setSearchKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
@@ -292,12 +295,13 @@ const filteredPrograms = useMemo(() => {
                     </button>
                     <button 
                       onClick={(e) => {
-                        e.stopPropagation(); // 기존처럼 카드가 같이 눌리는 현상 방지!
-                        router.push('/dashboard/not-yet'); // 💡 [추가] 준비 중 페이지로 이동!
+                        e.stopPropagation(); 
+                        setQrProgram(item); // 어떤 프로그램의 QR인지 저장
+                        setIsQrModalOpen(true); // QR 팝업 열기
                       }}
                       className="flex items-center gap-2 border-2 border-gray-100 text-gray-400 px-8 py-4 rounded-[20px] font-black text-xs hover:bg-gray-50 hover:text-black hover:border-black transition-all active:scale-95 tracking-widest"
                     >
-                      <BookOpen size={16} /> 가이드 보기
+                      <QrCode size={16} /> QR 보기
                     </button>
                   </div>
                 </div>
@@ -334,6 +338,43 @@ const filteredPrograms = useMemo(() => {
           </div>
         </div>
       )}
+      {/* --- 기존 학급 배정 모달 끝 --- */}
+
+      {/* 💡 [추가] QR 코드 보기 모달 */}
+      {isQrModalOpen && qrProgram && (
+              <div 
+                className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-6 font-sans text-black"
+                onClick={() => setIsQrModalOpen(false)} // 배경 누르면 닫히게
+              >
+                <div 
+                  className="bg-white w-full max-w-md rounded-[45px] p-10 shadow-2xl relative flex flex-col items-center"
+                  onClick={(e) => e.stopPropagation()} // 모달 안쪽 누를 땐 안 닫히게
+                >
+                  <button onClick={() => setIsQrModalOpen(false)} className="absolute right-8 top-8 text-gray-400 hover:text-black transition-colors">
+                    <X size={24} />
+                  </button>
+                  
+                  <h3 className="text-2xl font-black mb-2 tracking-tighter uppercase text-center">QR 코드</h3>
+                  <p className="text-gray-500 font-bold text-s mb-8 text-center">{qrProgram.title}</p>
+                  
+                  {/* 라이브러리가 큐알을 자동으로 그려주는 공간 */}
+                  <div className="bg-white p-4 rounded-[30px] border-4 border-gray-50 shadow-sm mb-6">
+                    <QRCodeSVG 
+                      value={`https://sciit.vercel.app${qrProgram.path_url}`} 
+                      size={300}
+                      bgColor={"#ffffff"}
+                      fgColor={"#111827"} // SCIIT 테마 다크 네이비
+                      level={"H"}
+                      includeMargin={false}
+                    />
+                  </div>
+                  
+                  <p className="text-gray-400 text-sm font-bold text-center leading-relaxed">
+                    카메라로 스캔하면<br/>해당 프로그램으로 바로 이동합니다.
+                  </p>
+                </div>
+              </div>
+            )}
     </div>
   );
 }
