@@ -6,7 +6,7 @@ interface GameConclusionProps {
 }
 
 // 드래그 가능한 단어 타입
-type DragWord = '핵' | 'DNA' | 'RNA' | '전사' | '단백질' | '번역' | '리보솜' | '아미노산' | '코돈' | '3염기조합' | 'A' | 'U' | 'T' | 'G' | 'C';
+type DragWord = '핵' | 'DNA' | 'RNA' | '전사' | '단백질' | '번역' | '라이보솜' | '아미노산' | '코돈' | '3염기조합' | 'A' | 'U' | 'T' | 'G' | 'C';
 
 export default function GameConclusion({ onRestart }: GameConclusionProps) {
   // 1~20 단계 관리
@@ -39,7 +39,7 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
   // [추가 포인트 2] 단계별 단어 목록을 랜덤으로 섞어 고정 (단계가 바뀔 때만 재계산)
   const step5Words = React.useMemo(() => shuffleArray(['핵', 'DNA', 'RNA', '전사']), [step]);
   const step6Words = React.useMemo(() => shuffleArray(['U', 'A', 'T', 'G', 'C']), [step]);
-  const step13Words = React.useMemo(() => shuffleArray(['단백질', '번역', '리보솜', '아미노산']), [step]);
+  const step13Words = React.useMemo(() => shuffleArray(['단백질', '번역', '라이보솜', '아미노산']), [step]);
   const step18Words = React.useMemo(() => shuffleArray(['코돈', '3염기조합']), [step]);
   // =========================================================================
 
@@ -212,11 +212,11 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
                 </div>
             )}
 
-            {/* 10단계: 리보솜 (구 11단계) */}
+            {/* 10단계: 라이보솜 (구 11단계) */}
             {step === 10 && (
                 <div className="space-y-4 text-center">
                     <p className="leading-relaxed text-lg text-amber-950">또한 도둑이 창고 밖으로 쪽지를 들고 나가서<br/>쿠키 기계를 이용하여 쿠키를 만든 것처럼,</p>
-                    <p className="leading-relaxed text-lg font-bold text-amber-950">세포에서도 RNA가 핵 밖으로 나가서<br/><strong>세포질</strong>에 있는 쿠키 기계, <span className="text-green-600 font-black text-xl">리보솜</span>에서 단백질 합성이 일어나요.</p>
+                    <p className="leading-relaxed text-lg font-bold text-amber-950">세포에서도 RNA가 핵 밖으로 나가서<br/><strong>세포질</strong>에 있는 쿠키 기계, <span className="text-green-600 font-black text-xl">라이보솜</span>에서 단백질 합성이 일어나요.</p>
                 </div>
             )}
 
@@ -363,7 +363,7 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
                 <ArrowRight className="text-amber-600 w-6 h-6" />
             </div>
 
-            {/* 3. 세포질 & 리보솜 - 오른쪽 */}
+            {/* 3. 세포질 & 라이보솜 - 오른쪽 */}
 
 
             <div className="absolute top-[100px] left-[357px] w-[280px] h-[250px] z-10 bg-amber-50/20 rounded-2xl border-2 border-dashed border-amber-500">
@@ -371,7 +371,7 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
 
             <div className="absolute top-[60px] left-[500px] w-[170px] -translate-x-1/2 z-20 bg-blue-50 p-3 rounded-2xl shadow-md border border-blue flex items-center gap-2 w-[85%]">
                 <img src="/images/programs/gene-flow-rpg/oven.png" className="w-[160px] h-12 object-contain drop-shadow-md" />
-                <div className="text-xs font-black text-amber-950 text-center">쿠키 기계( {checkSlot('ribosome', '리보솜', 13)} )</div>
+                <div className="text-xs font-black text-amber-950 text-center">쿠키 기계( {checkSlot('ribosome', '라이보솜', 13)} )</div>
             </div>
 
             <div className="absolute top-[155px] left-[500px] -translate-x-1/2 z-20 w-[185px] bg-white/95 px-4 py-2 rounded-xl shadow-md border border-amber-100 text-center">
@@ -639,7 +639,7 @@ export default function GameConclusion({ onRestart }: GameConclusionProps) {
             번역
         </div>
         <div className="leading-relaxed break-keep text-left flex-1 py-1">
-            핵 밖의 <strong className="text-amber-700 underline decoration-4 underline-offset-4 mx-0.5">리보솜</strong>에서 <strong className="text-red-600 underline decoration-4 underline-offset-4 mx-0.5">RNA</strong>의 정보를 이용하여 <strong className="text-green-700 underline decoration-4 underline-offset-4 mx-0.5">단백질</strong>을 합성하는 과정
+            핵 밖의 <strong className="text-amber-700 underline decoration-4 underline-offset-4 mx-0.5">라이보솜</strong>에서 <strong className="text-red-600 underline decoration-4 underline-offset-4 mx-0.5">RNA</strong>의 정보를 이용하여 <strong className="text-green-700 underline decoration-4 underline-offset-4 mx-0.5">단백질</strong>을 합성하는 과정
         </div>
     </li>
 

@@ -33,7 +33,7 @@ export function Model({ onOrganelleClick, ...props }) {
         <mesh geometry={nodes.BezierCurve002_0.geometry} material={materials['Material.006']} position={[1.149, -2.199, -0.365]} rotation={[0, 0, 0.757]} scale={0.415} 
               onClick={(e) => handleClick(e, 'golgi')} />
 
-        {/* 리보솜 (작은 점들) */}
+        {/* 라이보솜 (작은 점들) */}
         <mesh geometry={nodes.Roundcube000_0.geometry} material={materials['Material.011']} position={[1.92, 0.201, -0.209]} rotation={[0.012, -0.039, 1.65]} scale={0.193} 
               onClick={(e) => handleClick(e, 'ribosome')} />
 
