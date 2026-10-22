@@ -1,0 +1,1055 @@
+---
+2026-04-09 | suin-web | 010394f | 큐알 다운로드 버튼 추가
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-09 | chaeyeong25 | c332be0 | 큐알 다운
+app/dashboard/student/programs/page.tsx
+app/dashboard/teacher/programs/page.tsx
+
+---
+2026-04-09 | suin-web | 0575515 | Merge branch 'main' of https://github.com/suin-web/science-edu-project
+---
+2026-04-09 | suin-web | c00024e | QR코드 접속 추가 버셀 업데이트
+package-lock.json
+package.json
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-09 | chaeyeong25 | 55b5ae2 | 프로그램별 큐알 생성
+app/dashboard/student/programs/page.tsx
+app/dashboard/teacher/programs/page.tsx
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+package-lock.json
+package.json
+
+---
+2026-04-09 | suin-web | cc73480 | 설문조사 창 버셀 업데이트
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-09 | chaeyeong25 | 9c8e2ef | 맨 처음 안내 수정
+app/page.tsx
+components/programs/cell-explorer/Animalcell.jsx
+components/programs/gene-flow-rpg/GameConclusion.tsx
+public/data/programs/cell-explorer/info.json
+
+---
+2026-04-06 | suin-web | e1e0ef9 | 지구 순환 설명창 수정 및 습도 버그 해결
+components/programs/earth-cycle-water/components/InstructionModal.tsx
+components/programs/earth-cycle-water/lib/simulation.ts
+
+---
+2026-04-03 | suin-web | da2e773 | 과학 교육 플랫폼 수정
+app/layout.tsx
+
+---
+2026-04-03 | suin-web | 86bb677 | 전자 크기 조정 서버 업데이트
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-03 | chaeyeong25 | 722429d | 사면체
+components/programs/silicate-simul/MineralData.ts
+components/programs/silicate-simul/MineralSimulator.tsx
+components/programs/silicate-simul/SilicateMain.tsx
+
+---
+2026-04-03 | chaeyeong25 | 2e23f2d | 전자 크기 수정
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+
+---
+2026-04-02 | suin-web | a035a2c | 효소 없이 반응 가능
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-04-02 | suin-web | 4d4776f | 수정5
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-02 | chaeyeong25 | d16244a | 방
+components/programs/unit-escape/StageOne.tsx
+components/programs/unit-escape/StageThree.tsx
+components/programs/unit-escape/main
+components/programs/unit-escape/one
+
+---
+2026-04-02 | suin-web | ee76cc7 | 수정4
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-02 | chaeyeong25 | c641f8f | 방
+components/programs/unit-escape/StageOne.tsx
+
+---
+2026-04-02 | suin-web | b5c98ae | 수정3
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-02 | chaeyeong25 | 63fa68f | Merge branch 'main' of https://github.com/suin-web/science-edu-project
+---
+2026-04-02 | chaeyeong25 | 1d56943 | 방탈출
+components/programs/gene-flow-rpg/GameConclusion.tsx
+components/programs/unit-escape/StageOne.tsx
+
+---
+2026-04-02 | suin-web | c416062 | 기본 단위 방탈출 싱크 수정2
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-02 | chaeyeong25 | e8e1281 | 되돌리기
+app/programs/unit-escape/page.tsx
+
+---
+2026-04-02 | chaeyeong25 | c3f47ca | 앱 프로그램
+app/programs/unit-escape/page.tsx
+
+---
+2026-04-02 | chaeyeong25 | b2d4d81 | 방
+components/programs/unit-escape/StageOne.tsx
+
+---
+2026-04-02 | suin-web | 1875c0a | 기본 방탈출 모바일 버전 업데이트
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-02 | chaeyeong25 | fc530f5 | 방탈출
+components/programs/unit-escape/StageOne.tsx
+components/programs/unit-escape/StageTwo.tsx
+components/programs/unit-escape/UnitEscapeMain.tsx
+components/programs/unit-escape/main
+components/programs/unit-escape/one
+
+---
+2026-04-02 | chaeyeong25 | b834838 | 방탈출
+components/programs/unit-escape/StageOne.tsx
+components/programs/unit-escape/t
+
+---
+2026-04-02 | suin-web | 80d67ce | 효소 설명창 수정
+components/programs/enzyme-simulation/InstructionModal.tsx
+
+---
+2026-04-02 | suin-web | de1a24a | 방탈출 2단계 임시 스크롤 설정
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/unit-escape/StageTwo.tsx
+
+---
+2026-04-02 | suin-web | beb2c0b | 단위 방탈출 수정
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-02 | chaeyeong25 | b21d1fc | 단위방탈출..
+components/programs/unit-escape/StageOne.tsx
+components/programs/unit-escape/UnitEscapeMain.tsx
+
+---
+2026-04-02 | chaeyeong25 | a3fc335 | 단위 방탈출
+components/programs/unit-escape/UnitEscapeMain.tsx
+components/programs/unit-escape/t
+
+---
+2026-04-02 | suin-web | a0be056 | 베르셀 업데이트
+public/data/programs/element-battle/elements.json
+
+---
+2026-04-02 | chaeyeong25 | d8762af | Merge branch 'main' of https://github.com/suin-web/science-edu-project
+---
+2026-04-02 | chaeyeong25 | 70e42ed | 사전배포 팝업창
+app/paaaaaaaaaaaaaage
+app/page.tsx
+app/signup/t
+
+---
+2026-04-02 | suin-web | 842b829 | 수정
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+
+---
+2026-04-02 | chaeyeong25 | 0d0c4b8 | 로그인 수정
+app/dashboard/teacher/programs/page.tsx
+app/signup/page.tsx
+app/signup/t
+
+---
+2026-04-01 | suin-web | 6535f07 | 패드 결합 수정
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-04-01 | suin-web | 9caed7f | 효소 해상도 조정 및 구조 조정
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-04-01 | suin-web | 5665f89 | 효소, 반응물 크기 조정
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-04-01 | suin-web | 6d5b831 | 효소 모바일 화면 생성
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-04-01 | suin-web | 62764d0 | 효소 모바일 실험
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-04-01 | suin-web | 8ba6efe | vercel 상태 업데이트
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-04-01 | chaeyeong25 | e5ad619 | 화면 딜레이 오류 해결
+components/AuthObserver.tsx
+components/Header.tsx
+
+---
+2026-04-01 | suin-web | 7530f8a | 효소 결합 수정
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-04-01 | suin-web | 20e1de6 | 효소 화면 비율 해결
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+
+---
+2026-04-01 | suin-web | 89e36f9 | 지구 순환, 효소 수정
+app/api/physics-ai/route.ts
+components/programs/earth-cycle-water/EarthSystemSimulator.tsx
+components/programs/earth-cycle-water/components/InstructionModal.tsx
+components/programs/earth-cycle-water/lib/missions.ts
+components/programs/earth-cycle-water/lib/renderer.ts
+components/programs/earth-cycle-water/lib/simulation.ts
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/InstructionModal.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+components/programs/physics-simulation/PhysicsSimulator.tsx
+
+---
+2026-04-01 | chaeyeong25 | a54cf24 | 배포 전 개인 프로그램 수정, 프로그램 정렬 수정
+app/admin/programs/edit/[id]/page.tsx
+app/admin/programs/new/page.tsx
+app/admin/programs/page.tsx
+app/dashboard/student/programs/page.tsx
+app/dashboard/teacher/programs/page.tsx
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+components/programs/gene-flow-rpg/GameConclusion.tsx
+components/programs/plate-boundary-survival/PlateBoundaryMain.tsx
+components/programs/plate-boundary-survival/components/ActionPanel.tsx
+components/programs/plate-boundary-survival/components/BuildMenuModal.tsx
+components/programs/plate-boundary-survival/components/BuildingManageModal.tsx
+components/programs/plate-boundary-survival/components/CardModal.tsx
+components/programs/plate-boundary-survival/components/ChanceCardUseModal.tsx
+components/programs/plate-boundary-survival/components/GameBoard.tsx
+components/programs/plate-boundary-survival/components/GameOverModal.tsx
+components/programs/plate-boundary-survival/components/PlayerDashboard.tsx
+components/programs/plate-boundary-survival/components/SecretAlertModal.tsx
+components/programs/plate-boundary-survival/components/TechMenuModal.tsx
+components/programs/plate-boundary-survival/components/TradeMenuModal.tsx
+components/programs/plate-boundary-survival/utils/cardSystem.ts
+public/images/programs/plate-boundary-survival/map-bg2.png
+public/images/programs/plate-boundary-survival/map-bg3.png
+public/images/programs/plate-boundary-survival/map-bg4.png
+
+---
+2026-04-01 | suin-web | aec3c9f | 자구 순환 시스템 물 순환 최종
+components/programs/earth-cycle-water/EarthSystemSimulator.tsx
+components/programs/earth-cycle-water/components/InstructionModal.tsx
+components/programs/earth-cycle-water/lib/simulation.ts
+
+---
+2026-04-01 | suin-web | ce42f3e | 지구 시스템 물의 순환 로직 업데이트
+components/programs/earth-cycle-water/EarthSystemSimulator.tsx
+components/programs/earth-cycle-water/components/MissionOverlays.tsx
+components/programs/earth-cycle-water/components/RightPanel.tsx
+components/programs/earth-cycle-water/lib/missions.ts
+components/programs/earth-cycle-water/lib/renderer.ts
+components/programs/earth-cycle-water/lib/simulation.ts
+
+---
+2026-03-31 | chaeyeong25 | c949271 | 헤더 메뉴 수정,문의글 및 공지사항 페이지 수정 배포 전 서비스 준비중 페이지 연결
+app/admin/notices/edit/[id]/page.tsx
+app/admin/notices/page.tsx
+app/dashboard/not-yet/page.tsx
+app/dashboard/student/class-space/[id]/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/page.tsx
+app/dashboard/teacher/class-space/[id]/page.tsx
+app/dashboard/teacher/class-space/page.tsx
+app/notices/[id]/page.tsx
+app/notices/page.tsx
+app/profile/edit/page.tsx
+app/profile/page.tsx
+app/support/[id]/page.tsx
+app/support/page.tsx
+app/support/write/page.tsx
+components/Header.tsx
+lib/api.ts
+
+---
+2026-03-31 | suin-web | 39de68f | 효소 가이드 및 알림 문구 수정
+components/programs/enzyme-simulation/ActivationEnergyGraph.tsx
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/InstructionModal.tsx
+
+---
+2026-03-31 | suin-web | 6079dbc | 효소 비율 조정
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+
+---
+2026-03-31 | suin-web | df4201f | 지구 순환 simulation 코드 (state as ParticleState) 변환
+components/programs/earth-cycle-water/lib/simulation.ts
+
+---
+2026-03-31 | suin-web | f48fac6 | AI API 조정
+app/api/physics-ai/route.ts
+components/programs/earth-cycle-water/EarthSystemSimulator.tsx
+components/programs/earth-cycle-water/components/MissionOverlays.tsx
+components/programs/earth-cycle-water/lib/missions.ts
+components/programs/earth-cycle-water/lib/renderer.ts
+components/programs/earth-cycle-water/lib/simulation.ts
+components/programs/physics-simulation/PhysicsSimulator.tsx
+
+---
+2026-03-31 | chaeyeong25 | f578b13 | 창 크기 조절 관련 수정
+app/programs/plate-boundary-survival/page.tsx
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+components/programs/gene-flow-rpg/GeneFlowMain.tsx
+components/programs/plate-boundary-survival/PlateBoundaryMain.tsx
+components/programs/plate-boundary-survival/components/ActionPanel.tsx
+components/programs/plate-boundary-survival/components/BuildMenuModal.tsx
+components/programs/plate-boundary-survival/components/CardModal.tsx
+components/programs/plate-boundary-survival/components/GameBoard.tsx
+components/programs/plate-boundary-survival/components/PlayerDashboard.tsx
+components/programs/plate-boundary-survival/types.ts
+components/programs/plate-boundary-survival/utils/gameLogic.ts
+components/programs/silicate-simul/SilicateMain.tsx
+public/data/programs/plate-boundary-survival/eventDeck.json
+public/data/programs/plate-boundary-survival/gameConfig.json
+public/data/programs/plate-boundary-survival/mapPresets.json
+
+---
+2026-03-30 | chaeyeong25 | 59b465a | Merge branch 'main' of https://github.com/suin-web/science-edu-project
+---
+2026-03-30 | chaeyeong25 | 4c4ec98 | 화면 창 크기 조절에 따른 프로그램 창 변화 수정
+app/programs/motion-analyzer/page.tsx
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+components/programs/motion-analyzer/AnalysisChart.tsx
+components/programs/motion-analyzer/AnalysisForm.tsx
+components/programs/motion-analyzer/CanvasOverlay.tsx
+components/programs/motion-analyzer/ConsentForm.tsx
+components/programs/motion-analyzer/MotionMain.tsx
+components/programs/motion-analyzer/MotionTrackerMain.tsx
+components/programs/motion-analyzer/ResultFeedback.tsx
+components/programs/motion-analyzer/VideoAnalyzer.tsx
+components/programs/motion-analyzer/VideoUploader.tsx
+components/programs/silicate-simul/MineralSimulator.tsx
+components/programs/silicate-simul/SilicateMain.tsx
+package-lock.json
+
+---
+2026-03-30 | suin-web | 77a85ad | 지구 순환 시뮬레이션 파일 컴파일 에러 수정
+components/programs/earth-cycle-water/lib/simulation.ts
+
+---
+2026-03-30 | suin-web | 53ca955 | 지구 순환 시스템(물), AI 물리 시뮬 수정
+app/api/chat/route.ts
+app/api/physics-ai/route.ts
+app/programs/earth-cycle-water/page.tsx
+app/programs/earth-cycle/page.tsx
+app/programs/momentum/page.tsx
+components/programs/earth-cycle-water/EarthSystemSimulator.tsx
+components/programs/earth-cycle-water/components/MissionHUD.tsx
+components/programs/earth-cycle-water/components/MissionOverlays.tsx
+components/programs/earth-cycle-water/components/MissionSelect.tsx
+components/programs/earth-cycle-water/components/RightPanel.tsx
+components/programs/earth-cycle-water/lib/missions.ts
+components/programs/earth-cycle-water/lib/renderer.ts
+components/programs/earth-cycle-water/lib/simulation.ts
+components/programs/earth-cycle/MainGame.tsx
+components/programs/physics-simulation/PhysicsSimulator.tsx
+package-lock.json
+package.json
+public/images/programs/earth-cycle/background.png
+
+---
+2026-03-25 | chaeyeong25 | 47839bd | 유전정보흐름, 규산염광물, 전자, 단위방탈출 프로그램 창 조절에 따른 프로그램 화면 변화 개선
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+components/programs/electrical-properties-simul/ElectronAnimation.tsx
+components/programs/gene-------/BakingQuest.tsx
+components/programs/gene-------/FindThiefQuest.tsx
+components/programs/gene-------/GameConclusion.tsx
+components/programs/gene-------/GeneFlowMain.tsx
+components/programs/gene-------/RecipeQuest.tsx
+components/programs/gene-flow-rpg/GeneFlowMain.tsx
+components/programs/silicate-simul/SilicateMain.tsx
+components/programs/unit-escape/StageOne.tsx
+components/programs/unit-escape/UnitEscapeMain.tsx
+
+---
+2026-03-25 | chaeyeong25 | c6bb4fa | 세포 내 정보의 흐름 전체 수정
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+components/programs/gene-------/BakingQuest.tsx
+components/programs/gene-------/FindThiefQuest.tsx
+components/programs/gene-------/GameConclusion.tsx
+components/programs/gene-------/GeneFlowMain.tsx
+components/programs/gene-------/RecipeQuest.tsx
+components/programs/gene-flow-rpg/FindThiefQuest.tsx
+components/programs/gene-flow-rpg/GameConclusion.tsx
+components/programs/gene-flow-rpg/GeneFlowMain.tsx
+components/programs/gene-flow-rpg/RecipeQuest.tsx
+public/images/programs/gene-flow-rpg/bake.png
+public/images/programs/gene-flow-rpg/bakery.png
+public/images/programs/gene-flow-rpg/bg-bakery.png
+public/images/programs/gene-flow-rpg/bg-intro.png
+public/images/programs/gene-flow-rpg/bg-room.png
+public/images/programs/gene-flow-rpg/book.png
+public/images/programs/gene-flow-rpg/catched.png
+public/images/programs/gene-flow-rpg/chef-happy.png
+public/images/programs/gene-flow-rpg/chef-sad.png
+public/images/programs/gene-flow-rpg/chef.png
+public/images/programs/gene-flow-rpg/container.png
+public/images/programs/gene-flow-rpg/cookie.png
+public/images/programs/gene-flow-rpg/happy.png
+public/images/programs/gene-flow-rpg/icon-dna.png
+public/images/programs/gene-flow-rpg/icon-rna.png
+public/images/programs/gene-flow-rpg/oven.png
+public/images/programs/gene-flow-rpg/paper.png
+public/images/programs/gene-flow-rpg/police.png
+public/images/programs/gene-flow-rpg/sad.png
+public/images/programs/gene-flow-rpg/thief.png
+public/images/programs/gene-flow-rpg/thinking.png
+
+---
+2026-03-25 | suin-web | a69012c | AI 충격량 실험 AI 2단계 구현
+app/api/chat/route.ts
+components/programs/physics-simulation/PhysicsSimulator.tsx
+lib/supabase/cache.ts
+package-lock.json
+package.json
+
+---
+2026-03-24 | suin-web | 9089fbd | AI 물리 시뮬레이션 UI update 및 프롬프트 수정
+app/api/chat/route.ts
+app/programs/momentum/page.tsx
+components/programs/physics-simulation/PhysicsSimulator.tsx
+
+---
+2026-03-23 | suin-web | e756f43 | vercel update
+components/programs/enzyme-simulation/ActivationEnergyGraph.tsx
+components/programs/physics-simulation/PhysicsSimulator.tsx
+
+---
+2026-03-23 | chaeyeong25 | 8cf6f5b | text[] 관련 코드 수정
+app/admin/programs/page.tsx
+app/admin/programs/t
+
+---
+2026-03-14 | chaeyeong25 | 113b339 | Merge branch 'main' of https://github.com/suin-web/science-edu-project
+---
+2026-03-23 | suin-web | 2bec11f | 효소 개수 제한 추가
+components/programs/enzyme-simulation/ActivationEnergyGraph.tsx
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+
+---
+2026-03-23 | suin-web | 6a602ea | 효소: 그래프 문제 해결 X
+components/programs/enzyme-simulation/ActivationEnergyGraph.tsx
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/InstructionModal.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+public/data/programs/enzyme-simulation/enzymes.json
+public/data/programs/enzyme-simulation/substrates.json
+
+---
+2026-03-23 | suin-web | f210b9d | enzyme, AI 수정
+app/api/chat/route.ts
+app/programs/enzyme/page.tsx
+app/programs/momentum/page.tsx
+components/programs/enzyme-simulation/ActivationEnergyGraph.tsx
+components/programs/enzyme-simulation/EnergyClicker.tsx
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/InstructionModal.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+components/programs/enzyme-simulation/types.ts
+components/programs/physics-simulation/PhysicsSimulator.tsx
+package-lock.json
+package.json
+public/images/programs/enzyme-simulation/enzyme-square.png
+public/images/programs/enzyme-simulation/enzyme-star.png
+public/images/programs/enzyme-simulation/enzyme-triangle.png
+public/images/programs/enzyme-simulation/enzyme1.svg
+public/images/programs/enzyme-simulation/enzyme2.svg
+public/images/programs/enzyme-simulation/enzyme3.svg
+public/images/programs/enzyme-simulation/product-square-piece1.png
+public/images/programs/enzyme-simulation/product-square-piece2.png
+public/images/programs/enzyme-simulation/product-star-piece1.png
+public/images/programs/enzyme-simulation/product-star-piece2.png
+public/images/programs/enzyme-simulation/product-star-piece3.png
+public/images/programs/enzyme-simulation/product-triangle-piece1.png
+public/images/programs/enzyme-simulation/product-triangle-piece2.png
+public/images/programs/enzyme-simulation/product1_A.svg
+public/images/programs/enzyme-simulation/product1_B.svg
+public/images/programs/enzyme-simulation/product2_A.svg
+public/images/programs/enzyme-simulation/product2_B.svg
+public/images/programs/enzyme-simulation/product3_A.svg
+public/images/programs/enzyme-simulation/product3_B.svg
+public/images/programs/enzyme-simulation/substrate-square.png
+public/images/programs/enzyme-simulation/substrate-star.png
+public/images/programs/enzyme-simulation/substrate-triangle.png
+public/images/programs/enzyme-simulation/substrate1.svg
+public/images/programs/enzyme-simulation/substrate2.svg
+public/images/programs/enzyme-simulation/substrate3.svg
+
+---
+2026-03-14 | chaeyeong25 | 7619e7f | text[] 수정 관련 코드 오류 수정
+app/admin/programs/page.tsx
+app/admin/programs/t
+
+---
+2026-03-11 | chaeyeong25 | 94cac4c | DB 수정에 따른 프로그램 검색창 수정, 학급 공간 수정
+app/admin/programs/edit/[id]/page.tsx
+app/admin/programs/new/page.tsx
+app/dashboard/student/class-space/[id]/page.tsx
+app/dashboard/student/programs/page.tsx
+app/dashboard/teacher/class-space/[id]/notices/edit/[noticeId]/page.tsx
+app/dashboard/teacher/class-space/[id]/notices/write/page.tsx
+app/dashboard/teacher/class-space/[id]/page.tsx
+app/dashboard/teacher/programs/page.tsx
+components/programs/basic-experiment/ExperimentMain.tsx
+components/programs/basic-experiment/tools/volume/VolumetricFlask.tsx
+components/programs/silicate-simul/SilicateMain.tsx
+
+---
+2026-03-08 | suin-web | e2a5e3b | chore: update database types and set line endings
+app/programs/cell-explorer/page.tsx
+app/programs/earth-cycle/page.tsx
+components/programs/earth-cycle/MainGame.tsx
+components/programs/earth-cycle/StudentView.tsx
+components/programs/earth-cycle/TeacherView.tsx
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+types/database.types.ts
+
+---
+2026-03-04 | chaeyeong25 | 39cb35c | add guide, modify UI, add Onclick on program list
+app/dashboard/student/programs/page.tsx
+app/dashboard/teacher/programs/page.tsx
+app/programs/basic-experiment/page.tsx
+app/programs/unit-escape/page.tsx
+components/programs/basic-experiment/ExperimentMain.tsx
+components/programs/basic-experiment/t
+components/programs/basic-experiment/tools/MassTool.tsx
+components/programs/basic-experiment/tools/TempTool.tsx
+components/programs/basic-experiment/tools/TransferTool.tsx
+components/programs/basic-experiment/tools/VolumeTool.tsx
+components/programs/basic-experiment/tools/length/Caliper.tsx
+components/programs/basic-experiment/tools/length/Ruler.tsx
+components/programs/basic-experiment/tools/mass/ElectronicScale.tsx
+components/programs/basic-experiment/tools/mass/SpringScale.tsx
+components/programs/basic-experiment/tools/temperature/DigitalThermometer.tsx
+components/programs/basic-experiment/tools/temperature/GlassThermometer.tsx
+components/programs/basic-experiment/tools/volume/Dropper.tsx
+components/programs/basic-experiment/tools/volume/Pipette.tsx
+components/programs/basic-experiment/tools/volume/VolumetricFlask.tsx
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+components/programs/silicate-simul/MineralSimulator.tsx
+components/programs/silicate-simul/SilicateMain.tsx
+components/programs/unit-escape/OutroScreen.tsx
+components/programs/unit-escape/StageFour.tsx
+components/programs/unit-escape/StageOne.tsx
+components/programs/unit-escape/StageThree.tsx
+
+---
+2026-03-04 | suin-web | 5032824 | 프로그램 5 수정
+app/api/chat/route.ts
+app/programs/cell-explorer/page.tsx
+app/programs/earth-cycle/page.tsx
+app/programs/electrical-properties-simul/page.tsx
+app/programs/element-battle/page.tsx
+app/programs/enzyme/page.tsx
+app/programs/gene-flow-rpg/page.tsx
+app/programs/momentum/page.tsx
+app/programs/motion-analyzer/page.tsx
+app/programs/silicate-simul/page.tsx
+app/test-game/cell-explorer/page.tsx
+app/test-game/element-battle/page.tsx
+app/test-game/enzyme/page.tsx
+components/programs/earth-cycle/StudentView.tsx
+components/programs/earth-cycle/TeacherView.tsx
+components/programs/element-battle/AtomTile.tsx
+components/programs/element-battle/BondOverlay.tsx
+components/programs/element-battle/CompoundStorage.tsx
+components/programs/element-battle/ElementCard.tsx
+components/programs/element-battle/GameBoard.tsx
+components/programs/element-battle/GameBoardComponents.tsx
+components/programs/element-battle/Leaderboard.tsx
+components/programs/element-battle/types.ts
+components/programs/element-battle/useGameLogic.ts
+components/programs/element-battle/utils.ts
+components/programs/enzyme-simulation/ActivationEnergyGraph.tsx
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/InstructionModal.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+components/programs/enzyme-simulation/types.ts
+components/programs/physics-simulation/PhysicsSimulator.tsx
+public/data/programs/element-battle/comboRules.json
+public/data/programs/element-battle/elements.json
+public/data/programs/enzyme-simulation/enzymes.json
+public/data/programs/enzyme-simulation/substrates.json
+public/images/programs/cell-explorer/animal_membrane.png
+public/images/programs/cell-explorer/one.png
+public/images/programs/earth-cycle/background.png
+public/images/programs/enzyme-simulation/enzyme-square.png
+public/images/programs/enzyme-simulation/enzyme-star.png
+public/images/programs/enzyme-simulation/enzyme-triangle.png
+public/images/programs/enzyme-simulation/product-square-piece1.png
+public/images/programs/enzyme-simulation/product-square-piece2.png
+public/images/programs/enzyme-simulation/product-star-piece1.png
+public/images/programs/enzyme-simulation/product-star-piece2.png
+public/images/programs/enzyme-simulation/product-star-piece3.png
+public/images/programs/enzyme-simulation/product-triangle-piece1.png
+public/images/programs/enzyme-simulation/product-triangle-piece2.png
+public/images/programs/enzyme-simulation/substrate-square.png
+public/images/programs/enzyme-simulation/substrate-star.png
+public/images/programs/enzyme-simulation/substrate-triangle.png
+
+---
+2026-03-04 | suin-web | afd17f1 | Merge branch 'main' 및 패키지 충돌 해결
+---
+2026-03-04 | suin-web | e3213b6 | 의존성 패키지 업데이트
+package-lock.json
+package.json
+
+---
+2026-03-03 | chaeyeong25 | 0ce29c0 | unit-escape
+app/test-game/basic-experiment/page.tsx
+app/test-game/unit-escape/page.tsx
+components/programs/basic-experiment/ExperimentMain.tsx
+components/programs/basic-experiment/tools/MassTool.tsx
+components/programs/basic-experiment/tools/TempTool.tsx
+components/programs/basic-experiment/tools/TransferTool.tsx
+components/programs/basic-experiment/tools/VolumeTool.tsx
+components/programs/gene-flow-rpg/BakingQuest.tsx
+components/programs/gene-flow-rpg/FindThiefQuest.tsx
+components/programs/gene-flow-rpg/GameConclusion.tsx
+components/programs/gene-flow-rpg/GeneFlowMain.tsx
+components/programs/gene-flow-rpg/RecipeQuest.tsx
+components/programs/unit-escape/IntroScreen.tsx
+components/programs/unit-escape/OutroScreen.tsx
+components/programs/unit-escape/StageFour.tsx
+components/programs/unit-escape/StageOne.tsx
+components/programs/unit-escape/StageThree.tsx
+components/programs/unit-escape/StageTwo.tsx
+components/programs/unit-escape/UnitEscapeMain.tsx
+package-lock.json
+package.json
+public/data/programs/basic-experiment/data.json
+public/data/programs/unit-escape/data.json
+public/images/programs/unit-escape/HCl.png
+public/images/programs/unit-escape/bg_lab_zone.png
+public/images/programs/unit-escape/bg_office_zone.png
+public/images/programs/unit-escape/false.png
+public/images/programs/unit-escape/icon.png
+public/images/programs/unit-escape/true.png
+public/images/programs/unit-escape/zoom_fridge.png
+public/images/programs/unit-escape/zoom_lantern.png
+public/images/programs/unit-escape/zoom_manual.png
+public/images/programs/unit-escape/zoom_monitor.png
+public/images/programs/unit-escape/zoom_reagent.png
+public/images/programs/unit-escape/zoom_snack.png
+public/images/programs/unit-escape/zoom_stopwatch.png
+
+---
+2026-02-16 | chaeyeong25 | 8b91fad | modify model view
+components/programs/silicate-simul/MineralData.ts
+components/programs/silicate-simul/MineralSimulator.tsx
+components/programs/silicate-simul/SilicateMain.tsx
+components/programs/silicate-simul/TetrahedronUnit.tsx
+
+---
+2026-02-16 | chaeyeong25 | 2810a34 | modified everthing in silicate-simul
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+components/programs/electrical-properties-simul/ElectronAnimation.tsx
+components/programs/silicate-simul/AssemblyLogic.ts
+components/programs/silicate-simul/Encyclopedia.tsx
+components/programs/silicate-simul/MineralCard.tsx
+components/programs/silicate-simul/MineralData.ts
+components/programs/silicate-simul/MineralSimulator.tsx
+components/programs/silicate-simul/Scene3D.tsx
+components/programs/silicate-simul/SilicateMain.tsx
+components/programs/silicate-simul/TetrahedronUnit.tsx
+public/data/programs/silicate-simul/minerals.json
+
+---
+2026-02-10 | chaeyeong25 | d763205 | 유전 안쓰는 파일 삭제
+public/data/programs/gene-flow-rpg/game-data.json
+
+---
+2026-02-10 | chaeyeong25 | 61f37d8 | Resolve merge conflict in package-lock.json
+---
+2026-02-10 | chaeyeong25 | 3317c2a | add programs(electrical-properties-simul, gene-flow-rpg, motion-analyzer, silicate-simul)
+app/test-game/electrical-properties-simul/page.tsx
+app/test-game/gene-flow-rpg/page.tsx
+app/test-game/motion-analyzer/page.tsx
+app/test-game/silicate-simul/page.tsx
+components/programs/electrical-properties-simul/ElectricalMain.tsx
+components/programs/electrical-properties-simul/ElectronAnimation.tsx
+components/programs/gene-flow-rpg/BakingQuest.tsx
+components/programs/gene-flow-rpg/FindThiefQuest.tsx
+components/programs/gene-flow-rpg/GameConclusion.tsx
+components/programs/gene-flow-rpg/GeneFlowMain.tsx
+components/programs/gene-flow-rpg/RecipeQuest.tsx
+components/programs/motion-analyzer/AnalysisChart.tsx
+components/programs/motion-analyzer/CanvasOverlay.tsx
+components/programs/motion-analyzer/MotionMain.tsx
+components/programs/motion-analyzer/VideoUploader.tsx
+components/programs/silicate-simul/AssemblyLogic.ts
+components/programs/silicate-simul/Encyclopedia.tsx
+components/programs/silicate-simul/MineralCard.tsx
+components/programs/silicate-simul/Scene3D.tsx
+components/programs/silicate-simul/SilicateMain.tsx
+components/programs/silicate-simul/TetrahedronUnit.tsx
+package-lock.json
+package.json
+public/data/programs/gene-flow-rpg/game-data.json
+public/data/programs/motion-analyzer/quiz.json
+public/data/programs/silicate-simul/minerals.json
+public/images/programs/gene-flow-rpg/DNA.png
+public/images/programs/gene-flow-rpg/RNA.png
+public/images/programs/gene-flow-rpg/bake.png
+public/images/programs/gene-flow-rpg/bakery.png
+public/images/programs/gene-flow-rpg/book.png
+public/images/programs/gene-flow-rpg/catched.png
+public/images/programs/gene-flow-rpg/chef.png
+public/images/programs/gene-flow-rpg/container.png
+public/images/programs/gene-flow-rpg/cookie.png
+public/images/programs/gene-flow-rpg/happy.png
+public/images/programs/gene-flow-rpg/paper.png
+public/images/programs/gene-flow-rpg/sad.png
+public/images/programs/gene-flow-rpg/thief.png
+public/images/programs/gene-flow-rpg/thinking.png
+public/models/silicate-simul/tetrahedron.glb
+
+---
+2026-02-10 | suin-web | f050d0e | 효소, 소기관, AI 프로그램 미완성 단계
+app/api/chat/route.ts
+app/test-game/cell-explorer/page.tsx
+app/test-game/enzyme/page.tsx
+app/test-game/momentum/page.tsx
+components/programs/cell-explorer/Animalcell.jsx
+components/programs/cell-explorer/Cellmembrane.jsx
+components/programs/cell-explorer/Plantcell.jsx
+components/programs/enzyme-simulation/ActivationEnergyGraph.tsx
+components/programs/enzyme-simulation/EnergyClicker.tsx
+components/programs/enzyme-simulation/EnzymeSimulation.tsx
+components/programs/enzyme-simulation/LabTable.tsx
+components/programs/physics-simulation/PhysicsSimulator.tsx
+package-lock.json
+package.json
+public/data/programs/cell-explorer/info.json
+public/data/programs/enzyme-simulation/enzymes.json
+public/data/programs/enzyme-simulation/substrates.json
+public/models/cell-explorer/animal/metallicRoughness_1.png
+public/models/cell-explorer/animal/metallicRoughness_10.png
+public/models/cell-explorer/animal/metallicRoughness_11.png
+public/models/cell-explorer/animal/metallicRoughness_2.png
+public/models/cell-explorer/animal/metallicRoughness_3.png
+public/models/cell-explorer/animal/metallicRoughness_4.png
+public/models/cell-explorer/animal/metallicRoughness_5.png
+public/models/cell-explorer/animal/metallicRoughness_6.png
+public/models/cell-explorer/animal/metallicRoughness_7.png
+public/models/cell-explorer/animal/metallicRoughness_8.png
+public/models/cell-explorer/animal/metallicRoughness_9.png
+public/models/cell-explorer/animal/scene.bin
+public/models/cell-explorer/animal/scene.gltf
+public/models/cell-explorer/animal/specular_1.png
+public/models/cell-explorer/animal/specular_10.png
+public/models/cell-explorer/animal/specular_11.png
+public/models/cell-explorer/animal/specular_2.png
+public/models/cell-explorer/animal/specular_3.png
+public/models/cell-explorer/animal/specular_4.png
+public/models/cell-explorer/animal/specular_5.png
+public/models/cell-explorer/animal/specular_6.png
+public/models/cell-explorer/animal/specular_7.png
+public/models/cell-explorer/animal/specular_8.png
+public/models/cell-explorer/animal/specular_9.png
+public/models/cell-explorer/animal/textures/Material.003_diffuse.png
+public/models/cell-explorer/animal/textures/Material.003_emissive.png
+public/models/cell-explorer/animal/textures/Material.004_diffuse.png
+public/models/cell-explorer/animal/textures/Material.004_emissive.png
+public/models/cell-explorer/animal/textures/Material.006_diffuse.png
+public/models/cell-explorer/animal/textures/Material.006_emissive.png
+public/models/cell-explorer/animal/textures/Material.007_diffuse.png
+public/models/cell-explorer/animal/textures/Material.007_emissive.png
+public/models/cell-explorer/animal/textures/Material.008_diffuse.png
+public/models/cell-explorer/animal/textures/Material.008_emissive.png
+public/models/cell-explorer/animal/textures/Material.009_emissive.png
+public/models/cell-explorer/animal/textures/Material.010_diffuse.png
+public/models/cell-explorer/animal/textures/Material.011_diffuse.png
+public/models/cell-explorer/animal/textures/Material.011_emissive.png
+public/models/cell-explorer/animal/textures/Material_diffuse.png
+public/models/cell-explorer/animal/textures/Material_emissive.png
+public/models/cell-explorer/membrane/license.txt
+public/models/cell-explorer/membrane/scene.bin
+public/models/cell-explorer/membrane/scene.gltf
+public/models/cell-explorer/plant/license.txt
+public/models/cell-explorer/plant/scene.bin
+public/models/cell-explorer/plant/scene.gltf
+public/models/cell-explorer/plant/textures/04_-_Default_baseColor.jpeg
+public/models/cell-explorer/plant/textures/15_-_Default_0_baseColor.jpeg
+public/models/cell-explorer/plant/textures/Material_2591_baseColor.jpeg
+public/models/cell-explorer/plant/textures/Material_2592_baseColor.jpeg
+public/models/cell-explorer/plant/textures/Material_2597_baseColor.jpeg
+public/models/cell-explorer/plant/textures/Material_2612_baseColor.jpeg
+
+---
+2026-01-25 | chaeyeong25 | 711d754 | Logo application, enhancement activity board
+app/admin/notices/edit/[id]/page.tsx
+app/admin/programs/edit/[id]/page.tsx
+app/dashboard/student/class-space/[id]/activities/[activityId]/page.tsx
+app/dashboard/student/class-space/[id]/activities/list/page.tsx
+app/dashboard/student/class-space/[id]/activities/new/page.tsx
+app/dashboard/student/class-space/[id]/activities/page.tsx
+app/dashboard/student/class-space/[id]/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/[activityId]/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/list/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/page.tsx
+app/dashboard/teacher/class-space/[id]/notices/edit/[noticeId]/page.tsx
+app/dashboard/teacher/class-space/[id]/page.tsx
+app/find-id/page.tsx
+app/forgot-password/page.tsx
+app/login/page.tsx
+app/notices/[id]/page.tsx
+app/notices/page.tsx
+app/signup/page.tsx
+components/Header.tsx
+lib/api.ts
+
+---
+2026-01-23 | suin-web | d1884bf | sciit logo 추가
+app/test-game/3Dmodels/page.tsx
+public/SCIIT.png
+public/models/license.txt
+public/models/scene.bin
+public/models/scene.gltf
+
+---
+2026-01-23 | chaeyeong25 | 926d316 | hall-of-fame page, class announcement page
+app/admin/notices/edit/[id]/page.tsx
+app/admin/notices/new/page.tsx
+app/dashboard/student/class-space/[id]/hall-of-fame/page.tsx
+app/dashboard/student/class-space/[id]/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/page.tsx
+app/dashboard/teacher/class-space/[id]/hall-of-fame/page.tsx
+app/dashboard/teacher/class-space/[id]/notices/edit/[noticeId]/page.tsx
+app/dashboard/teacher/class-space/[id]/notices/write/page.tsx
+app/dashboard/teacher/class-space/[id]/page.tsx
+app/notices/[id]/page.tsx
+app/notices/page.tsx
+
+---
+2026-01-22 | suin-web | a89df16 | 테스트용 3D 모델 추가
+app/test-game/3Dmodels/page.tsx
+package-lock.json
+package.json
+public/models/license.txt
+public/models/scene.bin
+public/models/scene.gltf
+
+---
+2026-01-22 | suin-web | b53202c | vercel update 2
+app/test-game/3Dmodels/page.tsx
+
+---
+2026-01-22 | suin-web | 698938d | vercel update
+app/test-game/3Dmodels/page.tsx
+
+---
+2026-01-22 | chaeyeong25 | a6b6d6e | modify class-space
+app/dashboard/student/class-space/[id]/activities/[activityId]/page.tsx
+app/dashboard/student/class-space/[id]/activities/list/page.tsx
+app/dashboard/student/class-space/[id]/activities/new/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/[activityId]/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/[sectionId]/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/list/page.tsx
+app/dashboard/teacher/class-space/page.tsx
+
+---
+2026-01-21 | chaeyeong25 | 025b1d6 | add announcement detail window, advance admin functions(program management, inquiry response and announcement and registration of new content)
+app/admin/dashboard/page.tsx
+app/admin/notices/new/page.tsx
+app/admin/notices/page.tsx
+app/admin/page.tsx
+app/admin/programs/edit/[id]/page.tsx
+app/admin/programs/new/page.tsx
+app/admin/programs/page.tsx
+app/admin/support/page.tsx
+app/dashboard/student/class-space/[id]/page.tsx
+app/dashboard/student/page.tsx
+app/dashboard/student/programs/page.tsx
+app/dashboard/teacher/class-space/[id]/page.tsx
+app/dashboard/teacher/page.tsx
+app/notices/[id]/page.tsx
+app/notices/page.tsx
+components/Header.tsx
+
+---
+2026-01-19 | suin-web | 353bb69 | feat: update database schema and types
+types/database.types.ts
+
+---
+2026-01-19 | chaeyeong25 | 96dd2a6 | learning log, assignment learning program, write notice, class hub(student, teacher)
+app/dashboard/learning-data/page.tsx
+app/dashboard/student/class-space/[id]/activities/[sectionId]/page.tsx
+app/dashboard/student/class-space/[id]/activities/page.tsx
+app/dashboard/student/class-space/[id]/hall-of-fame/page.tsx
+app/dashboard/student/class-space/[id]/page.tsx
+app/dashboard/student/class-space/[id]/qna/page.tsx
+app/dashboard/student/class-space/page.tsx
+app/dashboard/student/join-class/page.tsx
+app/dashboard/student/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/[sectionId]/page.tsx
+app/dashboard/teacher/class-space/[id]/activities/page.tsx
+app/dashboard/teacher/class-space/[id]/hall-of-fame/page.tsx
+app/dashboard/teacher/class-space/[id]/notices/write/page.tsx
+app/dashboard/teacher/class-space/[id]/page.tsx
+app/dashboard/teacher/class-space/page.tsx
+app/dashboard/teacher/page.tsx
+app/dashboard/teacher/programs/page.tsx
+app/layout.tsx
+app/notices/page.tsx
+app/settings/delete-account/page.tsx
+app/signup/page.tsx
+app/teacher/notices/write/page.tsx
+components/AuthObserver.tsx
+components/Header.tsx
+
+---
+2026-01-18 | chaeyeong25 | e5bec63 | menu, notice board, admin page
+app/admin/dashboard/page.tsx
+app/admin/notices/new/page.tsx
+app/admin/notices/page.tsx
+app/admin/page.tsx
+app/admin/programs/edit/[id]/page.tsx
+app/admin/programs/new/page.tsx
+app/admin/programs/page.tsx
+app/admin/support/page.tsx
+app/find-id/page.tsx
+app/globals.css
+app/layout.tsx
+app/login/page.tsx
+app/notices/page.tsx
+app/profile/edit/page.tsx
+app/profile/page.tsx
+app/reset-password/page.tsx
+app/settings/delete-account/page.tsx
+app/signup/page.tsx
+app/support/[id]/page.tsx
+app/support/page.tsx
+app/support/write/page.tsx
+app/teacher/notices/write/page.tsx
+components/AccessLogger.tsx
+components/Header.tsx
+lib/api.ts
+package-lock.json
+package.json
+
+---
+2026-01-15 | suin-web | 18612a2 | element-battle 프로그램 생성
+app/test-game/element-battle/page.tsx
+components/programs/element-battle/ElementCard.tsx
+components/programs/element-battle/GameBoard.tsx
+components/programs/element-battle/GameBoardComponents.tsx
+components/programs/element-battle/utils.ts
+package-lock.json
+package.json
+public/data/programs/element-battle/comboRules.json
+public/data/programs/element-battle/elements.json
+
+---
+2026-01-15 | suin-web | 1bcc5ff | 프로필 디비 수정 -> 타입 파일 수정 -> api 계정 찾기 함수 추가
+lib/api.ts
+package-lock.json
+package.json
+types/database.types.ts
+
+---
+2026-01-15 | chaeyeong25 | 0a65e0a | login, signup, forgot-password, find-id(except open API key)
+app/find-id/page.tsx
+app/forgot-password/page.tsx
+app/login/page.tsx
+app/signup/page.tsx
+
+---
+2026-01-14 | chaeyeong25 | 51ce30b | connect DB
+app/dashboard/student/page.tsx
+app/dashboard/student/programs/page.tsx
+app/dashboard/teacher/programs/page.tsx
+app/login/page.tsx
+components/Header.tsx
+
+---
+2026-01-12 | suin-web | 4ebd96b | api 함수 추가
+lib/api.ts
+
+---
+2026-01-11 | suin-web | 04af2d1 | typescript 수정
+types/database.types.ts
+
+---
+2026-01-11 | suin-web | dacf86b | TypeScript 타입 정의 생성, 서비스 레이어(API Helper) 함수 작성
+lib/api.ts
+types/database.types.ts
+
+---
+2026-01-07 | chaeyeong25 | 496a33a | add first, login, dashboard, program searh screen
+app/dashboard/student/page.tsx
+app/dashboard/student/programs/page.tsx
+app/dashboard/teacher/page.tsx
+app/dashboard/teacher/programs/page.tsx
+app/globals.css
+app/login/page.tsx
+app/page.tsx
+components/Header.tsx
+package-lock.json
+package.json
+postcss.config.mjs
+tailwind.config.js
+
+---
+2026-01-06 | suin-web | 63e49cd | feat: 메인 화면 문구 수정
+app/page.tsx
+
+---
+2026-01-06 | suin-web | 6387bbd | feat: 메인 화면 문구 수정
+app/page.tsx
+
+---
+2026-01-06 | suin-web | 822f080 | Initial commit from Create Next App
+.gitignore
+
+---
+2026-01-06 | suin-web | a0abb4a | feat: Supabase 연결 설정 및 라이브러리 설치
+.gitignore
+README.md
+app/favicon.ico
+app/globals.css
+app/layout.tsx
+app/page.tsx
+eslint.config.mjs
+lib/supabaseClient.ts
+next.config.ts
+package-lock.json
+package.json
+postcss.config.mjs
+public/file.svg
+public/globe.svg
+public/next.svg
+public/vercel.svg
+public/window.svg
+tsconfig.json
+
+---
+2026-01-06 | suin-web | b860c48 | Initial commit
+.gitignore
