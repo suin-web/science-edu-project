@@ -23,7 +23,7 @@ export default function MotionTrackerMain() {
   return (
     <div className="w-full max-w-5xl mx-auto p-4 md:p-6 bg-white rounded-3xl shadow-xl border border-gray-100 text-gray-900">
       <header className="mb-6 border-b border-gray-200 pb-5">
-        <h1 className="text-2xl md:text-3xl font-extrabold">운동 상태 실험 도우미</h1>
+        <h1 className="text-2xl md:text-3xl font-extrabold">운동 실험 도우미</h1>
         <p className="mt-2 text-sm text-gray-600">촬영한 영상에서 물체의 움직임을 찾아보고, 실험 결과를 직접 해석해 보세요.</p>
       </header>
       <main className="min-h-[420px] bg-gray-50 rounded-2xl p-3 md:p-6 border border-gray-100">
