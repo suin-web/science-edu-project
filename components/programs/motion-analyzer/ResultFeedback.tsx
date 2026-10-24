@@ -39,9 +39,9 @@ export default function ResultFeedback({ capture, analysis, onRestart, onBack }:
       <h2 className="text-2xl font-extrabold">3. 운동 실험 결과와 해석</h2>
       <p className="text-gray-700 text-sm">측정한 자료에서 어떤 규칙성을 찾았는지 확인해 보세요.</p>
     </header>
-    <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+    <section className="bg-white rounded-2xl p-5 space-y-3">
       <h3 className="font-bold">실험 요약</h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+      <div className="grid grid-cols-4 gap-3 text-center">
         <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500">운동 유형</p><p className="font-semibold text-sm">{isSlope ? '경사면에서의 운동' : is2D ? '수평으로 던진 운동' : '자유 낙하'}</p></div>
         <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500">분석 수준</p><p className="font-semibold text-sm">{isBasic ? '기본 탐구' : '심화 탐구'}</p></div>
         <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500">분석 자료</p><p className="font-semibold text-sm">{analysis.dataVersion === 'raw' ? '원본 좌표' : '보정 후보 좌표'}</p></div>
@@ -59,7 +59,7 @@ export default function ResultFeedback({ capture, analysis, onRestart, onBack }:
       </details>
       {capture.stopReason === 'tracking_lost' && <p className="text-sm text-amber-800">물체를 놓쳐 분석을 중단했어요. 결과는 중단 전 움직임만 포함해요.</p>}
     </section>
-    <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+    <section className="bg-white rounded-2xl p-5 space-y-3">
       <h3 className="font-bold">{isBasic ? '이동 거리 관찰 결과' : '내 계산과 영상 분석값 비교'}</h3>
       <div className="overflow-x-auto"><table className="min-w-[600px] w-full text-sm text-center border-collapse">
         {isBasic ? <>
@@ -105,7 +105,7 @@ export default function ResultFeedback({ capture, analysis, onRestart, onBack }:
       {analysis.rows.length > 8 && <button type="button" onClick={() => setShowFullTable(v => !v)} className="text-sm text-blue-700 underline">{showFullTable ? "처음 8개 시점만 보기" : "나머지 시점도 보기"}</button>}
       <p className="text-xs text-gray-600">{isBasic ? '실험 영상의 움직임을 정리한 표예요. 측정값이 없으면 —로 표시해요.' : '분석값은 영상에서 계산한 참고값이에요. 실제 속도를 별도 장비로 측정한 정답은 아니에요.'}</p>
     </section>
-    <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+    <section className="bg-white rounded-2xl p-5 space-y-3">
       <h3 className="font-bold">{isBasic ? '나의 관찰과 운동 원리' : '나의 계산과 운동 원리'}</h3>
       <div className="rounded-xl bg-gray-50 p-4 space-y-2 text-sm">
         <p>{isBasic

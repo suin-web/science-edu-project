@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import ConsentForm from './ConsentForm';
+import UniformScaleFrame from './UniformScaleFrame';
 import VideoAnalyzer from './VideoAnalyzer';
 import AnalysisForm from './AnalysisForm';
 import ResultFeedback from './ResultFeedback';
@@ -21,15 +22,16 @@ export default function MotionTrackerMain() {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto p-4 md:p-6 bg-white rounded-3xl shadow-xl border border-gray-100 text-gray-900">
+    <UniformScaleFrame>
+    <div className="w-full p-6 bg-white rounded-3xl shadow-xl border border-gray-100 text-gray-900">
       <header className="mb-6 border-b border-gray-200 pb-5">
-        <h1 className="text-2xl md:text-3xl font-extrabold">운동 실험 도우미</h1>
+        <h1 className="text-3xl font-extrabold">운동 상태 실험 도우미</h1>
         <p className="mt-2 text-sm text-gray-600">촬영한 영상에서 물체의 움직임을 찾아보고, 실험 결과를 직접 해석해 보세요.</p>
       </header>
-      <main className="min-h-[420px] bg-gray-50 rounded-2xl p-3 md:p-6 border border-gray-100">
+      <main className="min-h-[420px] bg-gray-50 rounded-2xl p-6 border border-gray-100">
         {step === 'READY' && (
           <div className="py-20 text-center space-y-6">
-            <h2 className="text-xl md:text-2xl font-bold">물체의 움직임을 직접 분석해 볼까요?</h2>
+            <h2 className="text-2xl font-bold">물체의 움직임을 직접 분석해 볼까요?</h2>
             <p className="text-gray-600 max-w-xl mx-auto">카메라 또는 실험 동영상을 사용해 물체의 움직임을 추적하고, 일정한 시간 간격의 위치 변화를 비교하고 운동의 특징을 탐구해요. 배경과 색상이 다른 공을 준비하면 좋아요.</p>
             <button className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl" onClick={() => setStep('CONSENT')}>실험 시작하기</button>
           </div>
@@ -55,5 +57,6 @@ export default function MotionTrackerMain() {
         )}
       </main>
     </div>
+    </UniformScaleFrame>
   );
 }

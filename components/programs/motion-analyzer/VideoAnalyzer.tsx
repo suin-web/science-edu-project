@@ -588,7 +588,7 @@ export default function VideoAnalyzer({ currentStep, onTargetSelected, onTrackin
         onError={() => setMessage('OpenCV.js를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')} />
       <h2 className="text-xl font-bold text-center">1. 실험 영상 준비 및 추적</h2>
       {currentStep === 'CAMERA_SETUP' && (
-        <div className="flex flex-col sm:flex-row gap-3 bg-white rounded-xl p-4">
+        <div className="flex flex-row gap-3 bg-white rounded-xl p-4">
           <button type="button" onClick={startCamera} disabled={!cvReady} className="flex-1 rounded-xl bg-gray-900 disabled:opacity-50 text-white py-3 font-semibold">
             {cvReady ? '카메라 켜기' : 'OpenCV 불러오는 중...'}
           </button>
@@ -626,7 +626,7 @@ export default function VideoAnalyzer({ currentStep, onTargetSelected, onTrackin
         <section className="bg-white rounded-xl p-4 space-y-4">
           <h3 className="font-semibold">분석할 장면 선택</h3>
           <p className="text-sm text-gray-600">아래 사진을 눌러 장면을 확인하세요. 물체를 클릭하고 <strong>궤적 미리보기</strong>를 누르면 움직인 경로가 표시돼요.</p>
-          {thumbnailFrames.length > 0 && <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+          {thumbnailFrames.length > 0 && <div className="grid grid-cols-7 gap-1.5">
             {thumbnailFrames.map((frame,i) => <button key={i} type="button" disabled={previewing} onClick={() => seekPreviewTo(frame.time)} className="rounded-md border overflow-hidden text-center disabled:opacity-50 hover:border-blue-500" title={`${frame.time.toFixed(1)}초 장면으로 이동`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={frame.image} alt={`${frame.time.toFixed(1)}초 장면`} className="w-full aspect-video object-contain bg-gray-900" />

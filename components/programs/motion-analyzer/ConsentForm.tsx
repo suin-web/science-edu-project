@@ -4,7 +4,7 @@ interface ConsentFormProps { onConsent: () => void; onCancel: () => void }
 
 export default function ConsentForm({ onConsent, onCancel }: ConsentFormProps) {
   return (
-    <div className="max-w-2xl mx-auto bg-white rounded-2xl p-6 md:p-8 space-y-6">
+    <div className="max-w-2xl mx-auto bg-white rounded-2xl p-8 space-y-6">
       <h2 className="text-2xl font-bold text-center">영상 사용 안내</h2>
       <p className="text-gray-700">카메라를 사용하려면 브라우저의 카메라 권한이 필요해요. 동영상 파일을 업로드하는 방법도 선택할 수 있어요.</p>
       <ul className="bg-blue-50 p-5 rounded-xl space-y-2 text-sm text-blue-900 list-disc list-inside">

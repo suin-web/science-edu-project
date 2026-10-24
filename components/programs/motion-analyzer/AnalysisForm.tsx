@@ -123,7 +123,7 @@ export default function AnalysisForm({ capture, onComplete, onRetry }: Props) {
       <p className="text-sm text-gray-600">궤적을 살펴보고 운동을 선택한 다음 결과를 해석해 보세요.</p>
     </header>
 
-    <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+    <section className="bg-white rounded-2xl p-5 space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-2">
         <h3 className="font-bold">운동 경로 확인</h3>
         <button type="button" onClick={exportData} className="text-sm border rounded-lg px-3 py-2 hover:bg-gray-50">측정 좌표 저장</button>
@@ -158,7 +158,7 @@ export default function AnalysisForm({ capture, onComplete, onRetry }: Props) {
       <p className="text-xs text-gray-600">빨간색은 추적한 경로예요. 영상 위에 이전 시점의 위치를 함께 보여 줍니다.</p>
     </section>
 
-    <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+    <section className="bg-white rounded-2xl p-5 space-y-3">
       <h3 className="font-bold">어떤 운동인가요?</h3>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => {setMotion('FREE_FALL'); setPointTool(null);}} className={`px-4 py-3 border rounded-xl font-semibold ${motion === 'FREE_FALL' ? 'bg-blue-600 text-white' : 'bg-white'}`}>자유 낙하 운동</button>
@@ -175,16 +175,16 @@ export default function AnalysisForm({ capture, onComplete, onRetry }: Props) {
     </section>
 
     {motion && <>
-      <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+      <section className="bg-white rounded-2xl p-5 space-y-3">
         <h3 className="font-bold">탐구 방법</h3>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-row gap-2">
           <button type="button" onClick={() => setMode('BASIC')} className={`flex-1 px-4 py-3 rounded-xl border font-semibold ${mode === 'BASIC' ? 'bg-blue-600 text-white' : 'bg-gray-50'}`}>기본 탐구: 이동 거리 관찰</button>
           <button type="button" onClick={() => setMode('ADVANCED')} className={`flex-1 px-4 py-3 rounded-xl border font-semibold ${mode === 'ADVANCED' ? 'bg-blue-600 text-white' : 'bg-gray-50'}`}>심화 탐구: 속도·가속도 계산</button>
         </div>
         <p className="text-sm text-gray-600">{motion === 'INCLINED_PLANE' ? (mode === 'BASIC' ? '과학탐구실험1: 경사면에서 같은 시간 동안의 이동 거리 변화를 분석해요.' : '물리학: 경사면 방향의 구간 평균 속도와 가속도를 분석해요.') : mode === 'BASIC' ? '통합과학1: 같은 시간 동안 이동한 거리의 변화와 중력의 작용을 설명하는 활동이에요.' : '물리학·역학과 에너지 확장: 프레임 좌표로 구간 평균 속도를 계산하고 변화 양상을 해석해요.'}</p>
         {motion === 'HORIZONTAL_PROJECTILE' && <p className="text-sm bg-amber-50 p-3 rounded-lg text-amber-900">교과서의 '동시에 출발한 두 공 A/B의 연직 이동 비교'를 완전히 재현하려면 두 물체의 궤적을 같은 시간축에 맞춰 측정해야 해요. 현재는 한 공의 수평·연직 변화만 분석합니다.</p>}
       </section>
-    <details className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+    <details className="bg-white rounded-2xl p-5 space-y-3">
       <summary className="cursor-pointer font-bold">원본·보정 데이터 비교 (선택)</summary>
       <p className="text-sm text-gray-600">잘못 인식된 것으로 의심되는 점은 따로 표시하고, 원본 측정값은 보존해요.</p>
       <p className="text-sm rounded-lg bg-blue-50 p-3">검토가 필요한 점: <strong>{correction.changedIndices.length}개</strong> / 전체 {capture.path.length}개. {correction.changedIndices.length === 0 && '별도로 보정한 점이 없어요.'}</p>
@@ -201,7 +201,7 @@ export default function AnalysisForm({ capture, onComplete, onRetry }: Props) {
       <p className="text-xs text-gray-600">모델 적합 곡선은 측정값을 수학적으로 근사한 참고선이며, 실제 측정값이나 이론적 정답이 아니에요.</p>
     </details>
 
-    <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+    <section className="bg-white rounded-2xl p-5 space-y-3">
       <h3 className="font-bold">위치 표시 간격</h3>
       <label className="flex items-center gap-3 text-sm">표시 간격
         <select value={interval} onChange={(e: ChangeEvent<HTMLSelectElement>) => setIntervalSeconds(Number(e.target.value))} className="border rounded-lg px-3 py-2">
@@ -213,7 +213,7 @@ export default function AnalysisForm({ capture, onComplete, onRetry }: Props) {
       {truncated && <p className="text-sm text-amber-800">화면을 간결하게 하기 위해 최대 26시점만 표시해요. 전체 영상 좌표는 CSV로 저장할 수 있어요. 시간 간격을 늘리면 더 긴 구간을 비교할 수 있어요.</p>}
     </section>
 
-    <details className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+    <details className="bg-white rounded-2xl p-5 space-y-3">
       <summary className="cursor-pointer font-bold">실제 거리로 바꾸기 (선택)</summary>
       <button type="button" onClick={() => { setPointTool('reference'); setReferencePoints([]); }} className={`border px-3 py-2 rounded-lg text-sm ${pointTool === 'reference' ? 'bg-blue-100 border-blue-500' : 'bg-gray-50'}`}>위 영상에서 기준 길이 두 점 지정</button>
       <p className="text-xs text-gray-600">영상 클릭 모드: {pointTool === 'reference' ? '기준 길이' : pointTool === 'slope' ? '경사면 방향' : '선택 없음'}</p>
@@ -226,23 +226,23 @@ export default function AnalysisForm({ capture, onComplete, onRetry }: Props) {
       <p className={`text-sm ${metersPerPixel ? 'text-green-700' : 'text-amber-800'}`}>{metersPerPixel ? `1px = ${metersPerPixel.toFixed(6)}m로 변환함. 카메라가 고정되고 측정 평면이 같아야 해요.` : '지금은 픽셀(px) 단위로 표시해요.'}</p>
     </details>
 
-      <section className="bg-white rounded-2xl p-4 md:p-5 space-y-2">
+      <section className="bg-white rounded-2xl p-5 space-y-2">
         <h3 className="font-bold">{motion === 'INCLINED_PLANE' ? '시간에 따른 경사면 방향 변위' : '시간에 따른 위치(출발점 기준 변위)'}</h3>
         <GraphCanvas {...graphProps} graph="position" unit={distanceUnit} />
         <p className="text-xs text-gray-600">{motion === 'INCLINED_PLANE' ? '경사면 위쪽에서 아래쪽으로 지정한 방향이 양(+)의 변위입니다.' : '오른쪽을 +x, 아래쪽을 +y로 정했습니다.'} 그래프의 점은 영상에서 관측된 시점에 가까운 프레임이므로 정확히 같은 시각은 아닐 수 있어요.</p>
       </section>
-      {mode === 'ADVANCED' && <section className="bg-white rounded-2xl p-4 md:p-5 space-y-2">
+      {mode === 'ADVANCED' && <section className="bg-white rounded-2xl p-5 space-y-2">
         <h3 className="font-bold">{motion === 'INCLINED_PLANE' ? '경사면 방향 구간 평균 속도' : '시간에 따른 구간 평균 속도'}</h3>
         <GraphCanvas {...graphProps} graph="velocity" unit={velocityUnit} showModel={false} />
         <p className="text-xs text-gray-600">연속한 두 표본의 위치 차이를 실제 프레임 시간 차이로 나눈 값이에요. 순간속도나 실제 중력 가속도 측정값이 아니에요.</p>
       </section>}
-      {mode === 'ADVANCED' && motion === 'INCLINED_PLANE' && <section className="bg-white rounded-2xl p-4 md:p-5 space-y-2">
+      {mode === 'ADVANCED' && motion === 'INCLINED_PLANE' && <section className="bg-white rounded-2xl p-5 space-y-2">
         <h3 className="font-bold">구간별 평균 가속도</h3>
         <GraphCanvas {...graphProps} graph="acceleration" unit={accelerationUnit} showModel={false} />
         <p className="text-sm text-gray-600">위치 자료에 이차식을 적합한 가속도 추정값: {formatNumber(fittedAcceleration)} {accelerationUnit}. 이 값은 실제 중력가속도의 독립적인 측정값이 아니에요.</p>
         <p className="text-xs text-gray-600">가속도는 연속 구간의 평균 속도 차이에서 계산하므로 위치 오차가 증폭될 수 있어요.</p>
       </section>}
-      <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+      <section className="bg-white rounded-2xl p-5 space-y-3">
         <h3 className="font-bold">{mode === 'BASIC' ? '실험 결과표' : '속도 계산표'}</h3>
         <p className="text-sm text-gray-600">{mode === 'BASIC'
           ? '출발점부터 이동한 거리와, 같은 시간 동안 새로 이동한 거리를 비교해 보세요.'
@@ -281,7 +281,7 @@ export default function AnalysisForm({ capture, onComplete, onRetry }: Props) {
           {rows.length > 8 && <button type="button" onClick={() => setShowAllRows(v => !v)} className="text-sm underline text-blue-700">{showAllRows ? '대표 8개 시점만 보기' : `나머지 ${rows.length-8}개 시점도 계산하기`}</button>}
         </>}
       </section>
-      <section className="bg-white rounded-2xl p-4 md:p-5 space-y-3">
+      <section className="bg-white rounded-2xl p-5 space-y-3">
         <h3 className="font-bold">{mode === 'BASIC' ? '관찰한 운동 설명하기' : '계산 결과 해석하기'}</h3>
         <label className="block text-sm font-semibold">{mode === 'BASIC'
           ? `같은 시간 동안 ${motion === 'INCLINED_PLANE' ? '경사면을 따라' : '아래쪽으로'} 이동한 거리는 어떻게 변했나요?`
